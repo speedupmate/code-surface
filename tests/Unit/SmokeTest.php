@@ -19,6 +19,6 @@ final class SmokeTest extends TestCase
         $exitCode = $tester->run(['command' => 'list']);
 
         self::assertSame(0, $exitCode);
-        self::assertStringContainsString('code-surface 0.1.0-dev', $tester->getDisplay());
+        self::assertStringContainsString('code-surface ' . \CodeSurface\App\ToolInfo::VERSION, $tester->getDisplay());
     }
 }

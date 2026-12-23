@@ -8,5 +8,5 @@ namespace CodeSurface\App;
 final class ToolInfo
 {
     public const NAME = 'code-surface';
-    public const VERSION = '0.1.0-dev';
+    public const VERSION = '1.0.0';
 }
