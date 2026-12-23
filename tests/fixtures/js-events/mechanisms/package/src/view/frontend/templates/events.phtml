@@ -1,0 +1,21 @@
+<?php $type = 'billing'; ?>
+<div x-data="{}"
+     @acme-saved.window="reload()"
+     x-on:acme-<?= $type ?>-done.document="done()"
+     @click="go()"
+     @keydown.enter="go()">
+    <button @click="$dispatch('acme:clicked', {})">Go</button>
+</div>
+<script>
+    document.dispatchEvent(new Event('acme:ready'));
+    this.$el.dispatchEvent(new CustomEvent("acme:element"));
+    const event = new CustomEvent(`acme:step:${step}`, {});
+    window.dispatchEvent(event);
+    window.addEventListener('bakery:oven-open', () => {});
+    form.addEventListener('submit', () => {});
+    window.addEventListener(eventName, () => {});
+    window.dispatchEvent(new CustomEvent('acme:<?= $type ?>:done'));
+</script>
+<style>
+    @media screen { .x { color: red; } }
+</style>

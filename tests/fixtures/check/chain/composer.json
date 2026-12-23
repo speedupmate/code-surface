@@ -1,0 +1,1 @@
+{"name": "acme/chain", "type": "magento2-module", "require": {"acme/pkg": "^1.0"}, "autoload": {"psr-4": {"Acme\\Chain\\": "src/"}}}

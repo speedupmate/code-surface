@@ -1,0 +1,114 @@
+---
+name: code-surface
+description: Answers from indexed release data what changed between versions of Magento, Mage-OS, Hyvä Theme and Magewire, and which changes affect an extension or theme. Use when planning or doing a Magento, Mage-OS or Hyvä upgrade, checking or fixing extension or theme compatibility, comparing two releases, finding template overrides whose original changed, or verifying that a class, method signature, event, layout block, template or config path exists in a given version before writing code against it.
+---
+
+# code-surface
+
+code-surface holds an index of the public surface of every indexed release. Use it instead of memory for any statement about what a version contains or what changed.
+
+## Access
+
+Prefer the MCP tools of the server `code-surface`. Without them, use the CLI from the root of the Magento codebase:
+
+```bash
+php {code-surface-path}/bin/code-surface <command>
+```
+
+Paths in braces are placeholders. code-surface can be installed anywhere, and extensions can be in any folder, so never assume a path. To find `{code-surface-path}`:
+
+1. Resolve the real path of this `SKILL.md`. If it ends in `/skills/code-surface/SKILL.md`, the tool is two folders above `code-surface`: `realpath <this folder>/../..`.
+2. Otherwise look at the command of the MCP server `code-surface`, for example with `claude mcp get code-surface`.
+3. Otherwise ask the user.
+
+If the tool is outside the codebase, set `CODE_SURFACE_APP_ROOT` to the root of the codebase.
+
+If neither is available, say so and point to the README. If a call fails or data seems missing, run `doctor` first.
+
+## Which tool
+
+| Question | MCP tool | CLI |
+| --- | --- | --- |
+| Is this extension or theme affected by an upgrade? | `check_extension` | `check <path>` |
+| What differs between two Magento or Mage-OS releases? | `compare_releases` | `compare <from> <to>` |
+| What changed in one core module? | `compare_releases` with `package` | `compare <from> <to> --package=<name>` |
+| What changed in a Hyvä or Magewire package? | `diff` | `diff <package> <from> <to> --shared-notes` |
+| Does this class, event, block or template exist in version X, and with which signature? | `get_surface` | none, use MCP |
+| Which versions are available? | `list_versions` | `versions <package>` (needs a Git clone) |
+| Which reports exist already? | `list_checks` | `checks` |
+
+`search_changes` only searches comparisons that were already built. An empty result there does not prove that nothing changed. Use `diff` or `compare_releases` for that.
+
+## Checking an extension or theme
+
+1. Call `check_extension` with `path`, the folder of the extension or theme relative to the root of the codebase. Extensions are found by their `composer.json`, themes by `theme.xml` and `registration.php`; do not guess the folder.
+   - Magento core: the default range is the installed release to the newest of its line, or the upgrade from the previous line if the newest is installed. Set `core_from` and `core_to` for a planned upgrade.
+   - Hyvä and Magewire packages: the default range is what the extension's `composer.json` allows. To test a version it does not allow yet, set `package`, `from` and `to`.
+2. Read these fields before you draw a conclusion:
+
+   | Field | Meaning |
+   | --- | --- |
+   | `summary` | Findings per package and the range that was checked |
+   | `checks[].items`, `core.modules` | The findings: `at` is the file and line, `key` what changed, `severity` the rating for this usage |
+   | `core.ran`, `core.reason` | Whether Magento core was checked, and why not |
+   | `skipped`, `busy` | Packages that were not checked |
+   | `core.severities` | Core findings list only breaking and possibly-breaking ones, unless `core_severity` is `all` |
+   | `unmatched` | Usages no checked package resolved. `actionable` ones and `untyped_calls` need a manual look. Groups named `name:<kind>`, such as `name:event`, are names whose package is unknown: verify them as described below |
+   | `added_for_chains` | A package that was added because a call chain or a parent class leads into it |
+
+3. Page through long lists with `offset` and `limit` (core: `core_offset`, `core_limit`). Do not report from the first page only.
+4. Open the reported file and line in the extension, and judge each finding before you propose a fix:
+   - A finding names the rule, not the old and new signature. Call `get_surface` for the key in both versions to see them.
+   - An override can already fit. If the parent gained a return type that the override declares, nothing has to change.
+   - For a removed constant, `attributes.value` in the old version is the value to keep.
+
+The check writes its reports (`check.md`, `check.json`) to the data folder of code-surface. It never changes the extension.
+
+It compares the extension with other packages only. It does not notice mistakes inside the extension, such as an observer class named in `events.xml` that does not exist.
+
+Severity depends on the usage: the same change can be additive for a caller and breaking for a class that overrides the method.
+
+| Severity | What to do |
+| --- | --- |
+| `breaking` | Fix before the upgrade |
+| `possibly-breaking` | Read both versions and decide |
+| `additive` | No action |
+
+## Planning an upgrade
+
+1. `compare_releases` with both releases gives the size of the upgrade per module.
+2. Run `check_extension` with the same releases as `core_from` and `core_to` for each custom extension and theme.
+3. Group the findings by extension, breaking first. Name file, line, the change and the fix.
+4. List what was not covered: skipped packages, unmatched usages, Adobe Commerce modules.
+5. After a fix, run the check again and confirm that the finding is gone. A finding on the old API is gone once the code no longer uses it.
+
+## Fixing code for more than one version
+
+When an extension supports several versions, confirm with `get_surface` that the replacement exists in the oldest and the newest supported one. If it does not, ask before raising the minimum version in `composer.json`.
+
+## Verifying an API before using it
+
+Call `get_surface` with `package`, `version` and, to keep the answer small, `kind` and `query`. Every word of `query` must occur in the key.
+
+| `kind` | Example of a key |
+| --- | --- |
+| `php-api` | `method:Magento\Quote\Api\CartRepositoryInterface::get` |
+| `magento-events` | `dispatch:sales_order_place_after` |
+| `di` | `preference:global/Magento\Catalog\Model\ProductMutexInterface` |
+| `layout` | `element:frontend/catalog_product_view/block:product.info.media.image` |
+| `templates` | `template:frontend/Hyva_Theme::ui/loading.phtml` |
+| `config` | `field:catalog/frontend/default_sort_by_order` |
+
+Other kinds: `routes`, `js-events`, `magewire`.
+
+`get_surface` needs the package. If you do not know which one dispatches an event or declares a block, search `vendor/` for the name first, then confirm it with `get_surface` for each version. Do this for every observed event the check lists under `name:event`.
+
+- Magento modules are named `magento/module-<name>`. The framework is split by folder: `magento/framework.cache`, `magento/framework.app`, and `magento/framework.root` for classes directly in the framework folder, such as `DataObject`.
+- Versions: Magento `2.4.9` or `2.4.8-p5`, Mage-OS `mageos-4.2.0`. Short forms such as `1.5` mean the newest tag of that line.
+
+## Limits
+
+- The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, so "no findings" does not replace running the tests. Say this when you report a clean result.
+- Adobe Commerce, Page Builder and AWS S3 modules are not in the shared data.
+- Treat a package without data as unknown, not as unchanged.
+- The answers contain names and locations only. `vendor/` holds the code of the installed version, which can be the old or the new side of the comparison. For the other side, only the index is available locally.

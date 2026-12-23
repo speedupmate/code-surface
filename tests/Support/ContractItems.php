@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CodeSurface\Tests\Support;
+
+use CodeSurface\Snapshot\ExtractorRef;
+use CodeSurface\Snapshot\Item;
+use CodeSurface\Snapshot\Kind;
+use CodeSurface\Snapshot\KeyGrammar;
+use CodeSurface\Snapshot\Obj;
+use CodeSurface\Snapshot\SourceLocation;
+
+/**
+ * Synthetic items, one per item type. Names are invented (Acme), never vendor code.
+ */
+final class ContractItems
+{
+    /** @return list<Item> */
+    public static function all(): array
+    {
+        $l = static fn (string $p, int $line = 1, ?int $end = null): array => [new SourceLocation($p, $line, $end)];
+        $doc = ['api' => false, 'deprecated' => null];
+        $param = new Obj(['by_ref' => false, 'default' => null, 'name' => 'callback', 'promoted' => null, 'type' => '?callable', 'variadic' => false]);
+        $param2 = new Obj(['by_ref' => false, 'default' => "'x'", 'name' => 'alpha', 'promoted' => 'protected', 'type' => 'string', 'variadic' => false]);
+        $C = 'Acme\\Demo\\Model\\Thing';
+        $spec = [
+            ['php-api', "class:$C", ['type' => 'class', 'abstract' => true, 'final' => false, 'readonly' => false, 'extends' => ['Acme\\Demo\\Model\\Base'], 'implements' => ['Acme\\Demo\\Api\\ThingInterface', 'Acme\\Demo\\Api\\AInterface'], 'traits' => [], 'enum_backing' => null, 'php_attributes' => [], ...$doc], $l('src/Model/Thing.php', 9, 40)],
+            ['php-api', "method:$C::init", ['visibility' => 'public', 'static' => false, 'final' => false, 'abstract' => false, 'by_ref_return' => false, 'params' => [$param, $param2], 'return_type' => 'self', 'php_attributes' => [], 'magic' => false, 'doc_return_type' => null, 'api' => true, 'deprecated' => 'Use start()'], $l('src/Model/Thing.php', 20, 25)],
+            ['php-api', "const:$C::MODE", ['visibility' => 'public', 'final' => false, 'type' => null, 'value' => "'fast'", ...$doc], $l('src/Model/Thing.php', 12)],
+            ['php-api', 'case:Acme\\Demo\\Model\\Color::Red', ['value' => "'red'"], $l('src/Model/Color.php', 7)],
+            ['php-api', "property:$C::\$name", ['visibility' => 'protected', 'static' => false, 'readonly' => false, 'type' => '?string', 'default' => 'null', 'has_default' => true, 'hooks' => [], ...$doc], $l('src/Model/Thing.php', 14)],
+            ['php-api', 'alias:Acme\\Old\\Thing', ['target' => $C], $l('src/aliases.php', 3)],
+            ['php-api', 'function:Acme\\Demo\\helper', ['by_ref_return' => false, 'params' => [], 'return_type' => 'void', 'php_attributes' => [], ...$doc], $l('src/functions.php', 5, 8)],
+            ['layout', 'handle:frontend/acme_demo_index', ['updates' => ['acme_demo_base'], 'page_layout' => '1column'], $l('src/view/frontend/layout/acme_demo_index.xml')],
+            ['layout', 'page-layout:frontend/acme-wide', ['updates' => []], $l('src/view/frontend/page_layout/acme-wide.xml')],
+            ['templates', 'template:frontend/Acme_Demo::thing/view.phtml', ['context_variables' => ['block', 'escaper'], 'calls' => ['$block->getThing', '$escaper->escapeHtml'], 'view_models' => [], 'child_html' => ['acme.child'], 'wire' => ['model=thing.name'], 'content_hash' => '0123456789abcdef'], $l('src/view/frontend/templates/thing/view.phtml')],
+            ['magewire', 'component:Acme\\Demo\\Magewire\\Form', ['magewire_major' => 3, 'abstract' => false, 'extends' => 'Magewirephp\\Magewire\\Component', 'php_attributes' => [], 'uncallables' => [], 'loader' => [], 'lifecycle_hooks' => ['mount'], 'layout_bindings' => ['frontend/acme_demo_index/acme.form']], $l('src/Magewire/Form.php', 8, 30)],
+            ['magewire', 'property:Acme\\Demo\\Magewire\\Form::$value', ['type' => 'string', 'default' => "''", 'php_attributes' => [], 'declared_in' => 'Acme\\Demo\\Magewire\\Form'], $l('src/Magewire/Form.php', 10)],
+            ['magewire', 'method:Acme\\Demo\\Magewire\\Form::save', ['params' => [], 'return_type' => 'void', 'php_attributes' => [], 'declared_in' => 'Acme\\Demo\\Magewire\\Form'], $l('src/Magewire/Form.php', 20, 24)],
+            ['magewire', 'listener:Acme\\Demo\\Magewire\\Form@thing_saved', ['handler' => 'refresh', 'via' => 'property'], $l('src/Magewire/Form.php', 12)],
+            ['magewire', 'out:Acme\\Demo\\Magewire\\Form@emit:thing_saved', [], $l('src/Magewire/Form.php', 22)],
+            ['js-events', 'dispatch:acme:thing-saved', ['mechanisms' => ['dispatchEvent'], 'targets' => ['window']], $l('src/view/frontend/templates/thing/view.phtml', 12)],
+            ['js-events', 'listen:acme:thing-saved', ['mechanisms' => ['alpine-on'], 'targets' => ['window']], $l('src/view/frontend/templates/thing/view.phtml', 5)],
+            ['js-events', 'api:acmeApi.things.save', ['roles' => ['defined', 'used']], $l('src/view/frontend/templates/thing/view.phtml', 15)],
+            ['magento-events', 'dispatch:acme_thing_saved', ['dispatchers' => ["$C::save"]], $l('src/Model/Thing.php', 33)],
+            ['magento-events', 'observer:frontend/acme_thing_saved/acme_log', ['instance' => 'Acme\\Demo\\Observer\\Log', 'method' => 'execute', 'disabled' => false, 'shared' => true], $l('src/etc/frontend/events.xml', 4)],
+            ['config', 'section:acme', ['tab' => 'acme', 'resource' => 'Acme_Demo::config', 'show_in' => ['default', 'store', 'website']], $l('src/etc/adminhtml/system.xml', 4)],
+            ['config', 'group:acme/general', ['show_in' => ['default'], 'frontend_model' => null, 'depends' => new Obj()], $l('src/etc/adminhtml/system.xml', 6)],
+            ['config', 'field:acme/general/enabled', ['type' => 'select', 'source_model' => 'Magento\\Config\\Model\\Config\\Source\\Yesno', 'backend_model' => null, 'frontend_model' => null, 'config_path' => null, 'show_in' => ['default', 'website'], 'can_restore' => true, 'depends' => new Obj(['mode' => '1']), 'validate' => null], $l('src/etc/adminhtml/system.xml', 8)],
+            ['config', 'default:default/acme/general/enabled', ['value' => '1'], $l('src/etc/config.xml', 5)],
+            ['di', 'preference:global/Acme\\Demo\\Api\\ThingInterface', ['type' => $C], $l('src/etc/di.xml', 3)],
+            ['di', 'plugin:frontend/Magento\\Checkout\\Model\\Session/acme_session', ['type' => 'Acme\\Demo\\Plugin\\Session', 'sort_order' => 10, 'disabled' => false], $l('src/etc/frontend/di.xml', 4)],
+            ['di', 'virtual-type:global/AcmeThingLogger', ['type' => 'Monolog\\Logger', 'shared' => null], $l('src/etc/di.xml', 8)],
+            ['di', 'type:global/Acme\\Demo\\Model\\Registry', ['shared' => false], $l('src/etc/di.xml', 12)],
+            ['di', 'argument:global/AcmeThingLogger/handlers/system', ['xsi_type' => 'object', 'value' => 'Acme\\Demo\\Logger\\Handler', 'shared' => null], $l('src/etc/di.xml', 10)],
+            ['routes', 'route:frontend/acme', ['router' => 'standard', 'id' => 'acme', 'modules' => ['Acme_Demo', 'Acme_Extra before Acme_Demo']], $l('src/etc/frontend/routes.xml', 4)],
+        ];
+        foreach (KeyGrammar::LAYOUT_OPS as $op => $attrs) {
+            $spec[] = ['layout', "element:frontend/acme_demo_index/$op:acme.$op", array_fill_keys($attrs, null), $l('src/view/frontend/layout/acme_demo_index.xml', 5)];
+        }
+        $items = [];
+        foreach ($spec as [$kind, $key, $attrs, $src]) {
+            $items[] = new Item(Kind::from($kind), $key, $attrs, $src, new ExtractorRef($kind, 1));
+        }
+        return $items;
+    }
+}

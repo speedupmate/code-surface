@@ -1,0 +1,68 @@
+{
+    "diagnostics": {},
+    "items": [
+        {
+            "attributes": {
+                "id": "acme_admin",
+                "modules": [
+                    "Acme_Routes after Magento_Backend"
+                ],
+                "router": "admin"
+            },
+            "extractor": {
+                "id": "routes",
+                "version": 1
+            },
+            "key": "route:adminhtml/acme_admin",
+            "kind": "routes",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/adminhtml/routes.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "id": "acme",
+                "modules": [
+                    "Acme_Routes"
+                ],
+                "router": "standard"
+            },
+            "extractor": {
+                "id": "routes",
+                "version": 1
+            },
+            "key": "route:frontend/acme",
+            "kind": "routes",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/frontend/routes.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "id": "checkout",
+                "modules": [
+                    "Acme_Routes before Magento_Checkout"
+                ],
+                "router": "standard"
+            },
+            "extractor": {
+                "id": "routes",
+                "version": 1
+            },
+            "key": "route:frontend/checkout",
+            "kind": "routes",
+            "source": [
+                {
+                    "line": 8,
+                    "path": "src/etc/frontend/routes.xml"
+                }
+            ]
+        }
+    ]
+}

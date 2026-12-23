@@ -1,0 +1,22 @@
+<?php /** @var \Magento\Framework\Escaper $escaper */ ?>
+<script>
+    const hyvaCheckout = {
+        <?php /** @api */ ?>
+        arena: {
+            call(callback, options = {}) {
+                return hyvaCheckout.garden.isOpen();
+            },
+        },
+        orchard: {
+            count: null,
+            plantTree({seed, tool}) {
+                window.dispatchEvent(new CustomEvent('orchard:tree-planted', {detail: {seed}}));
+            },
+            async collect(seed) {},
+        },
+        'quoted': true,
+    };
+    hyvaCheckout.library.openDoor = function () {};
+    window.hyvaCheckout?.engine.start();
+    hyvaCheckout[dynamic].x();
+</script>

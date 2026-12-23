@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100" role="img" aria-labelledby="name">
+  <title id="name">code-surface</title>
+  <defs>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="31" y1="13" x2="46" y2="39">
+      <stop stop-color="#62DAFF"/><stop offset=".38" stop-color="#1D98FF"/><stop offset=".78" stop-color="#074CFF"/><stop offset="1" stop-color="#1130E4"/>
+    </linearGradient>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="57" y1="63" x2="72" y2="89">
+      <stop stop-color="#60D7FF"/><stop offset=".35" stop-color="#188EFF"/><stop offset=".73" stop-color="#0748FE"/><stop offset="1" stop-color="#102AD5"/>
+    </linearGradient>
+    <linearGradient id="inside" gradientUnits="userSpaceOnUse" x1="10" y1="46" x2="54" y2="66">
+      <stop stop-color="#120D69"/><stop offset=".25" stop-color="#2224BC"/><stop offset=".51" stop-color="#0D6BFC"/><stop offset=".72" stop-color="#209FFF"/><stop offset="1" stop-color="#0846F4"/>
+    </linearGradient>
+    <radialGradient id="bend" gradientUnits="userSpaceOnUse" cx="12" cy="48.5" r="13">
+      <stop stop-color="#C1F8FF"/><stop offset=".32" stop-color="#59D6FF" stop-opacity=".95"/><stop offset="1" stop-color="#299FFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="node" gradientUnits="userSpaceOnUse" x1="61" y1="20" x2="95" y2="20">
+      <stop stop-color="#1049FB" stop-opacity="0"/><stop offset=".52" stop-color="#0948FF"/><stop offset="1" stop-color="#1265FF"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(180 50 50)">
+    <path fill="url(#inside)" d="M7 46Q7 49 11 51L45 68 55 63 13 42Z"/>
+  </g>
+  <path fill="url(#inside)" d="M7 46Q7 49 11 51L45 68 55 63 13 42Z"/>
+  <path fill="url(#top)" d="M50 4 75 16.5Q76 17 77 17H87V23H67Q65 23 63 24L28 41.5C20 45.5 4 46 11 51Q6 48.5 6 45V31Q6 26 11 23.5Z"/>
+  <path fill="url(#bend)" d="M6 32V45Q6 48.5 11 51C4 46 20 45.5 28 41.5L29 32Z"/>
+  <path fill="url(#node)" d="M61 9.5 75 16.5Q76 17 77 17H81V23H67Q65 23 63 24L61 25Z"/>
+  <circle cx="87" cy="20" r="7.5" fill="url(#node)"/>
+  <path fill="url(#base)" d="M50 96 25 83.5Q24 83 23 83H13V77H33Q35 77 37 76L72 58.5C80 54.5 96 54 89 49Q94 51.5 94 55V69Q94 74 89 76.5Z"/>
+  <g transform="rotate(180 50 50)">
+    <path fill="url(#bend)" d="M6 32V45Q6 48.5 11 51C4 46 20 45.5 28 41.5L29 32Z"/>
+    <path fill="url(#node)" d="M61 9.5 75 16.5Q76 17 77 17H81V23H67Q65 23 63 24L61 25Z"/>
+    <circle cx="87" cy="20" r="7.5" fill="url(#node)"/>
+  </g>
+</svg>

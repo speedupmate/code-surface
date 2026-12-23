@@ -1,0 +1,9 @@
+# Static analysis. Dev only: toolset/build.sh installs production dependencies and does not run it.
+# Run: vendor/bin/phpstan   Regenerate the baseline only for accepted findings: vendor/bin/phpstan --generate-baseline
+includes:
+    - phpstan-baseline.neon
+parameters:
+    level: 5
+    paths:
+        - src
+    tmpDir: var/phpstan

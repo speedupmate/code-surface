@@ -1,0 +1,633 @@
+{
+    "diagnostics": {
+        "dynamic_name": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:Magewire.directive",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/view/frontend/web/js/bundle.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:Magewire.dispatchTo",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/view/frontend/web/js/bundle.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:Magewire.find",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/view/frontend/web/js/bundle.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined",
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:Magewire.hook",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/view/frontend/templates/magewire-alias.phtml"
+                },
+                {
+                    "line": 7,
+                    "path": "src/view/frontend/web/js/bundle.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:Magewire.navigate",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/view/frontend/web/js/bundle.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined",
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:Magewire.on",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/view/frontend/templates/magewire-alias.phtml"
+                },
+                {
+                    "line": 8,
+                    "path": "src/view/frontend/web/js/bundle.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyva.formatThing",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/view/frontend/templates/hyva-root.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined",
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyva.getThing",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/view/frontend/templates/hyva-root.phtml"
+                },
+                {
+                    "line": 9,
+                    "path": "src/view/frontend/templates/hyva-root.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.arena",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.arena.call",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.engine.start",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.garden.isOpen",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.library.openDoor",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 19,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.orchard",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 10,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined",
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.orchard.collect",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 15,
+                    "path": "src/view/frontend/templates/api.phtml"
+                },
+                {
+                    "line": 2,
+                    "path": "src/view/frontend/web/js/plain.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.orchard.count",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 11,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.orchard.plantTree",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "api:hyvaCheckout.quoted",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 17,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "dispatchEvent"
+                ],
+                "targets": [
+                    "window"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:*:done",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 17,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "alpine-dispatch"
+                ],
+                "targets": [
+                    "element"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:clicked",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "dispatchEvent"
+                ],
+                "targets": [
+                    "element"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:element",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 11,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "magewire"
+                ],
+                "targets": [
+                    "window"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:legacy-browser",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 10,
+                    "path": "src/Magewire/Notifier.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "dispatchEvent"
+                ],
+                "targets": [
+                    "document"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:ready",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 10,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "magewire"
+                ],
+                "targets": [
+                    "window"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:saved-from-server",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/Magewire/Notifier.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "custom-event"
+                ],
+                "targets": [
+                    "unknown"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:acme:step:*",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "dispatchEvent"
+                ],
+                "targets": [
+                    "window"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "dispatch:orchard:tree-planted",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 13,
+                    "path": "src/view/frontend/templates/api.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "alpine-on"
+                ],
+                "targets": [
+                    "document"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "listen:acme-*-done",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "alpine-on"
+                ],
+                "targets": [
+                    "window"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "listen:acme-saved",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "addEventListener"
+                ],
+                "targets": [
+                    "document"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "listen:acme:ready",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/view/frontend/web/js/plain.js"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "mechanisms": [
+                    "addEventListener"
+                ],
+                "targets": [
+                    "window"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 3
+            },
+            "key": "listen:bakery:oven-open",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/view/frontend/templates/events.phtml"
+                }
+            ]
+        }
+    ]
+}

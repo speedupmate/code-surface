@@ -1,0 +1,382 @@
+{
+    "builder_version": 2,
+    "counts": {
+        "added": 1,
+        "by_severity": {
+            "additive": 1,
+            "breaking": 4,
+            "possibly-breaking": 0
+        },
+        "changed": 1,
+        "removed": 3
+    },
+    "coverage": {
+        "layer": {
+            "magewire-bc": {
+                "snapshot_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "version": "3.7.2"
+            },
+            "v1bc": {
+                "snapshot_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "version": "1.0.1"
+            }
+        },
+        "verdicts": {
+            "covered": 1,
+            "not-covered": 1,
+            "unknown": 1
+        }
+    },
+    "diff_format_version": 1,
+    "differ_version": 1,
+    "docs": {
+        "commit": "cccccccccccccccccccccccccccccccccccccccc",
+        "diagnostics": {
+            "entries": 4,
+            "linked": 2
+        },
+        "documented_only": [
+            {
+                "anchor": "known-differences",
+                "file": "docs/acme/compat.md",
+                "heading": [
+                    "Compat",
+                    "Known Differences"
+                ],
+                "line": 9,
+                "section_verdict": "not-covered",
+                "spans": [
+                    "Acme.emit()"
+                ]
+            },
+            {
+                "anchor": "changes",
+                "file": "docs/acme/upgrading-to-2.0.0.md",
+                "heading": [
+                    "Upgrading to 2.0.0",
+                    "Changes"
+                ],
+                "line": 14,
+                "section_verdict": null,
+                "spans": []
+            }
+        ],
+        "index_version": 1
+    },
+    "from": {
+        "snapshot_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "1.0.0"
+    },
+    "items": [
+        {
+            "after": {
+                "attributes": {
+                    "page_layout": null,
+                    "updates": []
+                },
+                "inherited_from": null,
+                "source": [
+                    {
+                        "line": 1,
+                        "path": "src/view/frontend/layout/acme_startup.xml"
+                    }
+                ]
+            },
+            "before": null,
+            "change": "added",
+            "changes": [],
+            "coverage": null,
+            "docs": [],
+            "impacts": {
+                "reference": "additive",
+                "render": "additive"
+            },
+            "key": "handle:frontend/acme_startup",
+            "kind": "layout",
+            "related": [],
+            "rules": [
+                "layout.handle.added"
+            ],
+            "severity": "additive"
+        },
+        {
+            "after": null,
+            "before": {
+                "attributes": {
+                    "dispatchers": [
+                        "Acme\\Demo\\Form::save"
+                    ]
+                },
+                "inherited_from": null,
+                "source": [
+                    {
+                        "line": 30,
+                        "path": "src/Form.php"
+                    }
+                ]
+            },
+            "change": "removed",
+            "changes": [],
+            "coverage": {
+                "evidence": [
+                    {
+                        "detail": null,
+                        "provider": "v1bc",
+                        "ref": "magento-events dispatch:acme_saved",
+                        "type": "event-bridge"
+                    }
+                ],
+                "provider": "v1bc",
+                "reason": "coverage.event-bridge",
+                "verdict": "covered"
+            },
+            "docs": [],
+            "impacts": {
+                "listen": "breaking",
+                "reference": "additive"
+            },
+            "key": "dispatch:acme_saved",
+            "kind": "magento-events",
+            "related": [],
+            "rules": [
+                "magento-events.dispatch.removed"
+            ],
+            "severity": "breaking"
+        },
+        {
+            "after": null,
+            "before": {
+                "attributes": {
+                    "handler": "reset",
+                    "via": "property"
+                },
+                "inherited_from": null,
+                "source": [
+                    {
+                        "line": 8,
+                        "path": "src/Form.php"
+                    }
+                ]
+            },
+            "change": "removed",
+            "changes": [],
+            "coverage": null,
+            "docs": [],
+            "impacts": {
+                "call": "additive",
+                "listen": "breaking",
+                "override": "possibly-breaking",
+                "render": "additive"
+            },
+            "key": "listener:Acme\\Demo\\Form@acme_reset",
+            "kind": "magewire",
+            "related": [],
+            "rules": [
+                "magewire.listener.removed"
+            ],
+            "severity": "breaking"
+        },
+        {
+            "after": {
+                "attributes": {
+                    "abstract": false,
+                    "api": false,
+                    "by_ref_return": false,
+                    "deprecated": null,
+                    "doc_return_type": null,
+                    "final": false,
+                    "magic": false,
+                    "params": [
+                        {
+                            "by_ref": false,
+                            "default": "null",
+                            "name": "callback",
+                            "promoted": null,
+                            "type": "?callable",
+                            "variadic": false
+                        }
+                    ],
+                    "php_attributes": [],
+                    "return_type": "self",
+                    "static": false,
+                    "visibility": "public"
+                },
+                "inherited_from": null,
+                "source": [
+                    {
+                        "line": 12,
+                        "path": "src/Form.php"
+                    }
+                ]
+            },
+            "before": {
+                "attributes": {
+                    "abstract": false,
+                    "api": false,
+                    "by_ref_return": false,
+                    "deprecated": null,
+                    "doc_return_type": null,
+                    "final": false,
+                    "magic": false,
+                    "params": [],
+                    "php_attributes": [],
+                    "return_type": "self",
+                    "static": false,
+                    "visibility": "public"
+                },
+                "inherited_from": null,
+                "source": [
+                    {
+                        "line": 10,
+                        "path": "src/Form.php"
+                    }
+                ]
+            },
+            "change": "changed",
+            "changes": [
+                {
+                    "after": {
+                        "by_ref": false,
+                        "default": "null",
+                        "name": "callback",
+                        "promoted": null,
+                        "type": "?callable",
+                        "variadic": false
+                    },
+                    "before": null,
+                    "path": "params[0]",
+                    "rule": "php-api.method.param-added-optional"
+                }
+            ],
+            "coverage": {
+                "evidence": [
+                    {
+                        "detail": null,
+                        "provider": "docs",
+                        "ref": "docs/acme/compat.md#known-differences:8",
+                        "type": "doc-not-covered"
+                    }
+                ],
+                "provider": null,
+                "reason": "coverage.doc-not-covered",
+                "verdict": "not-covered"
+            },
+            "docs": [
+                {
+                    "anchor": "changes",
+                    "file": "docs/acme/upgrading-to-2.0.0.md",
+                    "heading": [
+                        "Upgrading to 2.0.0",
+                        "Changes"
+                    ],
+                    "line": 12,
+                    "span": "Form::init(?callable $callback = null)"
+                }
+            ],
+            "impacts": {
+                "call": "additive",
+                "override": "breaking",
+                "reference": "additive"
+            },
+            "key": "method:Acme\\Demo\\Form::init",
+            "kind": "php-api",
+            "related": [],
+            "rules": [
+                "php-api.method.param-added-optional"
+            ],
+            "severity": "breaking"
+        },
+        {
+            "after": null,
+            "before": {
+                "attributes": {
+                    "calls": [],
+                    "child_html": [],
+                    "content_hash": "0123456789abcdef",
+                    "context_variables": [
+                        "block"
+                    ],
+                    "view_models": [],
+                    "wire": []
+                },
+                "inherited_from": null,
+                "source": [
+                    {
+                        "line": 1,
+                        "path": "src/view/frontend/templates/form.phtml"
+                    }
+                ]
+            },
+            "change": "removed",
+            "changes": [],
+            "coverage": {
+                "evidence": [
+                    {
+                        "detail": null,
+                        "provider": "magewire-bc",
+                        "ref": "js-events dispatch:acme:*",
+                        "type": "pattern"
+                    }
+                ],
+                "provider": null,
+                "reason": "coverage.weak-evidence-only",
+                "verdict": "unknown"
+            },
+            "docs": [],
+            "impacts": {
+                "reference": "breaking",
+                "render": "breaking"
+            },
+            "key": "template:frontend/Acme_Demo::form.phtml",
+            "kind": "templates",
+            "related": [
+                "template:frontend/Acme_Demo::form/v2.phtml"
+            ],
+            "rules": [
+                "templates.template.removed"
+            ],
+            "severity": "breaking"
+        }
+    ],
+    "package": {
+        "name": "acme/demo",
+        "requires": [
+            {
+                "after": "^1.0",
+                "before": null,
+                "change": "added",
+                "docs": [],
+                "package": "acme/bridge",
+                "rule": "package.require.added",
+                "severity": "breaking"
+            },
+            {
+                "after": "~3.0",
+                "before": "^1.0",
+                "change": "changed",
+                "docs": [
+                    {
+                        "anchor": "changes",
+                        "file": "docs/acme/upgrading-to-2.0.0.md",
+                        "heading": [
+                            "Upgrading to 2.0.0",
+                            "Changes"
+                        ],
+                        "line": 10,
+                        "span": "acme/runtime"
+                    }
+                ],
+                "package": "acme/runtime",
+                "rule": "package.require.major-changed",
+                "severity": "breaking"
+            }
+        ]
+    },
+    "to": {
+        "snapshot_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "version": "2.0.0"
+    },
+    "unscanned": [
+        "js-events api:Acme.emit"
+    ]
+}

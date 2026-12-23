@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <update handle="acme_pkg_base"/>
+    <body>
+        <referenceBlock name="acme.pkg.methods">
+            <block name="acme.ext.method" class="Acme\Pkg\Block\Method" template="Acme_Pkg::method/default.phtml">
+                <arguments>
+                    <argument name="magewire" xsi:type="object">Acme\Ext\Magewire\Pay</argument>
+                    <argument name="view_model" xsi:type="object">Acme\Pkg\ViewModel\Methods</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+        <move element="acme.pkg.summary" destination="acme.pkg.sidebar"/>
+    </body>
+</page>

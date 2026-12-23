@@ -1,0 +1,379 @@
+{
+    "diagnostics": {
+        "xml_error": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "display": null,
+                "html_class": null,
+                "html_tag": null,
+                "remove": false
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:adminhtml/acme_index_index/referenceContainer:content",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/view/adminhtml/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "display": null,
+                "html_class": "wide",
+                "html_tag": null,
+                "remove": null
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme-wide/referenceContainer:columns",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/view/frontend/page_layout/acme-wide.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "actions": [],
+                "after": null,
+                "arguments": {},
+                "as": null,
+                "before": null,
+                "cacheable": null,
+                "class": null,
+                "ifconfig": null,
+                "parent": "block:acme.form",
+                "template": "Acme_Layout::form/child.phtml"
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/block:@anon(Acme_Layout::form/child.phtml)",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 27,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "actions": [
+                    "setTitle"
+                ],
+                "after": null,
+                "arguments": {
+                    "enabled": {
+                        "type": "boolean",
+                        "value": "true"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "value": {
+                            "first": {
+                                "type": "array",
+                                "value": {
+                                    "class": {
+                                        "type": "string",
+                                        "value": "a"
+                                    }
+                                }
+                            },
+                            "second": {
+                                "type": "object",
+                                "value": "Acme\\Layout\\Model\\Second"
+                            }
+                        }
+                    },
+                    "helper_value": {
+                        "type": "helper",
+                        "value": "Acme\\Layout\\Helper\\Data::getValue"
+                    },
+                    "limit": {
+                        "type": "number",
+                        "value": "5"
+                    },
+                    "link": {
+                        "type": "url",
+                        "value": "acme/form/save"
+                    },
+                    "magewire": {
+                        "type": "object",
+                        "value": "Acme\\Layout\\Magewire\\Form"
+                    },
+                    "mode": {
+                        "type": "const",
+                        "value": "Acme\\Layout\\Model\\Mode::FAST"
+                    },
+                    "nothing": {
+                        "type": "null",
+                        "value": null
+                    },
+                    "title": {
+                        "type": "string",
+                        "value": "Shown title"
+                    },
+                    "view_model": {
+                        "type": "object",
+                        "value": "Acme\\Layout\\ViewModel\\Form"
+                    }
+                },
+                "as": "form",
+                "before": null,
+                "cacheable": false,
+                "class": "Acme\\Layout\\Block\\Form",
+                "ifconfig": "acme/general/enabled",
+                "parent": "container:acme.wrapper",
+                "template": "Acme_Layout::form.phtml"
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/block:acme.form",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 8,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "after": null,
+                "as": null,
+                "before": "-",
+                "html_class": null,
+                "html_id": "acme",
+                "html_tag": "section",
+                "label_present": true,
+                "parent": "referenceContainer:main"
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/container:acme.wrapper",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "after": "-",
+                "as": null,
+                "before": null,
+                "destination": "sidebar"
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/move:acme.form",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 36,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "actions": [],
+                "arguments": {},
+                "class": null,
+                "display": false,
+                "remove": null,
+                "template": "Acme_Layout::form-v2.phtml"
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/referenceBlock:acme.form",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 32,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "actions": [
+                    "unsetChild"
+                ],
+                "arguments": {},
+                "class": null,
+                "display": null,
+                "remove": null,
+                "template": null
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/referenceBlock:acme.form~2",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 33,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "actions": [],
+                "arguments": {},
+                "class": null,
+                "display": null,
+                "remove": true,
+                "template": null
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/referenceBlock:acme.removed",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 31,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "display": null,
+                "html_class": "acme-main",
+                "html_tag": "div",
+                "remove": null
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/referenceContainer:main",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/remove:acme.legacy",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 37,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "component": "acme_listing",
+                "parent": null
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "element:frontend/acme_index_index/uiComponent:acme_listing",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 38,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "page_layout": null,
+                "updates": []
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "handle:adminhtml/acme_index_index",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 2,
+                    "path": "src/view/adminhtml/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "page_layout": "2columns-left",
+                "updates": [
+                    "acme_base",
+                    "acme_magewire"
+                ]
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "handle:frontend/acme_index_index",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 2,
+                    "path": "src/view/frontend/layout/acme_index_index.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "updates": [
+                    "1column"
+                ]
+            },
+            "extractor": {
+                "id": "layout",
+                "version": 1
+            },
+            "key": "page-layout:frontend/acme-wide",
+            "kind": "layout",
+            "source": [
+                {
+                    "line": 2,
+                    "path": "src/view/frontend/page_layout/acme-wide.xml"
+                }
+            ]
+        }
+    ]
+}

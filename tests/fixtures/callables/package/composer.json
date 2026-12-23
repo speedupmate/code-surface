@@ -1,0 +1,1 @@
+{"name":"acme/callables","type":"magento2-module","require":{"acme/pkg":"^1.0"},"autoload":{"files":["src/registration.php"],"psr-4":{"Acme\\Callables\\":"src/"}}}

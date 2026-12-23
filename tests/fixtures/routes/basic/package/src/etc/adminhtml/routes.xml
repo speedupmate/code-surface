@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Synthetic fixture written for this repo. -->
+<config>
+    <router id="admin">
+        <route id="acme_admin" frontName="acme_admin">
+            <module name="Acme_Routes" after="Magento_Backend"/>
+        </route>
+    </router>
+</config>

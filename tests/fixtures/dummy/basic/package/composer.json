@@ -1,0 +1,1 @@
+{"name":"acme/dummy","type":"magento2-module","require":{"php":">=8.2","acme/base":"^1.0"}}

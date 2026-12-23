@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config>
+    <type name="Magento\Checkout\Model\Session">
+        <plugin name="acme_session" type="Acme\Di\Plugin\FrontendSession"/>
+    </type>
+</config>

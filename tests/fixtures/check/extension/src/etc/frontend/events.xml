@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config>
+    <event name="acme_pkg_saved">
+        <observer name="acme_ext" instance="Acme\Ext\Observer\Saved"/>
+    </event>
+</config>

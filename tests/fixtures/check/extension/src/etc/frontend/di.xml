@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <preference for="Acme\Pkg\Api\RepoInterface" type="Acme\Ext\Model\Repo"/>
+    <type name="Acme\Pkg\Model\Form">
+        <plugin name="acme_ext_form" type="Acme\Ext\Plugin\FormPlugin"/>
+        <arguments>
+            <argument name="modifiers" xsi:type="array"/>
+        </arguments>
+    </type>
+    <virtualType name="AcmeExtLogger" type="Acme\Pkg\Model\Logger"/>
+</config>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <type name="Acme\Ext\Model\A">
+        <arguments>
+            <argument name="logger" xsi:type="object">pkgLogger</argument>
+            <argument name="kept" xsi:type="object">pkgKept</argument>
+            <argument name="name" xsi:type="string">pkgLogger</argument>
+        </arguments>
+    </type>
+    <virtualType name="extOwn" type="pkgLogger"/>
+    <preference for="Acme\Ext\Api\A" type="pkgLogger"/>
+</config>

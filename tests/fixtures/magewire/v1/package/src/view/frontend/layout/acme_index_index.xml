@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <body>
+        <block name="acme.address" template="Acme_Magewire::address.phtml">
+            <arguments>
+                <argument name="magewire" xsi:type="object">\Acme\Magewire\Magewire\Address</argument>
+            </arguments>
+        </block>
+        <referenceBlock name="acme.bound">
+            <arguments>
+                <argument name="magewire" xsi:type="object">Acme\Magewire\Model\BoundOnly</argument>
+            </arguments>
+        </referenceBlock>
+        <block name="acme.external">
+            <arguments>
+                <argument name="magewire" xsi:type="object">Vendor\Other\Magewire\Thing</argument>
+            </arguments>
+        </block>
+    </body>
+</page>

@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+use Acme\Templates\ViewModel\Countries;
+use Hyva\Theme\Model\ViewModelRegistry;
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var \Acme\Templates\Magewire\Address $magewire */
+
+$countries = $viewModels->require(Countries::class);
+$icons = $viewModels->require('Acme\Templates\ViewModel\Icons');
+$label = 'Secret label text';
+$method = 'dyn';
+foreach ($countries->getList() as $code => $country) {
+    echo $escaper->escapeHtml($country);
+}
+$x = $block->getChildBlock('acme.address.fields')->toHtml();
+?>
+<form wire:submit.prevent="save" x-data="{}">
+    <input wire:model.defer="address.firstname" type="text" value="<?= $escaper->escapeHtmlAttr($label) ?>">
+    <select wire:model.live='address.country_id'></select>
+    <button wire:click="remove(<?= (int) $magewire->getId() ?>)" wire:loading.attr="disabled">Remove</button>
+    <div wire:key="<?= $block->getNameInLayout() ?>" wire:loading></div>
+    <?= $block->getChildHtml('acme.address.after') ?>
+    <?= $viewModels->require(\Acme\Templates\ViewModel\Formatter::class)->format($country ?? '') ?>
+    <?= $icons->renderHtml('pin') ?>
+    <?= $block->$method() ?>
+    <?= $magewire->isSaving() ? 'yes' : 'no' ?>
+    <?= $this->helper('Acme\Templates\Helper\Data')->isEnabled() ?>
+</form>

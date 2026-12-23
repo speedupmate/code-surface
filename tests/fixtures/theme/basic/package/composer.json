@@ -1,0 +1,1 @@
+{"name": "acme/theme", "type": "magento2-theme", "require": {"acme/theme-module": "^1.0"}}

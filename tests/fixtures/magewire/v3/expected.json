@@ -1,0 +1,656 @@
+{
+    "diagnostics": {
+        "binding_external_class": 1,
+        "dynamic_event": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "abstract": false,
+                "extends": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "layout_bindings": [
+                    "frontend/acme_index_index/acme.address"
+                ],
+                "lifecycle_hooks": [
+                    "mount",
+                    "updatedCountryId"
+                ],
+                "loader": [
+                    "data",
+                    "save"
+                ],
+                "magewire_major": 3,
+                "php_attributes": [
+                    "Magewirephp\\Magewire\\Features\\SupportMagewireBackwardsCompatibility\\HandleBackwardsCompatibility(enabled: false)"
+                ],
+                "uncallables": [
+                    "internalSave"
+                ]
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "component:Acme\\Magewire\\Magewire\\Address",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 55,
+                    "line": 11,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": true,
+                "extends": "Magewirephp\\Magewire\\Component",
+                "layout_bindings": [],
+                "lifecycle_hooks": [
+                    "mount"
+                ],
+                "loader": [
+                    "data",
+                    "save"
+                ],
+                "magewire_major": 3,
+                "php_attributes": [],
+                "uncallables": [
+                    "internalSave"
+                ]
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "component:Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 42,
+                    "line": 7,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "extends": "Vendor\\Other\\Widget",
+                "layout_bindings": [
+                    "frontend/acme_index_index/acme.bound"
+                ],
+                "lifecycle_hooks": [],
+                "loader": [],
+                "magewire_major": 3,
+                "php_attributes": [],
+                "uncallables": []
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "component:Acme\\Magewire\\Model\\BoundOnly",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 12,
+                    "line": 5,
+                    "path": "src/Model/BoundOnly.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handler": "refreshAddress",
+                "via": "property"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "listener:Acme\\Magewire\\Magewire\\Address@address_changed",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 17,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handler": "onCart",
+                "via": "attribute"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "listener:Acme\\Magewire\\Magewire\\Address@cart_updated",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 47,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handler": "clear",
+                "via": "property"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "listener:Acme\\Magewire\\Magewire\\Address@form_reset",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 17,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handler": "refresh",
+                "via": "property"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "listener:Acme\\Magewire\\Magewire\\Address@refresh",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handler": "reset",
+                "via": "property"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "listener:Acme\\Magewire\\Magewire\\Base\\AbstractForm@form_reset",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handler": "refresh",
+                "via": "property"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "listener:Acme\\Magewire\\Magewire\\Base\\AbstractForm@refresh",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Address",
+                "params": [],
+                "php_attributes": [
+                    "Magewirephp\\Magewire\\Attributes\\On('cart_updated')"
+                ],
+                "return_type": "void"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Address::onCart",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 49,
+                    "line": 47,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Address",
+                "params": [],
+                "php_attributes": [],
+                "return_type": "void"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Address::refreshAddress",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 35,
+                    "line": 31,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Address",
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "type",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "void"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Address::reject",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 44,
+                    "line": 39,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": "''",
+                        "name": "reason",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "void"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Address::reset",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 31,
+                    "line": 29,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "params": [],
+                "php_attributes": [],
+                "return_type": "bool"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Address::save",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 23,
+                    "line": 18,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Address",
+                "params": [],
+                "php_attributes": [],
+                "return_type": "bool"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Address::validateForm",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 22,
+                    "line": 19,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": "''",
+                        "name": "reason",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "void"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Base\\AbstractForm::reset",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 31,
+                    "line": 29,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "params": [],
+                "php_attributes": [],
+                "return_type": "bool"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Magewire\\Base\\AbstractForm::save",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 23,
+                    "line": 18,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Model\\BoundOnly",
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "id",
+                        "promoted": null,
+                        "type": "int",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "void"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "method:Acme\\Magewire\\Model\\BoundOnly::apply",
+            "kind": "magewire",
+            "source": [
+                {
+                    "end_line": 11,
+                    "line": 9,
+                    "path": "src/Model/BoundOnly.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@dispatch:*_address_saved",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 42,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@dispatch:acme-address-*",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 27,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@dispatch:acme_rejected",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 41,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@dispatchBrowserEvent:acme:country-changed",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 26,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@emit:acme_*_done",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 43,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@emit:form_saved",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 34,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Address@emitSelf:address_refreshed",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 33,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Base\\AbstractForm@emit:form_saved",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {},
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "out:Acme\\Magewire\\Magewire\\Base\\AbstractForm@emitTo:form_saved_to",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 21,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Address",
+                "default": "'DE'",
+                "php_attributes": [
+                    "Magewirephp\\Magewire\\Attributes\\Locked"
+                ],
+                "type": "?string"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "property:Acme\\Magewire\\Magewire\\Address::$countryId",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/Magewire/Address.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "default": "[]",
+                "php_attributes": [],
+                "type": "array"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "property:Acme\\Magewire\\Magewire\\Address::$data",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Magewire\\Base\\AbstractForm",
+                "default": "[]",
+                "php_attributes": [],
+                "type": "array"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "property:Acme\\Magewire\\Magewire\\Base\\AbstractForm::$data",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/Magewire/Base/AbstractForm.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "declared_in": "Acme\\Magewire\\Model\\BoundOnly",
+                "default": "''",
+                "php_attributes": [],
+                "type": "string"
+            },
+            "extractor": {
+                "id": "magewire",
+                "version": 1
+            },
+            "key": "property:Acme\\Magewire\\Model\\BoundOnly::$title",
+            "kind": "magewire",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/BoundOnly.php"
+                }
+            ]
+        }
+    ]
+}

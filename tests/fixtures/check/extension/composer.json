@@ -1,0 +1,1 @@
+{"name":"acme/ext","type":"magento2-module","require":{"acme/pkg":"^1.0 || ^2.0"}}

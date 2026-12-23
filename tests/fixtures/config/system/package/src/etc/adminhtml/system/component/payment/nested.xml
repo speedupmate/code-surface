@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<include>
+    <field id="sort" type="text" showInDefault="1"/>
+</include>
