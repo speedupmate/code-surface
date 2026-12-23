@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="2columns-left">
+    <update handle="acme_base"/>
+    <update handle="acme_magewire"/>
+    <body>
+        <referenceContainer name="main" htmlTag="div" htmlClass="acme-main">
+            <container name="acme.wrapper" label="Wrapper label text" htmlTag="section" htmlId="acme" before="-">
+                <block name="acme.form" class="\Acme\Layout\Block\Form" template="Acme_Layout::form.phtml" as="form" ifconfig="acme/general/enabled" cacheable="false">
+                    <arguments>
+                        <argument name="magewire" xsi:type="object">\Acme\Layout\Magewire\Form</argument>
+                        <argument name="view_model" xsi:type="object">Acme\Layout\ViewModel\Form</argument>
+                        <argument name="title" xsi:type="string" translate="true">Shown title</argument>
+                        <argument name="limit" xsi:type="number">5</argument>
+                        <argument name="enabled" xsi:type="boolean">true</argument>
+                        <argument name="mode" xsi:type="const">Acme\Layout\Model\Mode::FAST</argument>
+                        <argument name="link" xsi:type="url" path="acme/form/save"/>
+                        <argument name="helper_value" xsi:type="helper" helper="Acme\Layout\Helper\Data::getValue"/>
+                        <argument name="nothing" xsi:type="null"/>
+                        <argument name="groups" xsi:type="array">
+                            <item name="first" xsi:type="array">
+                                <item name="class" xsi:type="string">a</item>
+                            </item>
+                            <item name="second" xsi:type="object">Acme\Layout\Model\Second</item>
+                        </argument>
+                    </arguments>
+                    <action method="setTitle"><argument name="t" xsi:type="string">x</argument></action>
+                    <block template="Acme_Layout::form/child.phtml"/>
+                </block>
+            </container>
+        </referenceContainer>
+        <referenceBlock name="acme.removed" remove="true"/>
+        <referenceBlock name="acme.form" template="Acme_Layout::form-v2.phtml" display="false"/>
+        <referenceBlock name="acme.form">
+            <action method="unsetChild"/>
+        </referenceBlock>
+        <move element="acme.form" destination="sidebar" after="-"/>
+        <remove name="acme.legacy"/>
+        <uiComponent name="acme_listing" component="acme_listing"/>
+    </body>
+</page>

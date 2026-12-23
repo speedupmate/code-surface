@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<layout>
+    <update handle="1column"/>
+    <referenceContainer name="columns" htmlClass="wide"/>
+</layout>

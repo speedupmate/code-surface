@@ -1,0 +1,410 @@
+{
+    "diagnostics": {
+        "dispatch_unresolved_receiver": 2,
+        "dynamic_name": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_clear",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_delete_after",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_delete_before",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_delete_commit_after",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_load_after",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_load_before",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_save_after",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_save_before",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Order::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_order_save_commit_after",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_*",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 28,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_assigned",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 27,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\ResourceModel\\Thing\\Collection::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_collection_load_after",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/ResourceModel/Thing/Collection.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\ResourceModel\\Thing\\Collection::$_eventPrefix"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_collection_load_before",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/ResourceModel/Thing/Collection.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_constant",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 29,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_created_manager",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 34,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_param",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 30,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_promoted",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 26,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "dispatchers": [
+                    "Acme\\Events\\Model\\Thing::save"
+                ]
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "dispatch:acme_thing_saved",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 25,
+                    "path": "src/Model/Thing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "disabled": false,
+                "instance": "Acme\\Events\\Observer\\Front",
+                "method": "execute",
+                "shared": true
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "observer:frontend/acme_thing_saved/acme_front",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/frontend/events.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "disabled": false,
+                "instance": "Acme\\Events\\Observer\\Log",
+                "method": "execute",
+                "shared": true
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "observer:global/sales_order_place_after/acme_log",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/events.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "disabled": true,
+                "instance": "Acme\\Events\\Observer\\Off",
+                "method": "run",
+                "shared": false
+            },
+            "extractor": {
+                "id": "magento-events",
+                "version": 3
+            },
+            "key": "observer:global/sales_order_place_after/acme_off",
+            "kind": "magento-events",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/events.xml"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,114 @@
+{
+    "diagnostics": {
+        "dynamic_call": 1,
+        "parse_error": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "calls": [
+                    "$block->escapeHtml"
+                ],
+                "child_html": [],
+                "content_hash": "d4972ba0b1873508",
+                "context_variables": [
+                    "block"
+                ],
+                "view_models": [],
+                "wire": []
+            },
+            "extractor": {
+                "id": "templates",
+                "version": 2
+            },
+            "key": "template:adminhtml/Acme_Templates::config.phtml",
+            "kind": "templates",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/view/adminhtml/templates/config.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "calls": [],
+                "child_html": [],
+                "content_hash": "15bddf10bec1b031",
+                "context_variables": [],
+                "view_models": [],
+                "wire": [
+                    "model=broken"
+                ]
+            },
+            "extractor": {
+                "id": "templates",
+                "version": 2
+            },
+            "key": "template:frontend/Acme_Templates::broken.phtml",
+            "kind": "templates",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/view/frontend/templates/broken.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "calls": [
+                    "$block->getChildBlock",
+                    "$block->getChildHtml",
+                    "$block->getNameInLayout",
+                    "$escaper->escapeHtml",
+                    "$escaper->escapeHtmlAttr",
+                    "$magewire->getId",
+                    "$magewire->isSaving",
+                    "$this->helper",
+                    "$viewModels->require",
+                    "vm:Acme\\Templates\\ViewModel\\Countries->getList",
+                    "vm:Acme\\Templates\\ViewModel\\Formatter->format",
+                    "vm:Acme\\Templates\\ViewModel\\Icons->renderHtml"
+                ],
+                "child_html": [
+                    "acme.address.after",
+                    "acme.address.fields"
+                ],
+                "content_hash": "b617d7e5c437d2b6",
+                "context_variables": [
+                    "block",
+                    "escaper",
+                    "magewire",
+                    "this",
+                    "viewModels"
+                ],
+                "view_models": [
+                    "Acme\\Templates\\ViewModel\\Countries",
+                    "Acme\\Templates\\ViewModel\\Formatter",
+                    "Acme\\Templates\\ViewModel\\Icons"
+                ],
+                "wire": [
+                    "click=remove",
+                    "key=*",
+                    "loading",
+                    "loading=disabled",
+                    "model=address.country_id",
+                    "model=address.firstname",
+                    "submit=save"
+                ]
+            },
+            "extractor": {
+                "id": "templates",
+                "version": 2
+            },
+            "key": "template:frontend/Acme_Templates::form/address.phtml",
+            "kind": "templates",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/view/frontend/templates/form/address.phtml"
+                }
+            ]
+        }
+    ]
+}

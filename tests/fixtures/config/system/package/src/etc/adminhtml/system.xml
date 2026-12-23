@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <system>
+        <tab id="acme" translate="label"><label>Acme tab label</label></tab>
+        <section id="acme_checkout" showInDefault="1" showInWebsite="1" showInStore="0">
+            <label>Checkout label text</label>
+            <tab>acme</tab>
+            <resource>Acme_Config::config</resource>
+            <group id="general" showInDefault="1">
+                <label>General</label>
+                <field id="enabled" type="select" showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
+                    <comment>Long help text that must not be stored.</comment>
+                    <source_model>\Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="mode" type="select" showInDefault="1">
+                    <source_model>Acme\Config\Model\Source\Mode</source_model>
+                    <backend_model>Acme\Config\Model\Backend\Mode</backend_model>
+                    <config_path>acme/legacy/mode</config_path>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <group id="advanced" showInDefault="1">
+                    <frontend_model>Acme\Config\Block\Advanced</frontend_model>
+                    <depends><field id="*/*/enabled">1</field></depends>
+                    <field id="limit" type="text" showInDefault="1"/>
+                </group>
+            </group>
+            <include path="Acme_Config::system/component/payment.xml"/>
+            <include path="Other_Module::system/foreign.xml"/>
+        </section>
+    </system>
+</config>

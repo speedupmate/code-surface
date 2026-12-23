@@ -1,0 +1,1 @@
+{"name":"acme/js","type":"magento2-module","require":{"magewirephp/magewire":"~3.7.2"}}

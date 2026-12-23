@@ -1,0 +1,1 @@
+{"name": "acme/ext-virtual", "type": "magento2-module", "autoload": {"psr-4": {"Acme\\Ext\\": "src/"}}}

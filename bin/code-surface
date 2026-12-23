@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$autoload = dirname(__DIR__) . '/vendor/autoload.php';
+if (!is_file($autoload)) {
+    fwrite(STDERR, "Run `composer install` in " . dirname(__DIR__) . " first.\n");
+    exit(1);
+}
+require $autoload;
+
+// Several users of one group can build into the same store: group-writable files and folders.
+umask(0002);
+
+// PHP's default (128M) is too small for Magento core packages; raise a low limit, as Composer does. Workers inherit it.
+if (CodeSurface\Support\PhpWorker::memoryProblem() !== null) {
+    ini_set('memory_limit', '4G');
+}
+
+exit((new CodeSurface\Cli\Application())->run());

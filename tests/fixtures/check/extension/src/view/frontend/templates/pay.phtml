@@ -1,0 +1,7 @@
+<?php $id = 'Acme_Pkg::partial.phtml'; ?>
+<div x-data="{}" @acme-pkg:step-loaded.window="init()">
+<script>
+    window.addEventListener('acme:pkg-ready', () => { acmePkg.payment.activate('x'); });
+    window.dispatchEvent(new CustomEvent('acme:pkg-refresh'));
+</script>
+</div>

@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <preference for="\Acme\Di\Api\ThingInterface" type="\Acme\Di\Model\Thing"/>
+    <type name="Acme\Di\Model\Registry" shared="false"/>
+    <type name="Magento\Checkout\Model\Session">
+        <plugin name="acme_session" type="Acme\Di\Plugin\Session" sortOrder="10"/>
+        <plugin name="vendor_other" disabled="true"/>
+    </type>
+    <virtualType name="AcmeLogger" type="Monolog\Logger" shared="false">
+        <arguments>
+            <argument name="name" xsi:type="string">acme</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object" shared="false">\Acme\Di\Logger\Handler</item>
+                <item name="checkout/cart" xsi:type="object">Acme\Di\Logger\Cart</item>
+            </argument>
+            <argument name="empty" xsi:type="array"/>
+        </arguments>
+    </virtualType>
+    <type name="Acme\Di\Model\Thing">
+        <arguments>
+            <argument name="limit" xsi:type="number">5</argument>
+            <argument name="enabled" xsi:type="boolean">true</argument>
+            <argument name="mode" xsi:type="const">Acme\Di\Model\Mode::FAST</argument>
+            <argument name="env" xsi:type="init_parameter">Magento\Framework\App\State::PARAM_MODE</argument>
+            <argument name="nothing" xsi:type="null"/>
+            <argument name="options" xsi:type="options" model="Acme\Di\Model\Source"/>
+        </arguments>
+    </type>
+    <preference for="Acme\Di\Api\ThingInterface" type="Acme\Di\Model\BetterThing"/>
+</config>

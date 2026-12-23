@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- Synthetic fixture written for this repo. -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+    <router id="standard">
+        <route id="acme" frontName="acme">
+            <module name="Acme_Routes"/>
+        </route>
+        <route id="checkout">
+            <module name="Acme_Routes" before="Magento_Checkout"/>
+        </route>
+    </router>
+</config>

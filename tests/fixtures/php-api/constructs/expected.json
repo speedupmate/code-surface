@@ -1,0 +1,1180 @@
+{
+    "diagnostics": {
+        "class_alias_dynamic": 1,
+        "parse_error": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "target": "RuntimeException"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Legacy\\Exception\\BrokenException",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "target": "RuntimeException"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Legacy\\Exception\\MissingException",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "target": "Acme\\PhpApi\\Model\\Color"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Legacy\\Gadget",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "target": "Acme\\PhpApi\\Model\\Value"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Legacy\\Widget",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "target": "Acme\\PhpApi\\Model\\Color"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Old\\Color",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "target": "Acme\\PhpApi\\Model\\AbstractThing"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Old\\Thing",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "target": "Acme\\PhpApi\\Model\\Value"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "alias:Acme\\Old\\Value",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/aliases.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "'blue'"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "case:Acme\\PhpApi\\Model\\Color::Blue",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/Model/Color.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "'red'"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "case:Acme\\PhpApi\\Model\\Color::Red",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 8,
+                    "path": "src/Model/Color.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "deprecated": null,
+                "enum_backing": null,
+                "extends": [],
+                "final": false,
+                "implements": [],
+                "php_attributes": [],
+                "readonly": false,
+                "traits": [],
+                "type": "class"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "class:Acme\\Constructs\\Model\\Order",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 30,
+                    "line": 14,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": true,
+                "deprecated": null,
+                "enum_backing": null,
+                "extends": [
+                    "Countable",
+                    "Stringable"
+                ],
+                "final": false,
+                "implements": [],
+                "php_attributes": [],
+                "readonly": false,
+                "traits": [],
+                "type": "interface"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "class:Acme\\PhpApi\\Api\\ThingInterface",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 15,
+                    "line": 10,
+                    "path": "src/Api/ThingInterface.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": true,
+                "api": false,
+                "deprecated": null,
+                "enum_backing": null,
+                "extends": [],
+                "final": false,
+                "implements": [
+                    "Acme\\PhpApi\\Api\\ThingInterface"
+                ],
+                "php_attributes": [],
+                "readonly": false,
+                "traits": [
+                    "Acme\\PhpApi\\Model\\Concerns\\Talks"
+                ],
+                "type": "class"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "class:Acme\\PhpApi\\Model\\AbstractThing",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 55,
+                    "line": 9,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "deprecated": null,
+                "enum_backing": "string",
+                "extends": [],
+                "final": false,
+                "implements": [
+                    "JsonSerializable"
+                ],
+                "php_attributes": [
+                    "Attribute(Attribute::TARGET_CLASS)"
+                ],
+                "readonly": false,
+                "traits": [],
+                "type": "enum"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "class:Acme\\PhpApi\\Model\\Color",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 18,
+                    "line": 6,
+                    "path": "src/Model/Color.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "deprecated": null,
+                "enum_backing": null,
+                "extends": [],
+                "final": false,
+                "implements": [],
+                "php_attributes": [],
+                "readonly": false,
+                "traits": [],
+                "type": "trait"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "class:Acme\\PhpApi\\Model\\Concerns\\Talks",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 15,
+                    "line": 5,
+                    "path": "src/Model/Concerns/Talks.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "deprecated": null,
+                "enum_backing": null,
+                "extends": [],
+                "final": true,
+                "implements": [],
+                "php_attributes": [],
+                "readonly": true,
+                "traits": [],
+                "type": "class"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "class:Acme\\PhpApi\\Model\\Value",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 15,
+                    "line": 5,
+                    "path": "src/Model/Value.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "deprecated": null,
+                "final": false,
+                "type": null,
+                "value": "'thing'",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "const:Acme\\PhpApi\\Api\\ThingInterface::KIND",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/Api/ThingInterface.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "deprecated": null,
+                "final": true,
+                "type": "string",
+                "value": "'abstract'",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "const:Acme\\PhpApi\\Model\\AbstractThing::NAME",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 15,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "deprecated": null,
+                "final": false,
+                "type": null,
+                "value": "3",
+                "visibility": "protected"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "const:Acme\\PhpApi\\Model\\AbstractThing::SECRET_LEVEL",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 13,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "deprecated": null,
+                "final": false,
+                "type": null,
+                "value": "self::Red",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "const:Acme\\PhpApi\\Model\\Color::DEFAULT",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 11,
+                    "path": "src/Model/Color.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": true,
+                "by_ref_return": false,
+                "deprecated": null,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": "PHP_EOL",
+                        "name": "value",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "string"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "function:Acme\\PhpApi\\helper",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 9,
+                    "line": 6,
+                    "path": "src/functions.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": true,
+                "params": [],
+                "php_attributes": [],
+                "return_type": "string",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\Constructs\\Model\\Order::getCustomerEmail",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": "Acme\\Constructs\\Api\\ThingInterface|null",
+                "final": false,
+                "magic": false,
+                "params": [],
+                "php_attributes": [],
+                "return_type": null,
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\Constructs\\Model\\Order::getDocumentedThing",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 29,
+                    "line": 26,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [],
+                "php_attributes": [],
+                "return_type": "int",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\Constructs\\Model\\Order::getRealOne",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 21,
+                    "line": 18,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": true,
+                "params": [],
+                "php_attributes": [],
+                "return_type": "Acme\\Constructs\\Api\\ThingInterface|null",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\Constructs\\Model\\Order::getThing",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": true,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "id",
+                        "promoted": null,
+                        "type": "int",
+                        "variadic": false
+                    },
+                    {
+                        "by_ref": false,
+                        "default": "null",
+                        "name": "field",
+                        "promoted": null,
+                        "type": "?string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "Acme\\Constructs\\Model\\Order",
+                "static": true,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\Constructs\\Model\\Order::load",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": true,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "email",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "static",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\Constructs\\Model\\Order::setCustomerEmail",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": "1",
+                        "name": "times",
+                        "promoted": null,
+                        "type": "int",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "static",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Api\\ThingInterface::run",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 14,
+                    "line": 14,
+                    "path": "src/Api/ThingInterface.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": "null",
+                        "name": "inner",
+                        "promoted": "protected",
+                        "type": "Acme\\PhpApi\\Api\\ThingInterface|null",
+                        "variadic": false
+                    },
+                    {
+                        "by_ref": false,
+                        "default": "0",
+                        "name": "secret",
+                        "promoted": "private",
+                        "type": "int",
+                        "variadic": false
+                    },
+                    {
+                        "by_ref": false,
+                        "default": "['a' => self::NAME, 'b' => new ArrayObject()]",
+                        "name": "options",
+                        "promoted": "public",
+                        "type": "array",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": null,
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\AbstractThing::__construct",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 32,
+                    "line": 27,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": "since 2.0, use start()",
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": "null",
+                        "name": "callback",
+                        "promoted": null,
+                        "type": "?callable",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "self",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\AbstractThing::init",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 43,
+                    "line": 39,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": true,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "items",
+                        "promoted": null,
+                        "type": "Countable&Traversable",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "(Countable&Traversable)|null",
+                "static": true,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\AbstractThing::make",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 50,
+                    "line": 47,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": true,
+                "api": false,
+                "by_ref_return": true,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": true,
+                        "default": null,
+                        "name": "value",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    },
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "rest",
+                        "promoted": null,
+                        "type": "int",
+                        "variadic": true
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "array",
+                "static": false,
+                "visibility": "protected"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\AbstractThing::reference",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 45,
+                    "line": 45,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": "use label()",
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [],
+                "php_attributes": [
+                    "Deprecated('use label()')"
+                ],
+                "return_type": "mixed",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\Color::jsonSerialize",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 17,
+                    "line": 14,
+                    "path": "src/Model/Color.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "word",
+                        "promoted": null,
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": "string",
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\Concerns\\Talks::say",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 10,
+                    "line": 7,
+                    "path": "src/Model/Concerns/Talks.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "abstract": false,
+                "api": false,
+                "by_ref_return": false,
+                "deprecated": null,
+                "doc_return_type": null,
+                "final": false,
+                "magic": false,
+                "params": [
+                    {
+                        "by_ref": false,
+                        "default": null,
+                        "name": "value",
+                        "promoted": "public",
+                        "type": "string",
+                        "variadic": false
+                    }
+                ],
+                "php_attributes": [],
+                "return_type": null,
+                "static": false,
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "method:Acme\\PhpApi\\Model\\Value::__construct",
+            "kind": "php-api",
+            "source": [
+                {
+                    "end_line": 14,
+                    "line": 7,
+                    "path": "src/Model/Value.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": "'acme_order'",
+                "deprecated": null,
+                "has_default": true,
+                "hooks": [],
+                "readonly": false,
+                "static": false,
+                "type": null,
+                "visibility": "protected"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\Constructs\\Model\\Order::$_eventPrefix",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 16,
+                    "path": "src/Model/Order.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": null,
+                "deprecated": null,
+                "has_default": false,
+                "hooks": [],
+                "readonly": false,
+                "static": true,
+                "type": "int",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$count",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 18,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": null,
+                "deprecated": null,
+                "has_default": false,
+                "hooks": [],
+                "readonly": true,
+                "static": false,
+                "type": "array",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$data",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 19,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": null,
+                "deprecated": null,
+                "has_default": false,
+                "hooks": [
+                    "get",
+                    "set"
+                ],
+                "readonly": false,
+                "static": false,
+                "type": "string",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$fullName",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 22,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": null,
+                "deprecated": null,
+                "has_default": false,
+                "hooks": [],
+                "readonly": true,
+                "static": false,
+                "type": "Acme\\PhpApi\\Api\\ThingInterface|null",
+                "visibility": "protected"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$inner",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 28,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": "null",
+                "deprecated": null,
+                "has_default": true,
+                "hooks": [],
+                "readonly": false,
+                "static": false,
+                "type": "?string",
+                "visibility": "protected"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$label",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 17,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": null,
+                "deprecated": null,
+                "has_default": false,
+                "hooks": [],
+                "readonly": false,
+                "static": false,
+                "type": "array",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$options",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 30,
+                    "path": "src/Model/AbstractThing.php"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "api": false,
+                "default": null,
+                "deprecated": null,
+                "has_default": false,
+                "hooks": [],
+                "readonly": true,
+                "static": false,
+                "type": "string",
+                "visibility": "public"
+            },
+            "extractor": {
+                "id": "php-api",
+                "version": 5
+            },
+            "key": "property:Acme\\PhpApi\\Model\\Value::$value",
+            "kind": "php-api",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/Model/Value.php"
+                }
+            ]
+        }
+    ]
+}

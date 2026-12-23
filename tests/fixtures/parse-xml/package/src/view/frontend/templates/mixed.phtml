@@ -1,0 +1,13 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+$x = 1;
+?>
+<div x-data="{}" @acme-saved.window="reload()">
+    <span><?= $block->escapeHtml('a') ?></span>
+</div>
+<script>
+    window.dispatchEvent(new CustomEvent('acme-<?= $x ?>-done', {detail: {}}));
+    <?php if ($x): ?>
+    hyvaCheckout.acme.run();
+    <?php endif; ?>
+</script>

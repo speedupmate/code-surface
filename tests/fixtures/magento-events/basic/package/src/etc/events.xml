@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <event name="sales_order_place_after">
+        <observer name="acme_log" instance="\Acme\Events\Observer\Log"/>
+        <observer name="acme_off" instance="Acme\Events\Observer\Off" method="run" disabled="true" shared="false"/>
+    </event>
+</config>

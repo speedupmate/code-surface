@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<include xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <group id="payment" showInDefault="1" showInStore="1">
+        <field id="title" type="text" showInDefault="1"/>
+        <include path="Acme_Config::system/component/payment/nested.xml"/>
+    </group>
+</include>

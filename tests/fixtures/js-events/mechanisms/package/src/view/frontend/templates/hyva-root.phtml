@@ -1,0 +1,12 @@
+<?php
+/** Synthetic fixture: the Hyvä Theme global (IIFE parameter and window property), written for this repo. */
+?>
+<script>
+    (function (hyva) {
+        hyva.getThing = (name) => name;
+        hyva.formatThing = function (value) { return value; };
+    }(window.hyva = window.hyva || {}));
+    window.hyva.getThing('x');
+    const $hyvaLocal = { notRoot: 1 };
+    $hyvaLocal.notRoot;
+</script>

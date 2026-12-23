@@ -1,0 +1,225 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method CodeSurface\\Check\\Checker\:\:returnClasses\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Check/Checker.php
+
+		-
+			message: '#^Offset ''implements'' on array\{extends\: list\<string\>, traits\: list\<string\>, type\: string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Check/Checker.php
+
+		-
+			message: '#^Access to an undefined property PhpParser\\Node\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Check/PhpUsages.php
+
+		-
+			message: '#^Access to an undefined property PhpParser\\Node\:\:\$var\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Check/PhpUsages.php
+
+		-
+			message: '#^Anonymous function has an unused use \$propTypes\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Check/PhpUsages.php
+
+		-
+			message: '#^Anonymous function has an unused use \$varTypes\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Check/PhpUsages.php
+
+
+		-
+			message: '#^Parameter \#1 \$e of closure expects PhpParser\\Node\\Expr, PhpParser\\Node given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Check/PhpUsages.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between CodeSurface\\Parse\\Php\\ClassInfo and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Check/PhpUsages.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: src/Cli/DoctorCommand.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Core/CorePackages.php
+
+		-
+			message: '#^Instanceof between CodeSurface\\Diff\\Severity and CodeSurface\\Diff\\Severity will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Diff/DiffValidator.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$usages$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Diff/Rules/GenericRules.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$names with type list\<string\> is incompatible with native type string\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: src/Diff/Rules/RuleTable.php
+
+		-
+			message: '#^Property CodeSurface\\Diff\\DiffDocument\:\:\$docs \(array\{commit\: string, index_version\: int, diagnostics\: array\<string, int\>\}\|null\) does not accept array\{commit\: null, index_version\: 1, diagnostics\: array\{notes_missing\: 1\}\}\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Docs/DocLinker.php
+
+		-
+			message: '#^Anonymous function has an unused use \$admonitions\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Anonymous function has an unused use \$entries\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Anonymous function has an unused use \$file\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Anonymous function has an unused use \$headings\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Static method CodeSurface\\Docs\\MarkdownSections\:\:spans\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Docs/MarkdownSections.php
+
+		-
+			message: '#^Instanceof between DOMElement and DOMElement will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Extractor/Layout/LayoutExtractor.php
+
+		-
+			message: '#^Instanceof between PhpParser\\Node\\Stmt\\Class_ and PhpParser\\Node\\Stmt\\Class_ will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Pack/Magewire/MagewireExtractor.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between PhpParser\\Node\\ArrayItem and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: src/Pack/Magewire/MagewireExtractor.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between PhpParser\\Node\\Stmt\\ClassMethod and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Pack/Magewire/MagewireExtractor.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type PhpParser\\Node\\ArrayItem\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/Pack/Magewire/MagewireExtractor.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between PhpParser\\Node\\ArrayItem and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: src/Extractor/PhpApi/AliasMapResolver.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type PhpParser\\Node\\ArrayItem\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Extractor/PhpApi/AliasMapResolver.php
+
+		-
+			message: '#^Offset 1 on array\{0\: non\-falsy\-string, 1\: string, 2\: ''''\|''\.\.\.'', 3\: ''''\|''&'', 4\: non\-empty\-string, 5\?\: non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Extractor/PhpApi/PhpApiExtractor.php
+
+		-
+			message: '#^Offset 2 on array\{0\: non\-falsy\-string, 1\: string, 2\: ''''\|''\.\.\.'', 3\: ''''\|''&'', 4\: non\-empty\-string, 5\?\: non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Extractor/PhpApi/PhpApiExtractor.php
+
+		-
+			message: '#^Offset 3 on array\{0\: non\-falsy\-string, 1\: string, 2\: ''''\|''\.\.\.'', 3\: ''''\|''&'', 4\: non\-empty\-string, 5\?\: non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Extractor/PhpApi/PhpApiExtractor.php
+
+		-
+			message: '#^Access to an undefined property PhpParser\\Node\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Extractor/Templates/TemplatesExtractor.php
+
+		-
+			message: '#^Access to an undefined property PhpParser\\Node\:\:\$var\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Extractor/Templates/TemplatesExtractor.php
+
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: src/Mcp/Tools.php
+
+		-
+			message: '#^Offset ''core_extra_excludes'' on array\{default_excludes\: list\<string\>, packages\: array\<string, array\<string, mixed\>\>\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Package/PackageConfig.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Source/CloneLocator.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/Support/Paths.php

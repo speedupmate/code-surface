@@ -1,0 +1,405 @@
+{
+    "diagnostics": {
+        "include_external": 1,
+        "merge_conflict": 2
+    },
+    "items": [
+        {
+            "attributes": {
+                "value": null
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:default/acme_checkout/general/empty",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 8,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "1"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:default/acme_checkout/general/enabled",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "<p>Some markup</p>"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:default/acme_checkout/general/html",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "…sha256:086d4a1c293bde31 len:250"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:default/acme_checkout/general/long",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 10,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "fast"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:default/acme_checkout/general/mode",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "slow"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:stores/default/acme_checkout/general/mode",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 21,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "value": "0"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "default:websites/base/acme_checkout/general/enabled",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 16,
+                    "path": "src/etc/config.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "backend_model": null,
+                "can_restore": false,
+                "config_path": null,
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ],
+                "source_model": null,
+                "type": "select",
+                "validate": null
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "field:acme_checkout/extra/flag",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "second/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "backend_model": null,
+                "can_restore": false,
+                "config_path": null,
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ],
+                "source_model": null,
+                "type": "text",
+                "validate": null
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "field:acme_checkout/general/advanced/limit",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 28,
+                    "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "backend_model": null,
+                "can_restore": true,
+                "config_path": null,
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default",
+                    "website"
+                ],
+                "source_model": "Magento\\Config\\Model\\Config\\Source\\Yesno",
+                "type": "select",
+                "validate": null
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "field:acme_checkout/general/enabled",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 11,
+                    "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "backend_model": "Acme\\Config\\Model\\Backend\\Mode",
+                "can_restore": false,
+                "config_path": "acme/legacy/mode",
+                "depends": {
+                    "enabled": "1"
+                },
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ],
+                "source_model": "Acme\\Config\\Model\\Source\\Mode",
+                "type": "select",
+                "validate": "required-entry"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "field:acme_checkout/general/mode",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 16,
+                    "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "backend_model": null,
+                "can_restore": false,
+                "config_path": null,
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ],
+                "source_model": null,
+                "type": "text",
+                "validate": null
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "field:acme_checkout/payment/sort",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/adminhtml/system/component/payment/nested.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "backend_model": null,
+                "can_restore": false,
+                "config_path": null,
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ],
+                "source_model": null,
+                "type": "text",
+                "validate": null
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "field:acme_checkout/payment/title",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/adminhtml/system/component/payment.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ]
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "group:acme_checkout/extra",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "second/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default"
+                ]
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "group:acme_checkout/general",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "depends": {
+                    "*/*/enabled": "1"
+                },
+                "frontend_model": "Acme\\Config\\Block\\Advanced",
+                "show_in": [
+                    "default"
+                ]
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "group:acme_checkout/general/advanced",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 25,
+                    "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "depends": {},
+                "frontend_model": null,
+                "show_in": [
+                    "default",
+                    "store"
+                ]
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "group:acme_checkout/payment",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/adminhtml/system/component/payment.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "resource": "Acme_Config::config",
+                "show_in": [
+                    "default",
+                    "website"
+                ],
+                "tab": "acme"
+            },
+            "extractor": {
+                "id": "config",
+                "version": 1
+            },
+            "key": "section:acme_checkout",
+            "kind": "config",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "second/etc/adminhtml/system.xml"
+                },
+                {
+                    "line": 5,
+                    "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        }
+    ]
+}

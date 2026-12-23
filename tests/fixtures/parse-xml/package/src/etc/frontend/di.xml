@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config>
+    <type name="A">
+        <plugin name="p" type="B"/>
+    </type>
+</config>

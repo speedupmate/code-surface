@@ -1,0 +1,72 @@
+# Reference
+
+Installation and first steps are in the [README](../README.md). Paths in braces, such as `{code-surface-path}`, are placeholders for your own folders. The [README](../README.md#paths-used-in-this-document)
+explains them.
+
+## Commands
+
+```sh
+bin/code-surface doctor                                                # resolved paths, clones, notes; checks
+bin/code-surface notes sync                                            # upgrade notes into the notes path
+bin/code-surface clones list                                           # newest tag per clone, newer tags on the remote (ls-remote)
+bin/code-surface warm {extension-path}                      # build what a default check needs, Magento core included (MCP never builds core)
+bin/code-surface clones fetch-tags --package=hyva-themes/magento2-theme-module   # opt-in: tags only, nothing else moves
+bin/code-surface versions hyva-themes/magento2-theme-module           # tags of the local clone
+bin/code-surface build hyva-themes/magento2-theme-module 1.5.7        # one snapshot (surface.json + surface.md)
+bin/code-surface diff hyva-themes/magento2-theme-module 1.4.12 1.5.7  # diff, builds missing endpoints; docs links
+bin/code-surface diff-chain magewirephp/magewire 3.8                   # one release line (or a pre-release series, or `pairs`)
+bin/code-surface diff-chain hyva-themes/magento2-default-theme pairs  # Hyvä Theme (themes are read per Vendor_Module folder)
+bin/code-surface diff hyva-themes/magento2-theme-module 1.5.5 1.5.7 --shared-notes   # Markdown incl. notes shared with the other Theme package
+bin/code-surface check {extension-path}                     # extension check report
+bin/code-surface check {theme-path}            # the same for a theme, with the templates it overrides
+bin/code-surface audit var/store/b11/*/*/*/surface.json                 # licence boundary check
+bin/code-surface mcp                                                   # MCP server over stdio
+```
+
+A theme needs no `composer.json`; its name is read from `registration.php`. Its parent is read from `theme.xml`; for a child of `Hyva/default` the check compares the
+installed version of the default theme with the newest (on the newest: the line before with the installed one). It reports each
+overridden template (`template-override`) whose original changed or was removed; the original is the parent theme's template, else
+the module's. A copy that already equals the new original is left out. `--package`, `--from` and `--to` choose other versions.
+
+Old versions are read with `git archive` from the local clones into temp folders outside the codebase (removed afterwards); Magewire comes from its public GitHub repository.
+
+## MCP server
+
+Tools: `list_versions`, `get_surface`, `diff`, `check_extension`, `list_checks` (this instance's check reports, for the Compatibility panel), `search_changes` (filtered and paged), `compare_releases` (two Magento or Mage-OS releases: which core packages differ, one package's changes, or which of an extension's core touchpoints differ; CLI: `compare <from> <to> [--package=…] [--extension=…] [--map] [--json]`; a Mage-OS release names the Magento release it is based on, from `extra.magento_version` of `mage-os/product-community-edition`). `check_extension` checks the Hyvä and Magewire packages the extension requires; by default it also checks the Magento core modules and framework parts it uses (`core: false` / `--no-core` to skip; the answer's `core.ran` and `core.reason` say whether it did) (core range from the installed release, `core_from`/`core_to` to choose), including those a call chain or an inherited member needs. To use it from Claude Code, run the command in the README, or add to `mcpServers` in `~/.claude.json` of the user that runs the sessions:
+
+```json
+"code-surface": {
+  "type": "stdio",
+  "command": "php",
+  "args": ["{code-surface-path}/bin/code-surface", "mcp"]
+}
+```
+
+## Package sources
+
+The data covers the releases that `doctor` lists; Magento core is checked for those only. Packages with a proprietary
+licence (Page Builder, AWS S3) are not in it and are skipped. A package you have as a Git clone with its
+tags needs no data repo. Clones are searched in `{codebase-path}/local-packages/`; name other folders with the setting `clones`
+or `CODE_SURFACE_CLONES` (separated by colons).
+
+With `magento-sources` (and `magento-sources-private`), bare repos of package code per release in
+`{code-surface-path}/var/shared/magento-sources/<repo>.git`, the tool also builds what the data lacks: other releases
+and the proprietary packages. These repos are not published. They are also needed to add releases to the data repos
+(`sources add`, `surfaces build`).
+
+## Paths
+
+Paths are resolved per instance (`bin/code-surface doctor` shows them and where each came from):
+
+- From a Git clone, as in the README: snapshots and diffs in the git-ignored `var/store/b<N>/`, check reports in `var/checks/`, upgrade notes in `.knowledge/hyva-docs`.
+- From an installed toolset (e.g. `/opt/toolsets/code-surface/current`, read-only): everything in `{codebase-path}/var/code-surface/` (`store/`, `checks/`, `hyva-docs/`). Packaging and install: [toolset/README.md](../toolset/README.md).
+- `bin/code-surface notes sync` clones or pulls Hyvä's upgrade notes, if you have access to their Git repo. Set its address first: `notes_url` in `{codebase-path}/var/code-surface/config.php` or `CODE_SURFACE_NOTES_URL` (an existing clone is updated from its own address). Without them, coverage says `unknown` instead of `covered`.
+- Shared repos with ready-made data (`magento-surfaces`) and package sources (`magento-sources`): looked up next to an installed toolset, else in `<data folder>/shared/<name>/<name>.git`; `CODE_SURFACE_SURFACES_REPO`, `CODE_SURFACE_CORE_REPO` (and `…_PRIVATE`) or `config.php` name another place. See [toolset/attach-steps.md](../toolset/attach-steps.md).
+
+Formats: [check-report-format.md](check-report-format.md) (check.json) and [diff-rules.md](diff-rules.md) (severity rules).
+
+## Static analysis
+
+Keep phpstan at exit 0; regenerate the baseline (`--generate-baseline`) only to accept findings, never to hide new
+ones. It checks `src/` at level 5. The PHPUnit suites leave out separate rule packs, which have their own tests. The toolset
+build (`toolset/build.sh`) installs production dependencies only.

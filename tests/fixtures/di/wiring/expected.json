@@ -1,0 +1,329 @@
+{
+    "diagnostics": {
+        "duplicate": 1
+    },
+    "items": [
+        {
+            "attributes": {
+                "shared": null,
+                "value": null,
+                "xsi_type": "array"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/AcmeLogger/empty",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 16,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": null,
+                "xsi_type": "array"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/AcmeLogger/handlers",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "Acme\\Di\\Logger\\Cart",
+                "xsi_type": "object"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/AcmeLogger/handlers/checkout%2Fcart",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 14,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": false,
+                "value": "Acme\\Di\\Logger\\Handler",
+                "xsi_type": "object"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/AcmeLogger/handlers/system",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 13,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "acme",
+                "xsi_type": "string"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/AcmeLogger/name",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 11,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "true",
+                "xsi_type": "boolean"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/Acme\\Di\\Model\\Thing/enabled",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 22,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "Magento\\Framework\\App\\State::PARAM_MODE",
+                "xsi_type": "init_parameter"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/Acme\\Di\\Model\\Thing/env",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 24,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "5",
+                "xsi_type": "number"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/Acme\\Di\\Model\\Thing/limit",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 21,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "Acme\\Di\\Model\\Mode::FAST",
+                "xsi_type": "const"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/Acme\\Di\\Model\\Thing/mode",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 23,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": null,
+                "xsi_type": "null"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/Acme\\Di\\Model\\Thing/nothing",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 25,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": null,
+                "value": "Acme\\Di\\Model\\Source",
+                "xsi_type": "options"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "argument:global/Acme\\Di\\Model\\Thing/options",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 26,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "disabled": false,
+                "sort_order": null,
+                "type": "Acme\\Di\\Plugin\\FrontendSession"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "plugin:frontend/Magento\\Checkout\\Model\\Session/acme_session",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/frontend/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "disabled": false,
+                "sort_order": 10,
+                "type": "Acme\\Di\\Plugin\\Session"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "plugin:global/Magento\\Checkout\\Model\\Session/acme_session",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "disabled": true,
+                "sort_order": null,
+                "type": null
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "plugin:global/Magento\\Checkout\\Model\\Session/vendor_other",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "type": "Acme\\Di\\Model\\BetterThing"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "preference:global/Acme\\Di\\Api\\ThingInterface",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/di.xml"
+                },
+                {
+                    "line": 29,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": false
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "type:global/Acme\\Di\\Model\\Registry",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "shared": false,
+                "type": "Monolog\\Logger"
+            },
+            "extractor": {
+                "id": "di",
+                "version": 1
+            },
+            "key": "virtual-type:global/AcmeLogger",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/etc/di.xml"
+                }
+            ]
+        }
+    ]
+}

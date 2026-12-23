@@ -1,0 +1,5 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<form x-data="{}" @acme-theme-ready.window="1"><?= $block->getChildHtml('cart.extra') ?></form>
+<script>hyva.formatThing(1); window.dispatchEvent(new CustomEvent('acme:cart-rendered'));</script>

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config>
+    <event name="acme_thing_saved">
+        <observer name="acme_front" instance="Acme\Events\Observer\Front"/>
+    </event>
+</config>

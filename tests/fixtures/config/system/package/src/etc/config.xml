@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<config>
+    <default>
+        <acme_checkout>
+            <general>
+                <enabled>1</enabled>
+                <mode>fast</mode>
+                <empty/>
+                <html><![CDATA[<p>Some markup</p>]]></html>
+                <long>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</long>
+            </general>
+        </acme_checkout>
+    </default>
+    <websites>
+        <base>
+            <acme_checkout><general><enabled>0</enabled></general></acme_checkout>
+        </base>
+    </websites>
+    <stores>
+        <default>
+            <acme_checkout><general><mode>slow</mode></general></acme_checkout>
+        </default>
+    </stores>
+</config>

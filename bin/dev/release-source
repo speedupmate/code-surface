@@ -1,0 +1,40 @@
+#!/bin/sh
+# Writes the build input for the toolset: src.tar.gz (git archive of a commit), src.sha256,
+# SOURCE and build.sh into a new folder $TMPDIR/code-surface-release-<sha12>.<random>/ (outside the application), and
+# prints its path; the sha256 of src.tar.gz goes to stderr, to compare after copying. A host step copies that folder to
+# the host and runs build.sh there. Usage: bin/dev/release-source [<commit>]   (default HEAD)
+set -eu
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+app_root=$(cd "$repo/../.." && pwd)
+ref=${1:-HEAD}
+cd "$repo"
+if [ "$ref" = HEAD ] && [ -n "$(git status --porcelain)" ]; then
+    echo "The working tree has uncommitted changes; commit first or name a commit." >&2
+    exit 1
+fi
+commit=$(git rev-parse --verify --quiet "$ref^{commit}") || { echo "Not a commit: $ref" >&2; exit 1; }
+sha12=$(printf '%s' "$commit" | cut -c1-12)
+tmp=${TMPDIR:-/tmp}
+out="${tmp%/}/code-surface-release-$sha12"
+case "$out/" in
+    "$app_root"/*) echo "Refusing to write inside the application root: $out" >&2; exit 1 ;;
+esac
+out=$(mktemp -d "$out.XXXXXXXX")
+git archive --format=tar "$commit" | gzip -n -9 > "$out/src.tar.gz"
+(cd "$out" && sha256sum src.tar.gz > src.sha256)
+printf 'code-surface %s\n' "$commit" > "$out/SOURCE"
+git show "$commit:toolset/build.sh" > "$out/build.sh"
+chmod 0755 "$out/build.sh"
+# the shared core store host step, when the commit has it
+if git cat-file -e "$commit:toolset/build-core-store.sh" 2>/dev/null; then
+    git show "$commit:toolset/build-core-store.sh" > "$out/build-core-store.sh"
+    chmod 0755 "$out/build-core-store.sh"
+fi
+# the shared repos host step and the instance attach steps, when the commit has them
+if git cat-file -e "$commit:toolset/build-shared-repos.sh" 2>/dev/null; then
+    git show "$commit:toolset/build-shared-repos.sh" > "$out/build-shared-repos.sh"
+    chmod 0755 "$out/build-shared-repos.sh"
+    git show "$commit:toolset/attach-steps.md" > "$out/attach-steps.md"
+fi
+cat "$out/src.sha256" >&2
+echo "$out"

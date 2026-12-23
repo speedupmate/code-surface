@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <type name="pkgLogger">
+        <plugin name="ext" type="Acme\Ext\Plugin\P"/>
+    </type>
+    <type name="Acme\Ext\Model\B">
+        <arguments>
+            <argument name="list" xsi:type="array">
+                <item name="a" xsi:type="object">pkgLogger</item>
+                <item name="b" xsi:type="object"> Acme\Pkg\Model\Gone </item>
+                <item name="c" xsi:type="object">extOwn</item>
+                <item name="d" xsi:type="object">pkgMoved</item>
+                <item name="e" xsi:type="object">pkgFrontend</item>
+                <item name="f" xsi:type="object">pkgAdmin</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="pkgFrontend" type="Acme\Ext\Model\Other"/>
+</config>

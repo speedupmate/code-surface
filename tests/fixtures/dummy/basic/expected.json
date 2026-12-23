@@ -1,0 +1,58 @@
+{
+    "diagnostics": {
+        "files": 3
+    },
+    "items": [
+        {
+            "attributes": {
+                "type": "composer.json"
+            },
+            "extractor": {
+                "id": "dummy",
+                "version": 1
+            },
+            "key": "preference:global/dummy_composer_json",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "composer.json"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "type": "src/etc/module.xml"
+            },
+            "extractor": {
+                "id": "dummy",
+                "version": 1
+            },
+            "key": "preference:global/dummy_src_etc_module_xml",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/etc/module.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "type": "src/registration.php"
+            },
+            "extractor": {
+                "id": "dummy",
+                "version": 1
+            },
+            "key": "preference:global/dummy_src_registration_php",
+            "kind": "di",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/registration.php"
+                }
+            ]
+        }
+    ]
+}

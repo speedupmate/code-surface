@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config>
+    <system>
+        <section id="acme_checkout" showInDefault="1">
+            <resource>Acme_ConfigSecond::config</resource>
+            <group id="extra" showInDefault="1">
+                <field id="flag" type="select" showInDefault="1"/>
+            </group>
+        </section>
+    </system>
+</config>
