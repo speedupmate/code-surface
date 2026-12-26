@@ -18,6 +18,28 @@ use PHPUnit\Framework\TestCase;
 
 final class CheckerTest extends TestCase
 {
+    /** What the to-version marks as deprecated is listed also when nothing about it changed. */
+    public function testDeprecatedUses(): void
+    {
+        $snapshot = static fn (string $version, ?string $method): string => S::make($version, [
+            ['php-api', 'class:Acme\\Pkg\\Model\\Helper', S::klass()],
+            ['php-api', 'method:Acme\\Pkg\\Model\\Helper::format', ['deprecated' => $method] + S::method()],
+            ['php-api', 'method:Acme\\Pkg\\Model\\Helper::notUsed', ['deprecated' => 'gone soon'] + S::method()],
+            ['js-events', 'api:Acme.pay', ['deprecated' => 'Use Acme.start()', 'roles' => ['defined']]],
+        ]);
+        $raws = [
+            new \CodeSurface\Check\RawUsage('instance-call', 'Acme\\Pkg\\Model\\Helper::format', \CodeSurface\Diff\Usage::Call, 'src/A.php', 5),
+            new \CodeSurface\Check\RawUsage('js-api', 'Acme.pay', \CodeSurface\Diff\Usage::Call, 'src/pay.phtml', 7),
+        ];
+        [$from, $to] = [$snapshot('1.0.0', null), $snapshot('2.0.0', 'Use write()')];
+        $r = (new Checker())->check('acme/pkg', $raws, $from, $to, (new Differ(RuleBook::default()))->diff($from, $to)->encode());
+        self::assertSame([['api:Acme.pay', 'Use Acme.start()', false], ['method:Acme\\Pkg\\Model\\Helper::format', 'Use write()', true]],
+            array_map(static fn (\CodeSurface\Check\DeprecatedUse $d): array => [$d->key, $d->note, $d->new], $r['deprecated']));
+        self::assertSame(['method:Acme\\Pkg\\Model\\Helper::format'], array_map(static fn ($f): string => $f->item['key'], $r['findings']), 'only the new one is a finding');
+        $dropped = (new Checker())->check('acme/pkg', $raws, $to, $from, '{"items":[]}')['deprecated'];
+        self::assertSame(['api:Acme.pay'], array_map(static fn (\CodeSurface\Check\DeprecatedUse $d): string => $d->key, $dropped), 'the to-version decides');
+    }
+
     public function testFindings(): void
     {
         $m = static fn (array $p = []) => S::method($p);

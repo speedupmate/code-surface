@@ -41,7 +41,7 @@ final class CoreCheckTest extends TestCase
         $z->addFromString('composer.json', '{"name": "magento/module-quote", "version": "' . $version . '", "type": "magento2-module", "require": {"php": "~8.3.0||~8.4.0"}}');
         $z->addFromString('registration.php', "<?php\n\\Magento\\Framework\\Component\\ComponentRegistrar::register(\\Magento\\Framework\\Component\\ComponentRegistrar::MODULE, 'Magento_Quote', __DIR__);\n");
         $z->addFromString('etc/module.xml', '<?xml version="1.0"?><config><module name="Magento_Quote"/></config>');
-        $z->addFromString('Model/Quote.php', "<?php\nnamespace Magento\\Quote\\Model;\nclass Quote\n{\n    public function getPayment($signature): object\n    {\n        return \$this;\n    }\n}\n");
+        $z->addFromString('Model/Quote.php', "<?php\nnamespace Magento\\Quote\\Model;\n/** @deprecated Use the cart. */\nclass Quote\n{\n    public function getPayment($signature): object\n    {\n        return \$this;\n    }\n}\n");
         $z->close();
         $bytes = (string) file_get_contents($f);
         unlink($f);
@@ -174,6 +174,8 @@ final class CoreCheckTest extends TestCase
         self::assertSame('Verified against vendor/ only for the installed release (2.4.9); other releases come from the sources repo.', $answer['core']['verification']);
         self::assertSame(['package' => 'magento/module-quote', 'range' => '2.4.8..2.4.9', 'breaking' => 1, 'possibly' => 0, 'additive' => 0], $answer['summary'][0], 'counts first');
         self::assertStringEndsWith('/check.json', $module['report_json']);
+        self::assertSame(['total' => 1, 'items' => [['package' => 'magento/module-quote', 'key' => 'class:Magento\\Quote\\Model\\Quote', 'note' => 'Use the cart.', 'count' => 1,
+            'at' => ['src/Model/Pay.php:5']]]], $answer['deprecated_uses'], 'deprecated in both releases');
         self::assertLessThan(\CodeSurface\Mcp\Tools::ANSWER_BUDGET, strlen((string) json_encode($answer, JSON_UNESCAPED_SLASHES)));
         $default = $tools->call('check_extension', ['path' => 'local-packages/acme-pay', 'core_from' => '2.4.8']);
         self::assertTrue($default['core']['ran'], 'core_from alone: core on without core: true');
