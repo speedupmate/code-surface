@@ -81,7 +81,7 @@ return new class extends Pack {
 | `checkable()` | Packages that `check` compares when an extension requires them |
 
 This is enough for PHP APIs, `di.xml`, events, layout, templates and everything else the tool reads by itself. Override more
-methods of `Pack` for own configuration files or severity rules, or for problems in the extension itself (`extensionFindings()`).
+methods of `Pack` for own configuration files or severity rules, or for problems in the extension itself (`extensionFindings()`, and `extensionFindingCoverage()` for what a compat module takes care of).
 
 **2. Enable it** as described above. Name the folder that holds the Git clone of `acme/feed`, and its releases can be compared
 right away:

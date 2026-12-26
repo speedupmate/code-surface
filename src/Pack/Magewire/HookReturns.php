@@ -48,7 +48,7 @@ final class HookReturns
                 if ($value === null && !$this->declares($class, $m[2] ?? '')) {
                     continue; // not a hook: a getter such as updatedLabel()
                 }
-                $this->add($out, $method, $file, $m[1], $m[2] ?? '', 'this', [$value], null);
+                $this->add($out, $class->fqcn, $method, $file, $m[1], $m[2] ?? '', 'this', [$value], null);
             }
         }
         foreach ($this->extension->plugins as $plugin) {
@@ -63,8 +63,8 @@ final class HookReturns
                 $subject = $this->variable($method, 0) ?? 'subject';
                 // around: ($subject, $proceed, $value, …); after: ($subject, $result, …)
                 $m[1] === 'around'
-                    ? $this->add($out, $method, $file, lcfirst($m[2]), $m[3] ?? '', $subject, [$this->variable($method, 2)], $this->variable($method, 1))
-                    : $this->add($out, $method, $file, lcfirst($m[2]), $m[3] ?? '', $subject, [$this->variable($method, 1)], null);
+                    ? $this->add($out, $plugin['target'], $method, $file, lcfirst($m[2]), $m[3] ?? '', $subject, [$this->variable($method, 2)], $this->variable($method, 1))
+                    : $this->add($out, $plugin['target'], $method, $file, lcfirst($m[2]), $m[3] ?? '', $subject, [$this->variable($method, 1)], null);
             }
         }
         return array_values($out);
@@ -72,11 +72,12 @@ final class HookReturns
 
     /**
      * @param array<string, ExtensionFinding> $out
+     * @param string $class the component the hook is on
      * @param string $property the property in the hook's name, empty for the hook of all properties
      * @param string $component variable that holds the component
      * @param list<?string> $given variables that hold the value the method was given
      */
-    private function add(array &$out, Stmt\ClassMethod $method, string $file, string $hook, string $property, string $component, array $given, ?string $proceed): void
+    private function add(array &$out, string $class, Stmt\ClassMethod $method, string $file, string $hook, string $property, string $component, array $given, ?string $proceed): void
     {
         /** @var list<Expr> $returns */
         $returns = [];
@@ -115,7 +116,8 @@ final class HookReturns
                 return $unchanged($e->if ?? $e->cond, $depth) && $unchanged($e->else, $depth);
             }
             if ($e instanceof Expr\BinaryOp\Coalesce) {
-                return $unchanged($e->left, $depth) && $unchanged($e->right, $depth);
+                // `$this->city ?? ''`: another value than the property's own only when that is null
+                return $unchanged($e->left, $depth) && ($e->left instanceof Expr\PropertyFetch || $unchanged($e->right, $depth));
             }
             if ($e instanceof Expr\Cast) {
                 return self::isTypeOf($e, $method, $e->expr) && $unchanged($e->expr, $depth);
@@ -153,7 +155,7 @@ final class HookReturns
             $name = $method->name->toString();
             $finding = new ExtensionFinding(self::RULE, 'possibly-breaking', $file, max(1, $method->name->getStartLine()),
                 "$name() can return another value than it was given. Magewire 1 assigns that value to the property; Magewire 3 ignores it.",
-                'Assign the value to the property as well; that works in both versions.', ['hook' => $hook . $property, 'method' => $name]);
+                'Assign the value to the property as well; that works in both versions.', ['component' => ltrim($class, '\\'), 'hook' => $hook . $property, 'method' => $name]);
             $out[$finding->id()] = $finding;
             return;
         }

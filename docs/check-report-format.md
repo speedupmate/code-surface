@@ -99,6 +99,7 @@ Core reports are separate check.json files per module or framework part (`magent
 | `file`, `line` | Link into the repository. |
 | `message` | What is wrong, in one or two sentences. |
 | `fix` | What to do; can be null. |
+| `coverage` | Optional: `verdict` (`covered` or `not-covered`), `provider` and `reason`, when a rule pack knows whether its compat module takes care of it. The severity stays as it is: a covered finding only counts once the compat module is removed. |
 | `details` | Object of the names and version constraints in the message, for tools. Never code. |
 
 Each is in one report of the check run only. The rules:

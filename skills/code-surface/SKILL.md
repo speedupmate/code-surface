@@ -50,7 +50,7 @@ If neither is available, say so and point to the README. If a call fails or data
    | --- | --- |
    | `summary` | Findings per package and the range that was checked |
    | `checks[].items`, `core.modules` | The findings: `at` is the file and line, `key` what changed, `severity` the rating for this usage |
-   | `checks[].extension_findings`, `core.modules[].extension_findings` | Problems in the extension itself: a version constraint in `composer.json` that does not allow the to-version or its PHP versions, or code that relies on behaviour the to-version dropped. `fix` says what to do |
+   | `checks[].extension_findings`, `core.modules[].extension_findings` | Problems in the extension itself: a version constraint in `composer.json` that does not allow the to-version or its PHP versions, or code that relies on behaviour the to-version dropped. `fix` says what to do; `coverage`, when set, whether a compat module takes care of it until it is removed |
    | `newer_release` | The newest release of a package that `composer.json` does not allow. The default range ends before it: check again with `package`, `from` and `to` |
    | `core.ran`, `core.reason` | Whether Magento core was checked, and why not |
    | `skipped`, `busy` | Packages that were not checked |

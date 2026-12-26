@@ -9,6 +9,9 @@ use CodeSurface\Snapshot\Obj;
 /** A problem in the extension itself, without a changed item behind it (`extension_findings` in check.json). */
 final class ExtensionFinding
 {
+    /** @var array{verdict: 'covered'|'not-covered', provider: string, reason: string}|null what a rule pack says about its compat layer; left out of the report when none does */
+    public ?array $coverage = null;
+
     /**
      * @param 'breaking'|'possibly-breaking' $severity
      * @param string $file path inside the extension
@@ -35,7 +38,7 @@ final class ExtensionFinding
         return new Obj([
             'details' => new Obj($this->details), 'file' => $this->file, 'fix' => $this->fix, 'line' => $this->line,
             'message' => $this->message, 'rule' => $this->rule, 'severity' => $this->severity,
-        ]);
+        ] + ($this->coverage === null ? [] : ['coverage' => new Obj($this->coverage)]));
     }
 
     public static function compare(self $a, self $b): int

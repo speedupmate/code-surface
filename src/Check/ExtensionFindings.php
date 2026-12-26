@@ -47,6 +47,9 @@ final class ExtensionFindings
                 foreach ($pack->extensionFindings($checked) as $finding) {
                     if (!isset($seen[$finding->id()])) {
                         $seen[$finding->id()] = true;
+                        foreach (Packs::active() as $judge) {
+                            $finding->coverage ??= $judge->extensionFindingCoverage($finding, $checked);
+                        }
                         $out[$n][] = $finding;
                     }
                 }

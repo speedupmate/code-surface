@@ -61,6 +61,8 @@ final class HookReturnsTest extends TestCase
         yield 'assigned and returned at once' => ['public function updatedCity($value) { return $this->city = trim($value); }', false];
         yield 'changed variable, assigned too' => ['public function updatedCity($value) { $value = trim($value); $this->city = $value; return $value; }', false];
         yield 'a property with another spelling' => ['public function updatedPostCode($value) { $this->post_code = trim($value); return $this->post_code; }', false];
+        yield 'the property with a default' => ['public function updatedCity($value) { $this->city = trim($value); return $this->city ?? ""; }', false];
+        yield 'the old value with a default, before the update' => ['public function updatingCity($value) { return $this->city ?? ""; }', true];
         yield 'another property assigned' => ['public function updatedCity($value) { $this->label = trim($value); return trim($value); }', true];
         yield 'returns the old value before the update' => ['public function updatingCity($value) { return $this->city; }', true];
         yield 'a cast to the declared type' => ['public function updatedCity(string $value) { return (string) $value; }', false];

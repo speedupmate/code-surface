@@ -38,15 +38,17 @@ final class CheckReportTest extends TestCase
             new \CodeSurface\Check\ExtensionFinding('acme.later', 'possibly-breaking', 'src/A.php', 3, 'Second.', null),
             new \CodeSurface\Check\ExtensionFinding('acme.first', 'breaking', 'src/B.php', 7, 'First.', 'Do this.', ['package' => 'acme/pkg']),
         ];
+        $r->extensionFindings[0]->coverage = ['verdict' => 'covered', 'provider' => 'acme/compat', 'reason' => 'compat.restored'];
         $json = $r->encode();
         $d = json_decode($json, true);
         self::assertSame(1, $d['format_version']);
+        self::assertSame('covered', $d['extension_findings'][1]['coverage']['verdict']);
         self::assertSame(['acme.first', 'acme.later'], array_column($d['extension_findings'], 'rule'), 'breaking first');
         self::assertSame(2, $d['counts']['extension_findings']);
         self::assertSame(0, $d['counts']['findings'], 'the other counts keep their meaning');
         self::assertSame(['details' => ['package' => 'acme/pkg'], 'file' => 'src/B.php', 'fix' => 'Do this.', 'line' => 7, 'message' => 'First.', 'rule' => 'acme.first', 'severity' => 'breaking'], $d['extension_findings'][0]);
         $md = (new \CodeSurface\Check\CheckMarkdown())->render((array) json_decode($json, true));
-        self::assertStringContainsString("## In the extension itself (2)\n\n- **breaking** `src/B.php:7` First. Fix: Do this. [acme.first]\n- **possibly-breaking** `src/A.php:3` Second. [acme.later]\n", $md);
+        self::assertStringContainsString("## In the extension itself (2)\n\n- **breaking** `src/B.php:7` First. Fix: Do this. [acme.first]\n- **possibly-breaking** `src/A.php:3` Second. Covered by `acme/compat`. [acme.later]\n", $md);
     }
 
     /** Why structural usages did not resolve, in check.json and check.md. */

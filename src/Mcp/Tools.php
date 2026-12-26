@@ -323,7 +323,7 @@ final class Tools
     private static function extensionFindings(array $report): array
     {
         return ($report['extension_findings'] ?? []) === [] ? [] : ['extension_findings' => array_map(static fn (array $f): array => array_filter(['at' => "{$f['file']}:{$f['line']}",
-            'severity' => $f['severity'], 'message' => $f['message'], 'fix' => $f['fix'], 'rule' => $f['rule']]), $report['extension_findings'])];
+            'severity' => $f['severity'], 'message' => $f['message'], 'fix' => $f['fix'], 'coverage' => $f['coverage'] ?? null, 'rule' => $f['rule']]), $report['extension_findings'])];
     }
 
     /** A finding in an answer, without empty fields. @param array<string, mixed> $x @return array<string, mixed> */

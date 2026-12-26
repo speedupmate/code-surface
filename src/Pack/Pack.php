@@ -234,6 +234,17 @@ abstract class Pack
         return [];
     }
 
+    /**
+     * Whether this pack's compat layer covers a problem in the extension itself, also one another pack found; null when the
+     * pack cannot say.
+     *
+     * @return array{verdict: 'covered'|'not-covered', provider: string, reason: string}|null
+     */
+    public function extensionFindingCoverage(\CodeSurface\Check\ExtensionFinding $finding, CheckedExtension $extension): ?array
+    {
+        return null;
+    }
+
     /** @return list<string> packages of the compat layer that coverage() judges with */
     public function layerPackages(): array
     {

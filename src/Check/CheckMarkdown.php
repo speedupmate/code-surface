@@ -39,7 +39,7 @@ final class CheckMarkdown
             $o[] = '## In the extension itself (' . count($r['extension_findings']) . ')';
             $o[] = '';
             foreach ($r['extension_findings'] as $f) {
-                $o[] = "- **{$f['severity']}** " . self::code("{$f['file']}:{$f['line']}") . ' ' . self::text($f['message']) . ($f['fix'] === null ? '' : ' Fix: ' . self::text($f['fix'])) . " [{$f['rule']}]";
+                $o[] = "- **{$f['severity']}** " . self::code("{$f['file']}:{$f['line']}") . ' ' . self::text($f['message']) . ($f['fix'] === null ? '' : ' Fix: ' . self::text($f['fix'])) . (isset($f['coverage']) ? ($f['coverage']['verdict'] === 'covered' ? ' Covered by ' : ' Not covered by ') . self::code($f['coverage']['provider']) . '.' : '') . " [{$f['rule']}]";
             }
         }
         foreach (['breaking', 'possibly-breaking', 'additive'] as $sev) {
