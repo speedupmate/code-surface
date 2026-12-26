@@ -108,6 +108,8 @@ Extensions are identified by `composer.json`, themes by `registration.php` and `
 
 A check also reports problems in the extension itself: a version constraint in `composer.json` that does not allow the new version or its PHP versions, and Magewire hooks whose return value Magewire 3 ignores.
 
+It also lists the deprecated classes, methods and JavaScript functions the extension uses, with the replacement when the package names one. They still work, so they are not counted as findings, unless the checked version range is the one that deprecates them.
+
 By default, Magento core is checked from the installed release to the latest release of the same line. If the latest is already installed, the check covers the upgrade from the previous line instead.
 
 ### 4. Compare releases
