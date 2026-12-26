@@ -42,7 +42,7 @@ final class ContractItems
             ['magewire', 'out:Acme\\Demo\\Magewire\\Form@emit:thing_saved', [], $l('src/Magewire/Form.php', 22)],
             ['js-events', 'dispatch:acme:thing-saved', ['mechanisms' => ['dispatchEvent'], 'targets' => ['window']], $l('src/view/frontend/templates/thing/view.phtml', 12)],
             ['js-events', 'listen:acme:thing-saved', ['mechanisms' => ['alpine-on'], 'targets' => ['window']], $l('src/view/frontend/templates/thing/view.phtml', 5)],
-            ['js-events', 'api:acmeApi.things.save', ['roles' => ['defined', 'used']], $l('src/view/frontend/templates/thing/view.phtml', 15)],
+            ['js-events', 'api:acmeApi.things.save', ['deprecated' => null, 'roles' => ['defined', 'used']], $l('src/view/frontend/templates/thing/view.phtml', 15)],
             ['magento-events', 'dispatch:acme_thing_saved', ['dispatchers' => ["$C::save"]], $l('src/Model/Thing.php', 33)],
             ['magento-events', 'observer:frontend/acme_thing_saved/acme_log', ['instance' => 'Acme\\Demo\\Observer\\Log', 'method' => 'execute', 'disabled' => false, 'shared' => true], $l('src/etc/frontend/events.xml', 4)],
             ['config', 'section:acme', ['tab' => 'acme', 'resource' => 'Acme_Demo::config', 'show_in' => ['default', 'store', 'website']], $l('src/etc/adminhtml/system.xml', 4)],

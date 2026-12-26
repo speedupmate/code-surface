@@ -58,6 +58,17 @@ final class CheckMarkdown
                     . (($f['severity_reason'] ?? null) !== null ? " — {$f['severity_reason']}" : '');
             }
         }
+        if (($r['deprecated_uses'] ?? []) !== []) {
+            $o[] = '';
+            $o[] = '## Deprecated code the extension uses (' . count($r['deprecated_uses']) . ')';
+            $o[] = '';
+            $o[] = 'It still works in ' . $r['to'] . '. Not counted as findings, except where the range deprecates it.';
+            $o[] = '';
+            foreach ($r['deprecated_uses'] as $d) {
+                $places = array_map(static fn (array $p): string => self::code("{$p['file']}:{$p['line']}"), array_slice($d['places'], 0, 5));
+                $o[] = '- ' . self::code($d['key']) . ($d['new'] ? ' (**new in this range**)' : '') . ($d['note'] === '' ? '' : ': ' . self::text($d['note'])) . ' — ' . implode(', ', $places) . (count($d['places']) > 5 ? ' and ' . (count($d['places']) - 5) . ' more' : '');
+            }
+        }
         if ($r['notes'] !== []) {
             $o[] = '';
             $o[] = '## Documented changes naming something the extension uses';

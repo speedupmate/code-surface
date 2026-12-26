@@ -155,4 +155,18 @@ return [
         'routes' => 1,
         'templates' => 2,
     ],
+    // 2026-12-27: js-events 4: `deprecated` of JavaScript API paths; php-api 6: @deprecated only as a tag of its own (a note on
+    // one parameter marked the whole method), with its continuation lines and @see. b11 stays untouched.
+    12 => [
+        'config' => 1,
+        'di' => 1,
+        'hyva-checkout' => 1,
+        'js-events' => 4,
+        'layout' => 1,
+        'magento-events' => 3,
+        'magewire' => 1,
+        'php-api' => 6,
+        'routes' => 1,
+        'templates' => 2,
+    ],
 ];

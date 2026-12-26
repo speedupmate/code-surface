@@ -629,6 +629,7 @@ final class CheckService
             $report = new CheckReport($run->name, $run->relPath, $run->commit, $range->package, $range->from, $range->to, hash('sha256', $diff));
             $report->findings = $result['findings'];
             $report->extensionFindings = $own[$n] ?? [];
+            $report->deprecatedUses = $result['deprecated'];
             $report->usages = $result['usages'];
             $report->unmatchedUsages = $result['unmatched'];
             $report->notes = $result['notes'];

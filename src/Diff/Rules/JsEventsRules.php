@@ -25,6 +25,8 @@ final class JsEventsRules extends RuleTable
         'js-events.api.removed' => ['call' => 'b', 'render' => 'b'],
         'js-events.api.defined-added' => [],
         'js-events.api.used-only-changed' => [],
+        'js-events.api.deprecated' => ['call' => 'p', 'render' => 'p'],
+        'js-events.api.doc-changed' => [],
     ];
 
     public function usages(string $type): array
@@ -51,6 +53,9 @@ final class JsEventsRules extends RuleTable
     private function rule(string $type, Delta $d): string
     {
         if ($type === 'api') {
+            if ($d->attribute() === 'deprecated') {
+                return $d->before === null ? 'js-events.api.deprecated' : 'js-events.api.doc-changed';
+            }
             if (in_array('defined', $d->before, true)) {
                 return 'js-events.api.removed';
             }

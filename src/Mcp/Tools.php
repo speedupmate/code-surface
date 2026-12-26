@@ -308,7 +308,7 @@ final class Tools
         // unmatched usages are counted once for the whole run (the same in every report): one summary
         $first = $results[0];
         $unmatched = isset($first['report']['unmatched']) ? self::unmatchedSummary($first['report']['unmatched'], ['unmatched_limit' => $limits['actionable']] + $a, $first['dir'] . '/check.json') : null;
-        return ['extension' => $path, 'summary' => $summary, 'unmatched' => $unmatched, 'checks' => $out]
+        return ['extension' => $path, 'summary' => $summary, 'unmatched' => $unmatched, 'checks' => $out] + self::deprecatedUses($results)
             // always say whether core was checked
             + ['core' => $coreStatus['ran'] ? ['ran' => true, 'direction' => $coreStatus['direction'] ?? null, 'source' => $coreStatus['source'] ?? 'local']
                 + (isset($coreStatus['commerce_skipped']) ? ['commerce_skipped' => $coreStatus['commerce_skipped'], 'commerce_note' => 'Adobe Commerce: core checks cover open-source packages only; these Commerce packages were not checked'] : []) + self::coreSummary($core, ['core_limit' => $limits['core']] + $a) : ['ran' => false, 'reason' => $coreStatus['reason']] + (isset($coreStatus['warm']) ? ['warm' => $coreStatus['warm']] : [])];
@@ -324,6 +324,26 @@ final class Tools
     {
         return ($report['extension_findings'] ?? []) === [] ? [] : ['extension_findings' => array_map(static fn (array $f): array => array_filter(['at' => "{$f['file']}:{$f['line']}",
             'severity' => $f['severity'], 'message' => $f['message'], 'fix' => $f['fix'], 'coverage' => $f['coverage'] ?? null, 'rule' => $f['rule']]), $report['extension_findings'])];
+    }
+
+    /**
+     * Deprecated items the extension uses, over all packages of the run: newly deprecated ones first, then the most used.
+     * The rest is in the reports.
+     *
+     * @param list<array{range: \CodeSurface\Check\Range, dir: string, report: array<string, mixed>}> $results
+     * @return array{deprecated_uses?: array<string, mixed>}
+     */
+    private static function deprecatedUses(array $results): array
+    {
+        $all = [];
+        foreach ($results as $r) {
+            foreach ($r['report']['deprecated_uses'] ?? [] as $d) {
+                $all[] = array_filter(['package' => $r['range']->package, 'key' => $d['key'], 'note' => $d['note'], 'new' => $d['new'], 'count' => count($d['places']),
+                    'at' => array_map(static fn (array $p): string => "{$p['file']}:{$p['line']}", array_slice($d['places'], 0, 3))]);
+            }
+        }
+        usort($all, static fn (array $a, array $b): int => (isset($b['new']) <=> isset($a['new'])) ?: ($b['count'] <=> $a['count']) ?: strcmp($a['key'], $b['key']));
+        return $all === [] ? [] : ['deprecated_uses' => ['total' => count($all), 'items' => array_slice($all, 0, 20)]];
     }
 
     /** A finding in an answer, without empty fields. @param array<string, mixed> $x @return array<string, mixed> */

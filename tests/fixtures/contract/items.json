@@ -183,6 +183,7 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined",
                     "used"

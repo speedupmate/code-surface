@@ -30,6 +30,8 @@ One file per extension, package and range: `<reports>/<extension name>/<package>
 | `counts.usages`, `counts.unmatched_usages` | int | Footnote: how many usages of the package the extension has, and how many matched no changed item. |
 | `counts.extension_findings` | int, optional | Badge of its own: problems in the extension itself. Not part of `counts.findings` or `counts.by_severity`. |
 | `extension_findings[]` | list, optional | Problems in the extension itself (see below). Left out when there are none. |
+| `counts.deprecated_uses` | int, optional | Badge of its own, grey: deprecated items the extension uses. Not part of `counts.findings`. |
+| `deprecated_uses[]` | list, optional | Deprecated items the extension uses (see below). Left out when there are none. |
 | `findings[]` | list | Table, one row per finding (see below). |
 | `notes[]` | list | "Vendor notes that name something this extension uses": `file`, `anchor`, `line`, `spans`, `section_verdict`. Link as below. |
 
@@ -114,6 +116,17 @@ Each is in one report of the check run only. The rules:
 | `magewire.hook.return-ignored` | possibly-breaking | From Magewire 1 to 3: an `updating` or `updated` hook, or an around or after plugin on one, can return another value than it was given and does not assign it to the property. Magewire 1 assigns the returned value, Magewire 3 ignores it. |
 
 Constraints in `require-dev`, constraints on a branch (`dev-main`) and packages the release does not contain are not compared.
+
+`deprecated_uses[]` entries are items of the package that the to-version marks as deprecated and that the extension uses. They still work, also when the package deprecated them long before the range. Show them below `findings[]`:
+
+| Field | Panel use |
+|---|---|
+| `kind`, `key` | The deprecated item, as in `findings[].item`. |
+| `note` | What the package says about it, often with the replacement; can be empty. |
+| `new` | `true` when the from-version had not deprecated it yet. `findings[]` then has it too. |
+| `places[]` | Where the extension uses it: `file`, `line` and `how`. |
+
+The MCP answer of `check_extension` has one `deprecated_uses` block for the whole run: `total` and the first 20 `items` (new ones first, then the most used), each with `package`, `key`, `note`, `new`, `count` and the first three places in `at`.
 
 ## Links to Vendor Notes
 

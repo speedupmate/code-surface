@@ -142,6 +142,8 @@ Each rule has an id `<kind>.<item type>.<what>`, impacts per usage, and the item
 | `js-events.api.removed` | path with role `defined` removed, or `defined` dropped from `roles` | breaking | additive | breaking |
 | `js-events.api.defined-added` | `defined` added to `roles` | additive | additive | additive |
 | `js-events.api.used-only-changed` | only `used` role changes, or a used-only path removed | additive | additive | additive |
+| `js-events.api.deprecated` | `deprecated` null → set, from a `@deprecated` comment directly above the member or on its line | possibly-breaking | additive | possibly-breaking |
+| `js-events.api.doc-changed` | `deprecated` removed or reworded | additive | additive | additive |
 | `js-events.api.root-unscanned` | key missing on one side whose root was not scanned there: the header diagnostic `js-events.api_root_unscanned:<root>`, or configured API bundles that define no path under the root (readable bundles); not an item, listed under `unscanned` | n/a | n/a | n/a |
 
 ### `magento-events`

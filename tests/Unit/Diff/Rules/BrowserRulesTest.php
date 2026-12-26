@@ -67,7 +67,7 @@ final class BrowserRulesTest extends RuleCase
 
         $d = static fn (array $t, array $m = ['dispatchEvent']) => ['js-events', 'dispatch:acme:saved', ['mechanisms' => $m, 'targets' => $t]];
         $li = static fn (array $t) => ['js-events', 'listen:acme:saved', ['mechanisms' => ['addEventListener'], 'targets' => $t]];
-        $api = static fn (array $r) => ['js-events', 'api:Acme.save', ['roles' => $r]];
+        $api = static fn (array $r, ?string $deprecated = null) => ['js-events', 'api:Acme.save', ['deprecated' => $deprecated, 'roles' => $r]];
         yield 'dispatch.added' => [[], [$d(['window'])], 'dispatch:acme:saved', 'js-events.dispatch.added', 'additive', null];
         yield 'dispatch.removed' => [[$d(['window'])], [], 'dispatch:acme:saved', 'js-events.dispatch.removed', 'breaking', 'listen'];
         yield 'dispatch.targets-removed' => [[$d(['window'])], [$d(['element'])], 'dispatch:acme:saved', 'js-events.dispatch.targets-removed', 'breaking', 'listen'];
@@ -80,6 +80,8 @@ final class BrowserRulesTest extends RuleCase
         yield 'api.removed' => [[$api(['defined'])], [], 'api:Acme.save', 'js-events.api.removed', 'breaking', 'call'];
         yield 'api.defined-dropped' => [[$api(['defined', 'used'])], [$api(['used'])], 'api:Acme.save', 'js-events.api.removed', 'breaking', 'render'];
         yield 'api.defined-added' => [[$api(['used'])], [$api(['defined', 'used'])], 'api:Acme.save', 'js-events.api.defined-added', 'additive', null];
+        yield 'api.deprecated' => [[$api(['defined'])], [$api(['defined'], 'use store()')], 'api:Acme.save', 'js-events.api.deprecated', 'possibly-breaking', 'call'];
+        yield 'api.deprecation-dropped' => [[$api(['defined'], 'use store()')], [$api(['defined'])], 'api:Acme.save', 'js-events.api.doc-changed', 'additive', null];
         yield 'api.used-only-changed' => [[$api(['used'])], [], 'api:Acme.save', 'js-events.api.used-only-changed', 'additive', null];
     }
 

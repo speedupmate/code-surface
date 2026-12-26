@@ -12,6 +12,7 @@ use CodeSurface\Pack\Pack;
 use CodeSurface\Pack\Packs;
 use CodeSurface\Package\PackageConfig;
 use CodeSurface\Package\PackageTree;
+use CodeSurface\Parse\Php\Deprecation;
 use CodeSurface\Parse\Template\TemplateSegmenter;
 use CodeSurface\Parse\Template\TemplateView;
 use CodeSurface\Parse\Xml\XmlService;
@@ -25,7 +26,8 @@ use CodeSurface\Snapshot\SourceLocation;
  */
 final class JsEventsExtractor implements Extractor
 {
-    public const VERSION = 3;
+    /** 4: `deprecated` of API paths */
+    public const VERSION = 4;
 
     public function __construct(private readonly PackageConfig $config = new PackageConfig(['default_excludes' => [], 'packages' => []]))
     {
@@ -99,9 +101,17 @@ final class JsEventsExtractor implements Extractor
             }
         }
         ksort($aliases, SORT_STRING);
+        /** @var array<string, string> $deprecated API path => what its @deprecated comment says */
+        $deprecated = [];
+        $read = [];
+        // the file itself: a template's comments are PHP, which the view leaves out
+        $lines = static function (string $file) use (&$read, $tree): array {
+            return $read[$file] ??= preg_split('~\R~', $tree->read($file)) ?: [];
+        };
         foreach ($files as $file => $view) {
             foreach ($aliases as $alias => $root) {
                 foreach ($scanner->objectDefinitions($view->html, $alias, $root) as $f) {
+                    $this->deprecate($deprecated, $f['name'], $lines($file), $view->lineAt($f['offset']));
                     $this->add($acc, 'api:' . $f['name'], ['roles' => 'defined'], new SourceLocation($file, $view->lineAt($f['offset'])));
                 }
             }
@@ -122,6 +132,9 @@ final class JsEventsExtractor implements Extractor
                 }
                 if ($f['type'] === 'api') {
                     $this->add($acc, 'api:' . $f['name'], ['roles' => $f['role']], $loc);
+                    if ($f['role'] === 'defined') {
+                        $this->deprecate($deprecated, $f['name'], $lines($file), $loc->line);
+                    }
                     continue;
                 }
                 $name = JsScanner::eventName($f['name'], $f['q']);
@@ -150,9 +163,24 @@ final class JsEventsExtractor implements Extractor
                 sort($values, SORT_STRING);
                 $attrs[$name] = $values;
             }
+            if (str_starts_with($key, 'api:')) {
+                // a member of a deprecated object is deprecated with it
+                for ($path = substr($key, 4), $attrs['deprecated'] = null; $attrs['deprecated'] === null && $path !== ''; $path = implode('.', array_slice(explode('.', $path), 0, -1))) {
+                    $attrs['deprecated'] = $deprecated[$path] ?? null;
+                }
+            }
             $items->set($key, $attrs, ...$data['sources']);
         }
         return $items->items();
+    }
+
+    /** @param array<string, string> $deprecated @param list<string> $lines */
+    private function deprecate(array &$deprecated, string $path, array $lines, int $line): void
+    {
+        $text = isset($deprecated[$path]) ? null : Deprecation::above($lines, $line);
+        if ($text !== null) {
+            $deprecated[$path] = $text;
+        }
     }
 
     /**

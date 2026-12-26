@@ -51,6 +51,31 @@ final class CheckReportTest extends TestCase
         self::assertStringContainsString("## In the extension itself (2)\n\n- **breaking** `src/B.php:7` First. Fix: Do this. [acme.first]\n- **possibly-breaking** `src/A.php:3` Second. Covered by `acme/compat`. [acme.later]\n", $md);
     }
 
+    public function testDeprecatedUses(): void
+    {
+        $r = new CheckReport('acme/ext', 'local-packages/ext', null, 'acme/pkg', '1.0.0', '2.0.0', str_repeat('a', 64));
+        self::assertStringNotContainsString('deprecated_uses', $r->encode(), 'reports without them stay as they were');
+        $old = new \CodeSurface\Check\DeprecatedUse('js-events', 'api:Acme.save', 'Use store().', false);
+        foreach ([9, 4] as $line) {
+            $u = new Usage('acme/pkg', 'js-events', 'api:Acme.save', U::Call, 'src/pay.phtml', $line, 'js-api');
+            $old->usages[$u->id()] = $u;
+        }
+        $new = new \CodeSurface\Check\DeprecatedUse('php-api', 'method:A::b', '', true);
+        foreach (['instance-call', 'static-call'] as $how) {
+            $u = new Usage('acme/pkg', 'php-api', 'method:A::b', U::Call, 'src/B.php', 3, $how);
+            $new->usages[$u->id()] = $u;
+        }
+        $r->deprecatedUses = [$old, $new];
+        $json = $r->encode();
+        $d = json_decode($json, true);
+        self::assertSame(2, $d['counts']['deprecated_uses']);
+        self::assertSame(0, $d['counts']['findings'], 'they are no findings');
+        self::assertSame([4, 9], array_column($d['deprecated_uses'][0]['places'], 'line'));
+        self::assertCount(1, $d['deprecated_uses'][1]['places'], 'one place per line');
+        $md = (new \CodeSurface\Check\CheckMarkdown())->render((array) json_decode($json, true));
+        self::assertStringContainsString("- `api:Acme.save`: Use store(). — `src/pay.phtml:4`, `src/pay.phtml:9`\n- `method:A::b` (**new in this range**) — `src/B.php:3`\n", $md);
+    }
+
     /** Why structural usages did not resolve, in check.json and check.md. */
     public function testStructuralReasonsInJsonAndMarkdown(): void
     {

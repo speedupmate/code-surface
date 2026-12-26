@@ -16,6 +16,8 @@ final class CheckReport
     public array $findings = [];
     /** @var list<ExtensionFinding> problems in the extension itself; left out of the report when there are none */
     public array $extensionFindings = [];
+    /** @var list<DeprecatedUse> deprecated items the extension uses; left out of the report when there are none */
+    public array $deprecatedUses = [];
     public int $usages = 0;
     public int $unmatchedUsages = 0;
     /** @var list<array<string, mixed>> documented-only entries naming something the extension uses */
@@ -61,7 +63,7 @@ final class CheckReport
         $own = $this->extensionFindings;
         usort($own, ExtensionFinding::compare(...));
         return CanonicalJson::encode(new Obj([
-            'counts' => new Obj(['by_severity' => new Obj($bySev), 'by_verdict' => new Obj($byVerdict), 'findings' => count($f), 'unmatched_usages' => $this->unmatchedUsages, 'usages' => $this->usages] + ($own === [] ? [] : ['extension_findings' => count($own)])),
+            'counts' => new Obj(['by_severity' => new Obj($bySev), 'by_verdict' => new Obj($byVerdict), 'findings' => count($f), 'unmatched_usages' => $this->unmatchedUsages, 'usages' => $this->usages] + ($own === [] ? [] : ['extension_findings' => count($own)]) + ($this->deprecatedUses === [] ? [] : ['deprecated_uses' => count($this->deprecatedUses)])),
             'diff_sha256' => $this->diffSha256,
             'extension' => new Obj(['commit' => $this->extensionCommit, 'name' => $this->extension, 'path' => $this->extensionPath]),
             'findings' => array_map(static fn (Finding $x): Obj => $x->toObj(), $f),
@@ -71,6 +73,7 @@ final class CheckReport
             'package' => $this->package,
             'to' => $this->to,
         ] + ($own === [] ? [] : ['extension_findings' => array_map(static fn (ExtensionFinding $x): Obj => $x->toObj(), $own)])
+          + ($this->deprecatedUses === [] ? [] : ['deprecated_uses' => array_map(static fn (DeprecatedUse $x): Obj => $x->toObj(), $this->deprecatedUses)])
           + ($this->addedForChains === null ? [] : ['added_for_chains' => array_map(static fn (array $a): Obj => new Obj($a), $this->addedForChains)])
           + ($this->chainExpansion === null ? [] : ['chain_expansion' => new Obj($this->chainExpansion)])
           + ($this->core === null ? [] : ['core' => new Obj($this->core)])

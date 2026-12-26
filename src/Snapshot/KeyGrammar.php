@@ -70,7 +70,7 @@ final class KeyGrammar
             'js-events' => [
                 'dispatch' => ["dispatch:$T", ['mechanisms', 'targets']],
                 'listen' => ["listen:$T", ['mechanisms', 'targets']],
-                'api' => ['api:[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*', ['roles']],
+                'api' => ['api:[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*', ['deprecated', 'roles']],
             ],
             'magento-events' => [
                 'dispatch' => ["dispatch:$T", ['dispatchers']],

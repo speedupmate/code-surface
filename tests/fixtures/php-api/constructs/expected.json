@@ -10,7 +10,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Legacy\\Exception\\BrokenException",
             "kind": "php-api",
@@ -27,7 +27,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Legacy\\Exception\\MissingException",
             "kind": "php-api",
@@ -44,7 +44,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Legacy\\Gadget",
             "kind": "php-api",
@@ -61,7 +61,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Legacy\\Widget",
             "kind": "php-api",
@@ -78,7 +78,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Old\\Color",
             "kind": "php-api",
@@ -95,7 +95,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Old\\Thing",
             "kind": "php-api",
@@ -112,7 +112,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "alias:Acme\\Old\\Value",
             "kind": "php-api",
@@ -129,7 +129,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "case:Acme\\PhpApi\\Model\\Color::Blue",
             "kind": "php-api",
@@ -146,7 +146,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "case:Acme\\PhpApi\\Model\\Color::Red",
             "kind": "php-api",
@@ -173,7 +173,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "class:Acme\\Constructs\\Model\\Order",
             "kind": "php-api",
@@ -204,7 +204,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "class:Acme\\PhpApi\\Api\\ThingInterface",
             "kind": "php-api",
@@ -236,13 +236,13 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "class:Acme\\PhpApi\\Model\\AbstractThing",
             "kind": "php-api",
             "source": [
                 {
-                    "end_line": 55,
+                    "end_line": 57,
                     "line": 9,
                     "path": "src/Model/AbstractThing.php"
                 }
@@ -268,7 +268,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "class:Acme\\PhpApi\\Model\\Color",
             "kind": "php-api",
@@ -296,7 +296,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "class:Acme\\PhpApi\\Model\\Concerns\\Talks",
             "kind": "php-api",
@@ -324,7 +324,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "class:Acme\\PhpApi\\Model\\Value",
             "kind": "php-api",
@@ -347,7 +347,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "const:Acme\\PhpApi\\Api\\ThingInterface::KIND",
             "kind": "php-api",
@@ -369,7 +369,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "const:Acme\\PhpApi\\Model\\AbstractThing::NAME",
             "kind": "php-api",
@@ -391,7 +391,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "const:Acme\\PhpApi\\Model\\AbstractThing::SECRET_LEVEL",
             "kind": "php-api",
@@ -413,7 +413,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "const:Acme\\PhpApi\\Model\\Color::DEFAULT",
             "kind": "php-api",
@@ -444,7 +444,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "function:Acme\\PhpApi\\helper",
             "kind": "php-api",
@@ -473,7 +473,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\Constructs\\Model\\Order::getCustomerEmail",
             "kind": "php-api",
@@ -501,7 +501,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\Constructs\\Model\\Order::getDocumentedThing",
             "kind": "php-api",
@@ -530,7 +530,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\Constructs\\Model\\Order::getRealOne",
             "kind": "php-api",
@@ -559,7 +559,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\Constructs\\Model\\Order::getThing",
             "kind": "php-api",
@@ -604,7 +604,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\Constructs\\Model\\Order::load",
             "kind": "php-api",
@@ -641,7 +641,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\Constructs\\Model\\Order::setCustomerEmail",
             "kind": "php-api",
@@ -678,7 +678,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Api\\ThingInterface::run",
             "kind": "php-api",
@@ -732,7 +732,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\AbstractThing::__construct",
             "kind": "php-api",
@@ -770,14 +770,14 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\AbstractThing::init",
             "kind": "php-api",
             "source": [
                 {
-                    "end_line": 43,
-                    "line": 39,
+                    "end_line": 44,
+                    "line": 40,
                     "path": "src/Model/AbstractThing.php"
                 }
             ]
@@ -808,14 +808,14 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\AbstractThing::make",
             "kind": "php-api",
             "source": [
                 {
-                    "end_line": 50,
-                    "line": 47,
+                    "end_line": 52,
+                    "line": 49,
                     "path": "src/Model/AbstractThing.php"
                 }
             ]
@@ -854,14 +854,14 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\AbstractThing::reference",
             "kind": "php-api",
             "source": [
                 {
-                    "end_line": 45,
-                    "line": 45,
+                    "end_line": 47,
+                    "line": 47,
                     "path": "src/Model/AbstractThing.php"
                 }
             ]
@@ -885,7 +885,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\Color::jsonSerialize",
             "kind": "php-api",
@@ -923,7 +923,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\Concerns\\Talks::say",
             "kind": "php-api",
@@ -961,7 +961,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "method:Acme\\PhpApi\\Model\\Value::__construct",
             "kind": "php-api",
@@ -987,7 +987,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\Constructs\\Model\\Order::$_eventPrefix",
             "kind": "php-api",
@@ -1012,7 +1012,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$count",
             "kind": "php-api",
@@ -1037,7 +1037,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$data",
             "kind": "php-api",
@@ -1065,7 +1065,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$fullName",
             "kind": "php-api",
@@ -1090,7 +1090,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$inner",
             "kind": "php-api",
@@ -1115,7 +1115,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$label",
             "kind": "php-api",
@@ -1140,7 +1140,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\AbstractThing::$options",
             "kind": "php-api",
@@ -1165,7 +1165,7 @@
             },
             "extractor": {
                 "id": "php-api",
-                "version": 5
+                "version": 6
             },
             "key": "property:Acme\\PhpApi\\Model\\Value::$value",
             "kind": "php-api",

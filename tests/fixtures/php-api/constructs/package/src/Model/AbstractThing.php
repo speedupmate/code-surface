@@ -34,7 +34,8 @@ abstract class AbstractThing implements ThingInterface
     /**
      * Initialises.
      *
-     * @deprecated since 2.0, use start()
+     * @deprecated since 2.0,
+     *             use start()
      */
     public function init(?callable $callback = null): self
     {
@@ -42,6 +43,7 @@ abstract class AbstractThing implements ThingInterface
         return $this;
     }
 
+    /** @param int ...$rest @deprecated only this parameter, not the method */
     abstract protected function &reference(string &$value, int ...$rest): array;
 
     final public static function make(\Countable&\Traversable $items): (\Countable&\Traversable)|null

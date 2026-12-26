@@ -30,6 +30,11 @@ final class Checker
     /** @var array<string, true> overridden templates that are the new original already */
     private array $upToDate = [];
 
+    /** @var array<string, string> kind|key => what the to-version's @deprecated says */
+    private array $deprecated = [];
+    /** @var array<string, true> kind|key of the items the from-version marks as deprecated already */
+    private array $deprecatedBefore = [];
+
     /** @var array<string, string> kind that lists members of PHP classes besides php-api => its item type for the class */
     private array $classKinds = [];
 
@@ -39,7 +44,7 @@ final class Checker
     /**
      * @param array<int, RawUsage> $raws
      * @param ChainIndex|null $chain merged index of every package of the run; default: this package's snapshots
-     * @return array{findings: list<Finding>, usages: int, unmatched: int, notes: list<array<string, mixed>>, resolved: list<Usage>, matched: array<int, true>}
+     * @return array{findings: list<Finding>, usages: int, unmatched: int, notes: list<array<string, mixed>>, resolved: list<Usage>, matched: array<int, true>, deprecated: list<DeprecatedUse>}
      */
     public function check(string $package, array $raws, string $fromSnapshot, string $toSnapshot, string $diffJson, ?ChainIndex $chain = null): array
     {
@@ -57,9 +62,18 @@ final class Checker
         $this->ctorParams = [];
         $this->newTemplates = [];
         $this->upToDate = [];
+        $this->deprecated = [];
+        $this->deprecatedBefore = [];
         foreach ([$fromSnapshot, $toSnapshot] as $end => $json) {
             foreach (json_decode($json, true, 512, JSON_THROW_ON_ERROR)['items'] as $i) {
                 $this->keys["{$i['kind']}|{$i['key']}"] = true;
+                if (isset($i['attributes']['deprecated'])) {
+                    if ($end === 0) {
+                        $this->deprecatedBefore["{$i['kind']}|{$i['key']}"] = true;
+                    } else {
+                        $this->deprecated["{$i['kind']}|{$i['key']}"] = (string) $i['attributes']['deprecated'];
+                    }
+                }
                 if ($end === 1 && $i['kind'] === 'templates') {
                     $this->newTemplates[$i['key']] = (string) ($i['attributes']['content_hash'] ?? '');
                 }
@@ -123,7 +137,22 @@ final class Checker
                 }
             }
         }
-        return ['findings' => array_values($findings), 'usages' => count($usages), 'unmatched' => $unmatched, 'notes' => $this->notes($diff, array_values($usages)), 'resolved' => array_values($usages), 'matched' => $matched];
+        return ['findings' => array_values($findings), 'usages' => count($usages), 'unmatched' => $unmatched, 'notes' => $this->notes($diff, array_values($usages)), 'resolved' => array_values($usages), 'matched' => $matched, 'deprecated' => $this->deprecatedUses($usages)];
+    }
+
+    /** @param array<string, Usage> $usages @return list<DeprecatedUse> sorted by kind and key */
+    private function deprecatedUses(array $usages): array
+    {
+        $out = [];
+        foreach ($usages as $u) {
+            $id = "{$u->kind}|{$u->key}";
+            if (isset($this->deprecated[$id])) {
+                $out[$id] ??= new DeprecatedUse($u->kind, $u->key, $this->deprecated[$id], !isset($this->deprecatedBefore[$id]));
+                $out[$id]->usages[$u->id()] = $u;
+            }
+        }
+        ksort($out, SORT_STRING);
+        return array_values($out);
     }
 
     /** @return list<Usage> */
