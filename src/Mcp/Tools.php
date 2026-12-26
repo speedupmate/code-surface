@@ -261,7 +261,7 @@ final class Tools
         $limits = ['checks' => (int) ($a['limit'] ?? ($core ? 10 : 50)), 'core' => (int) ($a['core_limit'] ?? ($core ? 5 : 20)), 'actionable' => (int) ($a['unmatched_limit'] ?? 20)];
         $trimmed = false;
         do {
-            $answer = $this->checkAnswer($path, $results, $a, $limits, $coreStatus) + ($busy === [] ? [] : ['busy' => $busy]) + ($skipped === [] ? [] : ['skipped' => $skipped]);
+            $answer = $this->checkAnswer($path, $results, $a, $limits, $coreStatus) + ($busy === [] ? [] : ['busy' => $busy]) + ($service->newer === [] ? [] : ['newer_release' => $service->newer]) + ($skipped === [] ? [] : ['skipped' => $skipped]);
             $size = strlen((string) json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
             if ($size <= $this->answerBudget || max($limits) <= 1) {
                 break;
@@ -302,7 +302,7 @@ final class Tools
             $findings = array_values(array_filter($r['report']['findings'], static fn (array $x): bool => !isset($a['severity']) || $x['severity'] === $a['severity']));
             $out[] = ['package' => $r['range']->package, 'from' => $r['range']->from, 'to' => $r['range']->to, 'range_reason' => $r['range']->reason, 'source' => array_intersect_key($r['report']['source'] ?? [], array_flip(['newest_tag', 'lines', 'behind_remote'])), 'counts' => array_diff_key($r['report']['counts'], ['unmatched_usages' => 0]),
                 'report' => $r['dir'] . '/check.md', 'report_json' => $r['dir'] . '/check.json', 'notes' => $r['report']['notes'],
-                ] + (isset($r['report']['coverage_unresolved']) ? ['coverage_unresolved' => $r['report']['coverage_unresolved'], 'coverage_unresolved_hint' => $r['report']['coverage_unresolved_hint'] ?? null] : []) + [
+                ] + self::extensionFindings($r['report']) + (isset($r['report']['coverage_unresolved']) ? ['coverage_unresolved' => $r['report']['coverage_unresolved'], 'coverage_unresolved_hint' => $r['report']['coverage_unresolved_hint'] ?? null] : []) + [
                 ] + self::page(array_map(self::compactFinding(...), $findings), ['offset' => $a['offset'] ?? 0, 'limit' => $limits['checks']]);
         }
         // unmatched usages are counted once for the whole run (the same in every report): one summary
@@ -312,6 +312,18 @@ final class Tools
             // always say whether core was checked
             + ['core' => $coreStatus['ran'] ? ['ran' => true, 'direction' => $coreStatus['direction'] ?? null, 'source' => $coreStatus['source'] ?? 'local']
                 + (isset($coreStatus['commerce_skipped']) ? ['commerce_skipped' => $coreStatus['commerce_skipped'], 'commerce_note' => 'Adobe Commerce: core checks cover open-source packages only; these Commerce packages were not checked'] : []) + self::coreSummary($core, ['core_limit' => $limits['core']] + $a) : ['ran' => false, 'reason' => $coreStatus['reason']] + (isset($coreStatus['warm']) ? ['warm' => $coreStatus['warm']] : [])];
+    }
+
+    /**
+     * Problems in the extension itself, all of them: they are few.
+     *
+     * @param array<string, mixed> $report
+     * @return array{extension_findings?: list<array<string, mixed>>}
+     */
+    private static function extensionFindings(array $report): array
+    {
+        return ($report['extension_findings'] ?? []) === [] ? [] : ['extension_findings' => array_map(static fn (array $f): array => array_filter(['at' => "{$f['file']}:{$f['line']}",
+            'severity' => $f['severity'], 'message' => $f['message'], 'fix' => $f['fix'], 'rule' => $f['rule']]), $report['extension_findings'])];
     }
 
     /** A finding in an answer, without empty fields. @param array<string, mixed> $x @return array<string, mixed> */
@@ -359,7 +371,8 @@ final class Tools
                 }
             }
             $findings = array_values(array_filter($rep['findings'], static fn (array $f): bool => $all || $f['severity'] !== 'additive'));
-            if ($findings === []) {
+            $own = self::extensionFindings($rep);
+            if ($findings === [] && $own === []) {
                 $quiet[] = $rep['package'];
                 continue;
             }
@@ -368,7 +381,7 @@ final class Tools
                 'counts' => $rep['counts']['by_severity'], 'total' => count($findings), 'offset' => $offset,
                 'items' => array_map(self::compactFinding(...), array_slice($findings, $offset, $limit)),
                 'report_json' => $r['dir'] . '/check.json',
-            ];
+            ] + $own;
         }
         usort($modules, static fn (array $x, array $y): int => ($y['counts']['breaking'] <=> $x['counts']['breaking']) ?: strcmp($x['package'], $y['package']));
         sort($quiet, SORT_STRING);

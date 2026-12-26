@@ -34,6 +34,14 @@ final class CheckMarkdown
             $o[] = '';
         }
         $o[] = "Findings {$c['findings']} (breaking {$c['by_severity']['breaking']}, possibly-breaking {$c['by_severity']['possibly-breaking']}, additive {$c['by_severity']['additive']}); coverage: covered {$c['by_verdict']['covered']}, not-covered {$c['by_verdict']['not-covered']}, unknown {$c['by_verdict']['unknown']}, no verdict {$c['by_verdict']['none']}. Usages resolved {$c['usages']}, raw usages without a match in this package {$c['unmatched_usages']}.";
+        if (($r['extension_findings'] ?? []) !== []) {
+            $o[] = '';
+            $o[] = '## In the extension itself (' . count($r['extension_findings']) . ')';
+            $o[] = '';
+            foreach ($r['extension_findings'] as $f) {
+                $o[] = "- **{$f['severity']}** " . self::code("{$f['file']}:{$f['line']}") . ' ' . self::text($f['message']) . ($f['fix'] === null ? '' : ' Fix: ' . self::text($f['fix'])) . " [{$f['rule']}]";
+            }
+        }
         foreach (['breaking', 'possibly-breaking', 'additive'] as $sev) {
             $rows = array_values(array_filter($r['findings'], static fn ($f) => $f['severity'] === $sev));
             if ($rows === []) {

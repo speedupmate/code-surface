@@ -53,7 +53,7 @@ final class XmlUsages
                                 $methods[] = lcfirst($mm[2]);
                             }
                         }
-                        $u('plugin', $type, U::Override, $file, $pl, ['methods' => array_values(array_unique($methods))]);
+                        $u('plugin', $type, U::Override, $file, $pl, ['methods' => array_values(array_unique($methods)), 'plugin' => ltrim(trim($pl->getAttribute('type')), '\\')]);
                     }
                     foreach (XmlService::children($el, 'arguments') as $args) {
                         foreach (XmlService::children($args, 'argument') as $arg) {

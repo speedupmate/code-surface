@@ -79,6 +79,29 @@ final class RangeResolver
         return $out;
     }
 
+    /**
+     * Required packages whose newest stable release the constraint does not allow: a default range ends before it, or there
+     * is none at all.
+     *
+     * @param array<string, string> $extensionRequires
+     * @return array<string, string> package => sentence
+     */
+    public function notAllowed(array $extensionRequires, ?string $onlyPackage = null): array
+    {
+        $out = [];
+        foreach (self::all() as $package) {
+            $constraint = $extensionRequires[$package] ?? null;
+            if ($constraint === null || ($onlyPackage !== null && $onlyPackage !== $package) || !Constraints::isValid($constraint) || str_contains($constraint, 'dev')) {
+                continue;
+            }
+            $newest = $this->newest(($this->tags)($package));
+            if ($newest !== null && !Constraints::satisfies($newest, $constraint)) {
+                $out[$package] = "composer.json allows $package $constraint, not the newest release $newest: name it as the to-version to check against it";
+            }
+        }
+        return $out;
+    }
+
     public function range(string $package, string $constraint, ?string $from = null, ?string $to = null): ?Range
     {
         $tags = ($this->tags)($package);

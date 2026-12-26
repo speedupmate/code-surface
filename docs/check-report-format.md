@@ -28,6 +28,8 @@ One file per extension, package and range: `<reports>/<extension name>/<package>
 | `counts.by_severity.{breaking, possibly-breaking, additive}` | int | Badge colours: breaking red, possibly-breaking amber, additive grey. |
 | `counts.by_verdict.{covered, not-covered, unknown, none}` | int | Compat layer summary. `none` means the range has no compat layer (no Magewire major change). |
 | `counts.usages`, `counts.unmatched_usages` | int | Footnote: how many usages of the package the extension has, and how many matched no changed item. |
+| `counts.extension_findings` | int, optional | Badge of its own: problems in the extension itself. Not part of `counts.findings` or `counts.by_severity`. |
+| `extension_findings[]` | list, optional | Problems in the extension itself (see below). Left out when there are none. |
 | `findings[]` | list | Table, one row per finding (see below). |
 | `notes[]` | list | "Vendor notes that name something this extension uses": `file`, `anchor`, `line`, `spans`, `section_verdict`. Link as below. |
 
@@ -59,6 +61,7 @@ The MCP answer of `check_extension` has a `core` block:
 - When core didn't run: `ran: false`, `reason`, and `warm` when the store lacks core packages. Show the reason; MCP never builds core, and `bin/code-surface warm` builds it.
 - `commerce_skipped` and `commerce_note` (optional, Adobe Commerce installations): Commerce packages the extension uses that were not checked; core checks cover open-source packages only. Show them as a note.
 - `skipped` (optional): packages not checked, with the reason. Today: the default theme when its clone lacks the theme line of the check's era (a shallow clone), and packages whose rule pack is not installed.
+- `newer_release` (optional): package → sentence, for required packages whose newest release the extension's `composer.json` does not allow. The default range ends before that release; name it in `to` to check against it.
 - `busy` (optional) lists packages skipped because another process was building them.
 
 When core ran, every report of the run also has:
@@ -86,6 +89,30 @@ Core reports are separate check.json files per module or framework part (`magent
 | `coverage` (object or null) with `verdict`, `provider`, `reason` | Whether the compat layer (the compat module a rule pack knows, plus Magewire's own compat code) covers the change: `covered`, `not-covered` or `unknown`. `provider` is the package that covers it; `reason` is a short id. `null` when the range has no compat layer (counted as `none`). |
 | `docs[]` | Vendor note references, each with `file`, `anchor` and `line`. Link to the published Hyvä docs page and anchor. |
 | `via` | How the usage was matched: `key` (direct), or `class-removed` (the usage's class is gone, so the finding is the removed class). Shown as a detail. |
+
+`extension_findings[]` entries are problems a version brings that no changed item of a package shows. Sort them by `severity` as well, and show them above `findings[]`:
+
+| Field | Panel use |
+|---|---|
+| `rule` | Rule id. Tooltip. |
+| `severity` | `breaking` or `possibly-breaking`. |
+| `file`, `line` | Link into the repository. |
+| `message` | What is wrong, in one or two sentences. |
+| `fix` | What to do; can be null. |
+| `details` | Object of the names and version constraints in the message, for tools. Never code. |
+
+Each is in one report of the check run only. The rules:
+
+| Rule | Severity | Meaning |
+|---|---|---|
+| `extension.require.excludes-target` | breaking | `composer.json` requires the package with a constraint that does not allow the to-version. |
+| `extension.require.conflicts-with-target` | breaking | The extension and the to-version require the same package, and no version fits both constraints. |
+| `extension.require.php-excluded` | breaking | No PHP version fits both the extension and the to-version. |
+| `extension.require.php-partly` | possibly-breaking | The to-version runs on a PHP version the extension does not allow. |
+| `extension.require.unreadable` | possibly-breaking | The constraint is not a valid Composer constraint, so it was not compared. |
+| `magewire.hook.return-ignored` | possibly-breaking | From Magewire 1 to 3: an `updating` or `updated` hook, or an around or after plugin on one, can return another value than it was given and does not assign it to the property. Magewire 1 assigns the returned value, Magewire 3 ignores it. |
+
+Constraints in `require-dev`, constraints on a branch (`dev-main`) and packages the release does not contain are not compared.
 
 ## Links to Vendor Notes
 

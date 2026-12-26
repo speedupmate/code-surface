@@ -38,7 +38,7 @@ final class CoreCheckTest extends TestCase
         $f = tempnam(sys_get_temp_dir(), 'msq');
         $z = new \ZipArchive();
         $z->open($f, \ZipArchive::OVERWRITE);
-        $z->addFromString('composer.json', '{"name": "magento/module-quote", "version": "' . $version . '", "type": "magento2-module"}');
+        $z->addFromString('composer.json', '{"name": "magento/module-quote", "version": "' . $version . '", "type": "magento2-module", "require": {"php": "~8.3.0||~8.4.0"}}');
         $z->addFromString('registration.php', "<?php\n\\Magento\\Framework\\Component\\ComponentRegistrar::register(\\Magento\\Framework\\Component\\ComponentRegistrar::MODULE, 'Magento_Quote', __DIR__);\n");
         $z->addFromString('etc/module.xml', '<?xml version="1.0"?><config><module name="Magento_Quote"/></config>');
         $z->addFromString('Model/Quote.php', "<?php\nnamespace Magento\\Quote\\Model;\nclass Quote\n{\n    public function getPayment($signature): object\n    {\n        return \$this;\n    }\n}\n");
@@ -116,6 +116,14 @@ final class CoreCheckTest extends TestCase
         self::assertSame(['2.4.8', '2.4.9'], [$report['from'], $report['to']]);
         self::assertSame('method:Magento\\Quote\\Model\\Quote::getPayment', $report['findings'][0]['item']['key']);
         self::assertSame('breaking', $report['findings'][0]['severity'], 'a required parameter added breaks the call');
+        self::assertArrayNotHasKey('extension_findings', $report);
+        $composer = (string) file_get_contents("$ext/composer.json");
+        file_put_contents("$ext/composer.json", str_replace('"magento/framework": "*"', '"magento/framework": "*", "magento/module-quote": "101.2.8", "php": "~8.1.0"', $composer));
+        $own = $service->run($ext, null, null, null, true, '2.4.8', '2.4.9')[0]['report']['extension_findings'];
+        self::assertSame(['extension.require.excludes-target', 'extension.require.php-excluded'], array_column($own, 'rule'));
+        self::assertSame('composer.json requires magento/module-quote 101.2.8, which does not allow 101.2.9 (Magento 2.4.9).', $own[0]['message']);
+        file_put_contents("$ext/composer.json", $composer);
+        $service->run($ext, null, null, null, true, '2.4.8', '2.4.9'); // the report without them again, compared below
         $store = "{$this->base}/data/store/b" . \CodeSurface\Build\BuilderVersion::CURRENT . '/magento/module-quote';
         self::assertSame('match', \CodeSurface\Core\CoreVerificationLog::read("{$this->base}/data")['magento/module-quote@2.4.9']['result'], 'the installed release, verified in the log');
         self::assertArrayNotHasKey('magento/module-quote@2.4.8', \CodeSurface\Core\CoreVerificationLog::read("{$this->base}/data"));

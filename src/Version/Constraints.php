@@ -20,6 +20,38 @@ final class Constraints
         }
     }
 
+    public static function isValid(string $constraint): bool
+    {
+        $p = self::$parser ??= new VersionParser();
+        try {
+            $p->parseConstraints($constraint);
+            return true;
+        } catch (\UnexpectedValueException) {
+            return false;
+        }
+    }
+
+    /**
+     * The PHP lines a constraint allows (`~8.3.0||~8.4.0` gives 8.3 and 8.4), or null when it has no upper end.
+     *
+     * @return list<string>|null
+     */
+    public static function phpLines(string $constraint): ?array
+    {
+        if (self::intersects($constraint, '>=99')) {
+            return null;
+        }
+        $out = [];
+        for ($major = 7; $major < 12; $major++) {
+            for ($minor = 0; $minor < 10; $minor++) {
+                if (self::intersects($constraint, "~$major.$minor.0")) {
+                    $out[] = "$major.$minor";
+                }
+            }
+        }
+        return $out;
+    }
+
     public static function intersects(string $a, string $b): bool
     {
         $p = self::$parser ??= new VersionParser();

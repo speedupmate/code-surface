@@ -17,7 +17,7 @@ final class CanonicalJson
 {
     /** Lists that keep their given order: attribute lists (params, steps) and the envelope lists
      * items (sorted by kind, key by the writer) and source (sorted by path, line by Item). */
-    public const ORDERED = ['params', 'steps', 'items', 'source', 'changes', 'docs', 'evidence', 'heading', 'documented_only', 'requires', 'findings', 'notes'];
+    public const ORDERED = ['params', 'steps', 'items', 'source', 'changes', 'docs', 'evidence', 'heading', 'documented_only', 'requires', 'findings', 'notes', 'extension_findings'];
 
     private const FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR;
 

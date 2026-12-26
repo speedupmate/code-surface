@@ -28,6 +28,27 @@ final class CheckReportTest extends TestCase
         new Usage('p', 'k', 'x', U::Call, 'f', 1, 'guess');
     }
 
+    public function testExtensionFindingsOnlyWhenThereAreSome(): void
+    {
+        $r = new CheckReport('acme/ext', 'local-packages/ext', null, 'acme/pkg', '1.0.0', '2.0.0', str_repeat('a', 64));
+        $none = $r->encode();
+        self::assertStringNotContainsString('extension_findings', $none, 'reports without them stay as they were');
+        self::assertStringNotContainsString('In the extension itself', (new \CodeSurface\Check\CheckMarkdown())->render((array) json_decode($none, true)));
+        $r->extensionFindings = [
+            new \CodeSurface\Check\ExtensionFinding('acme.later', 'possibly-breaking', 'src/A.php', 3, 'Second.', null),
+            new \CodeSurface\Check\ExtensionFinding('acme.first', 'breaking', 'src/B.php', 7, 'First.', 'Do this.', ['package' => 'acme/pkg']),
+        ];
+        $json = $r->encode();
+        $d = json_decode($json, true);
+        self::assertSame(1, $d['format_version']);
+        self::assertSame(['acme.first', 'acme.later'], array_column($d['extension_findings'], 'rule'), 'breaking first');
+        self::assertSame(2, $d['counts']['extension_findings']);
+        self::assertSame(0, $d['counts']['findings'], 'the other counts keep their meaning');
+        self::assertSame(['details' => ['package' => 'acme/pkg'], 'file' => 'src/B.php', 'fix' => 'Do this.', 'line' => 7, 'message' => 'First.', 'rule' => 'acme.first', 'severity' => 'breaking'], $d['extension_findings'][0]);
+        $md = (new \CodeSurface\Check\CheckMarkdown())->render((array) json_decode($json, true));
+        self::assertStringContainsString("## In the extension itself (2)\n\n- **breaking** `src/B.php:7` First. Fix: Do this. [acme.first]\n- **possibly-breaking** `src/A.php:3` Second. [acme.later]\n", $md);
+    }
+
     /** Why structural usages did not resolve, in check.json and check.md. */
     public function testStructuralReasonsInJsonAndMarkdown(): void
     {

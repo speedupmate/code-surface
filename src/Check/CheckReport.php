@@ -14,6 +14,8 @@ final class CheckReport
 
     /** @var list<Finding> */
     public array $findings = [];
+    /** @var list<ExtensionFinding> problems in the extension itself; left out of the report when there are none */
+    public array $extensionFindings = [];
     public int $usages = 0;
     public int $unmatchedUsages = 0;
     /** @var list<array<string, mixed>> documented-only entries naming something the extension uses */
@@ -56,8 +58,10 @@ final class CheckReport
         }
         $notes = $this->notes;
         usort($notes, static fn (array $a, array $b): int => strcmp($a['file'] . sprintf('%08d', $a['line']), $b['file'] . sprintf('%08d', $b['line'])));
+        $own = $this->extensionFindings;
+        usort($own, ExtensionFinding::compare(...));
         return CanonicalJson::encode(new Obj([
-            'counts' => new Obj(['by_severity' => new Obj($bySev), 'by_verdict' => new Obj($byVerdict), 'findings' => count($f), 'unmatched_usages' => $this->unmatchedUsages, 'usages' => $this->usages]),
+            'counts' => new Obj(['by_severity' => new Obj($bySev), 'by_verdict' => new Obj($byVerdict), 'findings' => count($f), 'unmatched_usages' => $this->unmatchedUsages, 'usages' => $this->usages] + ($own === [] ? [] : ['extension_findings' => count($own)])),
             'diff_sha256' => $this->diffSha256,
             'extension' => new Obj(['commit' => $this->extensionCommit, 'name' => $this->extension, 'path' => $this->extensionPath]),
             'findings' => array_map(static fn (Finding $x): Obj => $x->toObj(), $f),
@@ -66,7 +70,8 @@ final class CheckReport
             'notes' => array_map(static fn (array $n): Obj => new Obj($n), $notes),
             'package' => $this->package,
             'to' => $this->to,
-        ] + ($this->addedForChains === null ? [] : ['added_for_chains' => array_map(static fn (array $a): Obj => new Obj($a), $this->addedForChains)])
+        ] + ($own === [] ? [] : ['extension_findings' => array_map(static fn (ExtensionFinding $x): Obj => $x->toObj(), $own)])
+          + ($this->addedForChains === null ? [] : ['added_for_chains' => array_map(static fn (array $a): Obj => new Obj($a), $this->addedForChains)])
           + ($this->chainExpansion === null ? [] : ['chain_expansion' => new Obj($this->chainExpansion)])
           + ($this->core === null ? [] : ['core' => new Obj($this->core)])
           + ($this->coverageUnresolved === null ? [] : ['coverage_unresolved' => $this->coverageUnresolved])

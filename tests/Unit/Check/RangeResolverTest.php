@@ -22,6 +22,16 @@ final class RangeResolverTest extends TestCase
         return new RangeResolver(static fn (string $p) => $tags[$p] ?? [], static fn (string $p, string $t) => isset($req[$p][$t]) ? [self::MW => $req[$p][$t]] : []);
     }
 
+    public function testNamesTheNewestReleaseAConstraintDoesNotAllow(): void
+    {
+        $tags = ['hyva-themes/magento2-theme-module' => ['1.3.0', '2.0.0', '3.0.0-beta1'], 'magewirephp/magewire' => ['1.13.4', '3.7.2']];
+        $r = new RangeResolver(static fn (string $p): array => $tags[$p] ?? [], static fn (string $p, string $t): array => []);
+        self::assertSame(['hyva-themes/magento2-theme-module' => 'composer.json allows hyva-themes/magento2-theme-module ^1.3, not the newest release 2.0.0: name it as the to-version to check against it'],
+            $r->notAllowed(['hyva-themes/magento2-theme-module' => '^1.3', 'magewirephp/magewire' => '^1.0 || ^3.0', 'acme/other' => '^1.0']), 'a stable release, of a package the tool checks');
+        self::assertSame([], $r->notAllowed(['hyva-themes/magento2-theme-module' => '^1.3'], 'magewirephp/magewire'), 'only the asked package');
+        self::assertSame([], $r->notAllowed(['hyva-themes/magento2-theme-module' => 'dev-main']));
+    }
+
     public function testConstraintAcrossMajors(): void
     {
         $r = self::resolver()->resolve([self::CO => '^1.3 || ^3.0', 'hyva-themes/magento2-theme-module' => '^1.3.11']);

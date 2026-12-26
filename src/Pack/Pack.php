@@ -223,6 +223,17 @@ abstract class Pack
         return [];
     }
 
+    /**
+     * Problems in the extension itself that a range brings and no changed item shows, e.g. code that relies on behaviour the
+     * to-version dropped. The same place is reported once per check, in the first report that has it.
+     *
+     * @return list<\CodeSurface\Check\ExtensionFinding>
+     */
+    public function extensionFindings(CheckedExtension $extension): array
+    {
+        return [];
+    }
+
     /** @return list<string> packages of the compat layer that coverage() judges with */
     public function layerPackages(): array
     {

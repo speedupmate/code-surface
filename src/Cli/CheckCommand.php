@@ -51,12 +51,15 @@ final class CheckCommand extends Command
         foreach ($service->coreSkipped as $p => $why) {
             $output->writeln("core $p skipped: $why");
         }
+        foreach ($service->newer as $why) {
+            $output->writeln("$why (--to)");
+        }
         if ($results === []) {
             $output->writeln('Nothing to check: it requires or builds on no package version range the tool has snapshots for.');
         }
         foreach ($results as $r) {
             $c = $r['report']['counts'];
-            $output->writeln(sprintf('%s %s..%s: %d findings (breaking %d, possibly-breaking %d) — %s/check.md', $r['range']->package, $r['range']->from, $r['range']->to, $c['findings'], $c['by_severity']['breaking'], $c['by_severity']['possibly-breaking'], $r['dir']));
+            $output->writeln(sprintf('%s %s..%s: %d findings (breaking %d, possibly-breaking %d)%s — %s/check.md', $r['range']->package, $r['range']->from, $r['range']->to, $c['findings'], $c['by_severity']['breaking'], $c['by_severity']['possibly-breaking'], isset($c['extension_findings']) ? ", {$c['extension_findings']} in the extension itself" : '', $r['dir']));
         }
         return 0;
     }

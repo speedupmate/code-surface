@@ -92,6 +92,7 @@ final class CheckService
         $this->coreStatus = ['ran' => false, 'reason' => $core ? 'only the asked package is checked (package filter); core runs for whole checks' : 'turned off', 'range' => null];
         $this->busy = [];
         $this->skipped = [];
+        $this->newer = [];
         $this->commerceSkipped = [];
         $run = $this->open($extension);
         if (!$coreOnly) {
@@ -183,6 +184,9 @@ final class CheckService
             }
         }
         $run->ranges = $run->rangeResolver->resolve((array) ($run->composer['require'] ?? []), $package, $from, $to);
+        if ($to === null) {
+            $this->newer = $run->rangeResolver->notAllowed((array) ($run->composer['require'] ?? []), $package);
+        }
         if ($run->theme !== null) {
             $run->parentPackages = array_values(array_diff($run->theme->parentPackages($this->appRoot), [$run->name]));
             $this->addParentTheme($run, $run->rangeResolver, $package, $from, $to);
@@ -398,6 +402,9 @@ final class CheckService
 
     /** @var array<string, string> packages skipped because another process was building them */
     public array $busy = [];
+
+    /** @var array<string, string> required packages whose newest release composer.json does not allow: package => what to do */
+    public array $newer = [];
 
     /** @var array<string, string> packages not checked, with the reason (a clone without the era's line) */
     public array $skipped = [];
@@ -616,10 +623,12 @@ final class CheckService
         $this->untypedList = $run->phpUsages->untyped ?? [];
         $unmatched = $this->unmatched($run, $run->raws, $run->matched, $run->checkedClasses, $run->ranges, $catalog, $run->ctx ?? throw new \LogicException('usages not extracted'), (array) ($run->composer['autoload']['psr-4'] ?? []), $run->requires());
         $out = [];
+        $own = (new ExtensionFindings(($this->coreSource)(...)))->of($run);
         $vendorLog = \CodeSurface\Core\CoreVerificationLog::read($this->rc->dataDir);
-        foreach ($run->runs as [$range, $diff, $result]) {
+        foreach ($run->runs as $n => [$range, $diff, $result]) {
             $report = new CheckReport($run->name, $run->relPath, $run->commit, $range->package, $range->from, $range->to, hash('sha256', $diff));
             $report->findings = $result['findings'];
+            $report->extensionFindings = $own[$n] ?? [];
             $report->usages = $result['usages'];
             $report->unmatchedUsages = $result['unmatched'];
             $report->notes = $result['notes'];

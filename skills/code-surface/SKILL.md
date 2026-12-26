@@ -50,6 +50,8 @@ If neither is available, say so and point to the README. If a call fails or data
    | --- | --- |
    | `summary` | Findings per package and the range that was checked |
    | `checks[].items`, `core.modules` | The findings: `at` is the file and line, `key` what changed, `severity` the rating for this usage |
+   | `checks[].extension_findings`, `core.modules[].extension_findings` | Problems in the extension itself: a version constraint in `composer.json` that does not allow the to-version or its PHP versions, or code that relies on behaviour the to-version dropped. `fix` says what to do |
+   | `newer_release` | The newest release of a package that `composer.json` does not allow. The default range ends before it: check again with `package`, `from` and `to` |
    | `core.ran`, `core.reason` | Whether Magento core was checked, and why not |
    | `skipped`, `busy` | Packages that were not checked |
    | `core.severities` | Core findings list only breaking and possibly-breaking ones, unless `core_severity` is `all` |
@@ -60,11 +62,12 @@ If neither is available, say so and point to the README. If a call fails or data
 4. Open the reported file and line in the extension, and judge each finding before you propose a fix:
    - A finding names the rule, not the old and new signature. Call `get_surface` for the key in both versions to see them.
    - An override can already fit. If the parent gained a return type that the override declares, nothing has to change.
+   - A `composer.json` constraint is changed last, after the code works with the new version. Never widen it only to make the finding disappear.
    - For a removed constant, `attributes.value` in the old version is the value to keep.
 
 The check writes its reports (`check.md`, `check.json`) to the data folder of code-surface. It never changes the extension.
 
-It compares the extension with other packages only. It does not notice mistakes inside the extension, such as an observer class named in `events.xml` that does not exist.
+Apart from `extension_findings`, it compares the extension with other packages only. It does not notice other mistakes inside the extension, such as an observer class named in `events.xml` that does not exist.
 
 Severity depends on the usage: the same change can be additive for a caller and breaking for a class that overrides the method.
 
@@ -92,8 +95,7 @@ The index compares signatures, wiring and names. A method whose body changed whi
 
    Never check out, fetch or edit in a clone or in `vendor/`. Unpack other versions into a temporary folder.
 3. **Look for behaviour changes:** new or changed conditions and early returns, other return values or exceptions, events that are no longer dispatched or dispatched elsewhere, new private checks called from public methods, `@deprecated` in PHP docblocks and JavaScript, and changed `di.xml` entries for the same class.
-4. Also compare the extension's `composer.json` constraints (`php`, required packages) with what the new release requires.
-5. **Report these findings apart from the check's findings**, marked *behaviour, not in the index*: the core file and line, the extension file and line it affects, what changed, and what to test. A body change is a reason to test, not proof of a break.
+4. **Report these findings apart from the check's findings**, marked *behaviour, not in the index*: the core file and line, the extension file and line it affects, what changed, and what to test. A body change is a reason to test, not proof of a break.
 
 Keep it focused: plugins, preferences and extended classes first, then events, then the rest. When the list is long, ask the user before reading everything.
 
