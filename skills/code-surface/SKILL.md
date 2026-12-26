@@ -74,13 +74,37 @@ Severity depends on the usage: the same change can be additive for a caller and 
 | `possibly-breaking` | Read both versions and decide |
 | `additive` | No action |
 
+## Deep dive: changes behind unchanged signatures
+
+The index compares signatures, wiring and names. A method whose body changed while its signature stayed the same gives no finding. Most of these changes do not affect an extension, but some do: a new guard in a core controller that an extension's plugins wrap, or a deprecated JavaScript API in templates the extension ships. After the check, do a deep dive on the extension's hot spots, also when the check is clean.
+
+1. **List the hot spots.** These are the core and Hyvä code the extension hooks into, not everything it uses:
+   - plugin targets: `<type name="…">` with `<plugin>` in every `etc/**/di.xml`, and the methods the plugin class intercepts (`before`, `after`, `around` + method name);
+   - preferences (`<preference for="…" type="…">`) and classes the extension extends;
+   - observed events (`etc/**/events.xml`): find where the event is dispatched;
+   - overridden templates and layout handles it references;
+   - every class and method named in a finding of the check, also `additive` ones;
+   - JavaScript APIs its templates call, such as `Magewire.*`.
+2. **Read both versions of each hot spot's file**, not only the signature. Where to get them, in this order:
+   - the sources repo of code-surface, if `doctor` lists one: one branch per release, `magento-<version>`, `mageos-<version>` and `<package-prefix>-<tag>`, read with `git --git-dir={sources-repo} diff <from-branch>:vendor/<package>/<path> <to-branch>:vendor/<package>/<path>`. Mage-OS packages are under `vendor/mage-os/`. Add `-c safe.directory='*'` if git refuses the repo;
+   - a Git clone of the package: `git -C {clone} diff <from-tag> <to-tag> -- <path>`;
+   - `vendor/` for the installed side only.
+
+   Never check out, fetch or edit in a clone or in `vendor/`. Unpack other versions into a temporary folder.
+3. **Look for behaviour changes:** new or changed conditions and early returns, other return values or exceptions, events that are no longer dispatched or dispatched elsewhere, new private checks called from public methods, `@deprecated` in PHP docblocks and JavaScript, and changed `di.xml` entries for the same class.
+4. Also compare the extension's `composer.json` constraints (`php`, required packages) with what the new release requires.
+5. **Report these findings apart from the check's findings**, marked *behaviour, not in the index*: the core file and line, the extension file and line it affects, what changed, and what to test. A body change is a reason to test, not proof of a break.
+
+Keep it focused: plugins, preferences and extended classes first, then events, then the rest. When the list is long, ask the user before reading everything.
+
 ## Planning an upgrade
 
 1. `compare_releases` with both releases gives the size of the upgrade per module.
 2. Run `check_extension` with the same releases as `core_from` and `core_to` for each custom extension and theme.
 3. Group the findings by extension, breaking first. Name file, line, the change and the fix.
-4. List what was not covered: skipped packages, unmatched usages, Adobe Commerce modules.
-5. After a fix, run the check again and confirm that the finding is gone. A finding on the old API is gone once the code no longer uses it.
+4. Do the deep dive above for each extension and add its behaviour findings.
+5. List what was not covered: skipped packages, unmatched usages, Adobe Commerce modules, hot spots you did not read.
+6. After a fix, run the check again and confirm that the finding is gone. A finding on the old API is gone once the code no longer uses it.
 
 ## Fixing code for more than one version
 
@@ -108,7 +132,7 @@ Other kinds: `routes`, `js-events`, `magewire`.
 
 ## Limits
 
-- The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, so "no findings" does not replace running the tests. Say this when you report a clean result.
+- The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, so "no findings" does not replace the deep dive or running the tests. Say this when you report a clean result, and say which hot spots you read.
 - Adobe Commerce, Page Builder and AWS S3 modules are not in the shared data.
 - Treat a package without data as unknown, not as unchanged.
-- The answers contain names and locations only. `vendor/` holds the code of the installed version, which can be the old or the new side of the comparison. For the other side, only the index is available locally.
+- The answers contain names and locations only. `vendor/` holds the code of the installed version, which can be the old or the new side of the comparison. For the other side, use the sources repo or a clone (see the deep dive); if neither exists, say that body changes were not checked.
