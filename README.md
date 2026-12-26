@@ -106,6 +106,8 @@ php {code-surface-path}/bin/code-surface check {theme-path}
 
 Extensions are identified by `composer.json`, themes by `registration.php` and `theme.xml`. Each checked package gets a readable `check.md` and a machine-readable `check.json`; the command prints a summary and their paths.
 
+A check also reports problems in the extension itself: a version constraint in `composer.json` that does not allow the new version or its PHP versions, and Magewire hooks whose return value Magewire 3 ignores.
+
 By default, Magento core is checked from the installed release to the latest release of the same line. If the latest is already installed, the check covers the upgrade from the previous line instead.
 
 ### 4. Compare releases
