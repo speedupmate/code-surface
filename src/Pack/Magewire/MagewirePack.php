@@ -7,9 +7,11 @@ namespace CodeSurface\Pack\Magewire;
 use CodeSurface\Check\RawUsage;
 use CodeSurface\Diff\DiffDocument;
 use CodeSurface\Diff\Usage;
+use CodeSurface\Pack\CheckedExtension;
 use CodeSurface\Pack\Pack;
 use CodeSurface\Pack\PhpClass;
 use CodeSurface\Parse\Php\CallArgs;
+use CodeSurface\Parse\Php\ClassIndex;
 use CodeSurface\Snapshot\KeyGrammar;
 use CodeSurface\Version\Constraints;
 use PhpParser\Node\Expr;
@@ -209,14 +211,34 @@ final class MagewirePack extends Pack
         return ['magewire' => new MagewireRules()];
     }
 
-    /** From Magewire 1 to 3: of Magewire itself, or of the version a package requires. */
     public function crossesMajor(DiffDocument $doc): bool
     {
-        if ($doc->package === self::MAGEWIRE) {
-            return (int) explode('.', $doc->from['version'])[0] < 3 && (int) explode('.', $doc->to['version'])[0] >= 3;
+        return self::from1To3($doc->package, $doc->from['version'], $doc->to['version'], $doc->requiresContext['from'], $doc->requiresContext['to']);
+    }
+
+    /** Return values of hooks: in the report of Magewire itself, or of the package that brings it when only that one is checked. */
+    public function extensionFindings(CheckedExtension $extension): array
+    {
+        if (($extension->package !== self::MAGEWIRE && in_array(self::MAGEWIRE, $extension->packages, true))
+            || !self::from1To3($extension->package, $extension->from, $extension->to, $extension->requiresFrom, $extension->requiresTo)) {
+            return [];
         }
-        $b = $doc->requiresContext['from'][self::MAGEWIRE] ?? null;
-        $a = $doc->requiresContext['to'][self::MAGEWIRE] ?? null;
+        return (new HookReturns($extension, $extension->code->service(ClassIndex::class)))->find();
+    }
+
+    /**
+     * From Magewire 1 to 3: of Magewire itself, or of the version a package requires.
+     *
+     * @param array<string, string> $requiresFrom
+     * @param array<string, string> $requiresTo
+     */
+    private static function from1To3(string $package, string $from, string $to, array $requiresFrom, array $requiresTo): bool
+    {
+        if ($package === self::MAGEWIRE) {
+            return (int) explode('.', $from)[0] < 3 && (int) explode('.', $to)[0] >= 3;
+        }
+        $b = $requiresFrom[self::MAGEWIRE] ?? null;
+        $a = $requiresTo[self::MAGEWIRE] ?? null;
         return $b !== null && $a !== null && Constraints::lowestMajor($b) === 1 && Constraints::lowestMajor($a) === 3;
     }
 }
