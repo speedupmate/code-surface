@@ -45,11 +45,12 @@ final class PhpUsages
             }
             $out[] = new RawUsage($how, ltrim($target, '\\'), $u, $file, max(1, $n->getStartLine()), $extra);
         };
-        foreach ($php->phpFiles() as $file) {
+        foreach ([...$php->phpFiles(), ...$ctx->tree->filesMatching('~\.phtml$~')] as $file) {
             $parsed = $php->parse($file);
             if (!$parsed->ok()) {
                 continue;
             }
+            $template = str_ends_with($file, '.phtml');
             $ignored = self::ignoredResults($parsed->stmts, $finder);
             foreach ($finder->findInstanceOf($parsed->stmts, Stmt\ClassLike::class) as $class) {
                 if ($class->namespacedName === null) {
@@ -68,6 +69,13 @@ final class PhpUsages
                     $add('implements', $i->toString(), U::Override, $file, $i, ['methods' => $methods, 'signatures' => $signatures]);
                 }
                 $this->members($class, $file, $add, $index, $ctx, $ignored);
+            }
+            if ($template) {
+                // a template is read as the body of one method, of a class that is not known: its variables get their types from
+                // `@var`, and from what they are assigned
+                $body = new Stmt\Class_('Template', ['stmts' => [new Stmt\ClassMethod('render', ['stmts' => $parsed->stmts])]]);
+                $body->namespacedName = new Node\Name('Template');
+                $this->members($body, $file, $add, $index, $ctx, $ignored);
             }
             $urlStrings = self::urlStrings($parsed->stmts, $finder);
             foreach ($finder->find($parsed->stmts, static fn (Node $n): bool => true) as $n) {
@@ -89,7 +97,7 @@ final class PhpUsages
                     foreach (self::typeNames($type) as $t) {
                         $add('type-hint', $t, U::Call, $file, $n);
                     }
-                } elseif ($n instanceof Node\Scalar\String_) {
+                } elseif ($n instanceof Node\Scalar\String_ && !$template) {
                     if (preg_match('~^[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+$~', $n->value) === 1) {
                         $out[] = new RawUsage('config-path', $n->value, U::Call, $file, $n->getStartLine(), isset($urlStrings[spl_object_id($n)]) ? ['url' => true] : []);
                     } elseif (preg_match('~^[A-Z][A-Za-z0-9]+_[A-Za-z0-9]+::[\w/.-]+\.phtml$~', $n->value) === 1) {
@@ -216,6 +224,15 @@ final class PhpUsages
         return count($classes) === 1 ? $classes[0] : null;
     }
 
+    /** @return array<string, string> class => its method that returns an object of the class it is given */
+    private function locators(): array
+    {
+        return $this->locators ??= \CodeSurface\Pack\Packs::merge(static fn (\CodeSurface\Pack\Pack $p): array => $p->locators());
+    }
+
+    /** @var array<string, string>|null */
+    private ?array $locators = null;
+
     /** Calls whose result nothing uses. @return array<int, true> node ids */
     private static function ignoredResults(array $stmts, NodeFinder $finder): array
     {
@@ -330,6 +347,10 @@ final class PhpUsages
                         && array_filter($recv, static fn (string $r): bool => (bool) preg_match('~ObjectManager(Interface)?$~', $r)) !== []) {
                         return [$arg->class->toString()];
                     }
+                    if ($arg instanceof Expr\ClassConstFetch && $arg->class instanceof Node\Name && $arg->name instanceof Node\Identifier && $arg->name->toLowerString() === 'class'
+                        && array_filter($recv, fn (string $r): bool => strtolower($this->locators()[ltrim($r, '\\')] ?? '') === $name) !== []) {
+                        return [$arg->class->toString()];
+                    }
                     $out = [];
                     foreach ($recv as $r) {
                         if ($own($r)) {
@@ -420,7 +441,8 @@ final class PhpUsages
             foreach ($nodes as $n) {
                 if ($n instanceof Stmt && !$n instanceof Stmt\Catch_ && !$n instanceof Stmt\Foreach_ || ($n instanceof Stmt\Foreach_ && $n->getDocComment() !== null)) {
                     // inline `/** @var X $name */`
-                    foreach (\CodeSurface\Parse\Php\DocTypes::varTags($n->getDocComment()?->getText()) as $var => $type) {
+                    $docs = implode("\n", array_map(static fn (\PhpParser\Comment $c): string => $c instanceof \PhpParser\Comment\Doc ? $c->getText() : '', $n->getComments()));
+                    foreach (\CodeSurface\Parse\Php\DocTypes::varTags($docs) as $var => $type) {
                         $resolved = \CodeSurface\Parse\Php\DocTypes::resolve($type, $namespace, $uses);
                         $varTypes[$var] = \CodeSurface\Parse\Php\DocTypes::classes($resolved);
                         $varElems[$var] = \CodeSurface\Parse\Php\DocTypes::elements($resolved);

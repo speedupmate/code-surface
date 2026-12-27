@@ -169,6 +169,7 @@ Options for `check`:
 | `--no-core` | Skip Magento core and check Hyvä and Magewire packages only. |
 | `--package hyva-themes/magento2-theme-module` | Limit the check to one package. Magento core is skipped. |
 | `--from 1.4.12 --to 1.5.7` | Version range of that package. The default is the range the extension's `composer.json` allows. |
+| `--range hyva-themes/magento2-theme-module:1.3.24..1.5.7` | Version range of one package; repeat it for more packages. Also for a package the extension uses without requiring it. |
 | `--out {report-path}` | Report output folder. |
 
 Run `list` for all commands and `<command> --help` for their options, or see the [reference](docs/reference.md).

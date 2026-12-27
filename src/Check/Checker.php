@@ -130,6 +130,9 @@ final class Checker
             if ($u->how === 'template-override' && isset($this->upToDate[$u->key])) {
                 continue;
             }
+            if (isset($items[$id]) && $items[$id]['rules'] === ['php-api.member.doc-changed']) {
+                continue; // a comment: no use of the member can notice
+            }
             if (isset($items[$id])) {
                 [$severity, $reason] = $rating->rate($items[$id], $u);
                 $findings[$id . "\0" . $u->id()] = new Finding($u, $items[$id], 'key', $reason === null ? null : $severity, $reason);

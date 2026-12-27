@@ -158,6 +158,12 @@ abstract class Pack
         return [];
     }
 
+    /** @return array<string, string> class => its method that returns an object of the class it is given, as `$registry->require(X::class)` */
+    public function locators(): array
+    {
+        return [];
+    }
+
     /** @return list<string> PHP namespaces with one product per second part, e.g. `Acme` for Acme\Shop and Acme\Blog */
     public function vendorNamespaces(): array
     {

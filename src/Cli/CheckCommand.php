@@ -22,6 +22,7 @@ final class CheckCommand extends Command
         $this->addOption('package', null, InputOption::VALUE_REQUIRED, 'Only this package');
         $this->addOption('from', null, InputOption::VALUE_REQUIRED, 'From version (overrides composer.json)');
         $this->addOption('to', null, InputOption::VALUE_REQUIRED, 'To version (overrides composer.json)');
+        $this->addOption('range', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Versions of one package, as <package>:<from>..<to>; repeat it for more packages. Also for packages composer.json does not require');
         $this->addOption('out', null, InputOption::VALUE_REQUIRED, 'Report folder (default: <data folder>/checks, see `doctor`)');
         $this->addOption('store', null, InputOption::VALUE_REQUIRED, 'Store root (default: <data folder>/store, see `doctor`)');
         $this->addOption('app-root', null, InputOption::VALUE_REQUIRED, 'Magento application root (default: discovered)');
@@ -36,7 +37,7 @@ final class CheckCommand extends Command
         $rc = \CodeSurface\Runtime\RuntimeConfig::fromInput($input);
         $service = new CheckService($rc, $rc->appRoot, $rc->store(), (string) ($input->getOption('out') ?? $rc->checks()), $input->getOption('compat'));
         $results = $service->run((string) $input->getArgument('extension'), $input->getOption('package'), $input->getOption('from'), $input->getOption('to'), $input->getOption('core') !== false, $input->getOption('core-from'), $input->getOption('core-to'),
-            $input->getOption('core') === null && $input->getOption('core-from') === null && $input->getOption('core-to') === null);
+            $input->getOption('core') === null && $input->getOption('core-from') === null && $input->getOption('core-to') === null, false, \CodeSurface\Check\RangeResolver::parse($input->getOption('range')));
         $status = $service->coreStatus;
         $output->writeln($status['ran'] ? "Magento core {$status['range']} (" . ($status['direction'] ?? 'override') . "): checked (--no-core to skip)" : "Magento core: not checked: {$status['reason']}");
         if (($status['commerce_skipped'] ?? []) !== []) {

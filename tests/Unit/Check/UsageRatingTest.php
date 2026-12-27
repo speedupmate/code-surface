@@ -29,7 +29,7 @@ final class UsageRatingTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach ([...glob("$this->folder/src/*/*/*/*") ?: [], ...glob("$this->folder/src/*/*") ?: [], ...glob("$this->folder/src/*") ?: [], ...glob("$this->folder/*") ?: []] as $f) {
+        foreach ([...glob("$this->folder/src/*/*/*/*") ?: [], ...glob("$this->folder/src/*/*/*") ?: [], ...glob("$this->folder/src/*/*") ?: [], ...glob("$this->folder/src/*") ?: [], ...glob("$this->folder/*") ?: []] as $f) {
             is_file($f) && unlink($f);
         }
         exec('find ' . escapeshellarg($this->folder) . ' -type d -empty -delete');
@@ -220,6 +220,28 @@ final class UsageRatingTest extends TestCase
         self::assertSame(['Acme\\Pkg\\A::a', 'Acme\\Pkg\\A::d', 'Acme\\Pkg\\B::b', 'Acme\\Pkg\\C::c'], $calls);
     }
 
+    /** PHP in templates: view models, `@var` variables, and what they return. */
+    public function testTemplates(): void
+    {
+        $ext = $this->extension(['view/frontend/templates/a.phtml' => <<<'T'
+            use Acme\Pkg\Icons;
+            use Hyva\Theme\Model\ViewModelRegistry;
+            /** @var ViewModelRegistry $viewModels */
+            /** @var \Acme\Pkg\Block $block */
+            $icons = $viewModels->require(Icons::class);
+            ?>
+            <a class="x"><?= $icons->draw('a') ?></a><?= $block->getTitle() ?>
+            <?php if ($block->isOn()): ?><b><?= Icons::SIZE ?></b><?php endif ?>
+            T]);
+        $uses = [];
+        foreach ((new PhpUsages())->extract($ext) as $r) {
+            $uses[] = "$r->how $r->target $r->line";
+        }
+        foreach (['class-ref Acme\Pkg\Icons 6', 'instance-call Acme\Pkg\Icons::draw 8', 'instance-call Acme\Pkg\Block::getTitle 8', 'instance-call Acme\Pkg\Block::isOn 9', 'const Acme\Pkg\Icons::SIZE 9'] as $use) {
+            self::assertContains($use, $uses);
+        }
+    }
+
     public function testImplicitlyNullableParameters(): void
     {
         $ext = $this->extension(['Model/Own.php' => 'class Own {
@@ -240,7 +262,7 @@ final class UsageRatingTest extends TestCase
         foreach ($files + ['registration.php' => 'use Magento\Framework\Component\ComponentRegistrar; ComponentRegistrar::register(ComponentRegistrar::MODULE, \'Acme_Ext\', __DIR__);', 'etc/module.xml' => '<config><module name="Acme_Ext"/></config>'] as $path => $code) {
             @mkdir(dirname("$this->folder/src/$path"), 0777, true);
             $namespace = str_contains($path, '/') ? ' namespace Acme\Ext\\' . strtr(dirname($path), '/', '\\') . ';' : '';
-            file_put_contents("$this->folder/src/$path", str_ends_with($path, '.php') ? "<?php$namespace\n$code" : "<?xml version=\"1.0\"?>\n$code");
+            file_put_contents("$this->folder/src/$path", str_ends_with($path, '.php') ? "<?php$namespace\n$code" : (str_ends_with($path, '.phtml') ? "<?php\n$code" : "<?xml version=\"1.0\"?>\n$code"));
         }
         file_put_contents("$this->folder/composer.json", '{"name": "acme/ext", "autoload": {"files": ["src/registration.php"], "psr-4": {"Acme\\\\Ext\\\\": "src/"}}}');
         return ExtensionTree::context($this->folder);

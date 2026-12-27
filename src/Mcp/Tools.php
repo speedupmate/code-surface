@@ -64,6 +64,7 @@ final class Tools
                     'shared_notes' => ['type' => 'boolean', 'description' => 'Include documented-only entries of upgrade notes shared with other packages (hidden by default)']] + $page]],
             ['name' => 'check_extension', 'description' => 'Check an extension or theme folder of this instance against the changes of the packages it requires (range from its composer.json, or from/to), and of the Magento core modules it uses (installed release to the newest of its line; core: false to skip). Findings with extension file:line, change, severity for that usage, coverage and doc anchors; core.ran says whether core was checked.',
                 'inputSchema' => ['type' => 'object', 'required' => ['path'], 'properties' => ['path' => ['type' => 'string', 'description' => 'Extension or theme folder, absolute or relative to the root of the Magento codebase; it can be any folder inside the codebase (a theme: also the templates it overrides whose original changed)'], 'package' => $pkg, 'from' => ['description' => 'Start of the main package range (tag or short version, e.g. 1.3); default from composer.json'] + $ver, 'to' => ['description' => 'End of the main package range (tag or short version, e.g. 3.0)'] + $ver, 'severity' => $sev,
+                    'ranges' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Versions per package, each as <package>:<from>..<to>; also for packages composer.json does not require. Not together with package'],
                     'core' => ['type' => 'boolean', 'description' => 'Check the Magento core packages the extension uses too (default true; false to skip): core range from the installed release to the newest release of its line. The answer\'s core.ran says whether core was checked, and core.reason why not'],
                     'core_from' => ['type' => 'string', 'description' => 'Core range start (default: installed Magento release)'],
                     'core_to' => ['type' => 'string', 'description' => 'Core range end (default: newest release of the same line, security releases included; e.g. 2.4.9 or 2.4)'],
@@ -242,7 +243,7 @@ final class Tools
         $byDefault = !array_key_exists('core', $a) && !isset($a['core_from']) && !isset($a['core_to']);
         // MCP never builds core: a cold core build takes minutes; the answer names the warm command instead
         $service = new CheckService($this->rc, $this->appRoot, $this->store, $this->checks, null, $this->core, false);
-        $results = $service->run($abs, $a['package'] ?? null, $a['from'] ?? null, $a['to'] ?? null, $core, $a['core_from'] ?? null, $a['core_to'] ?? null, $byDefault);
+        $results = $service->run($abs, $a['package'] ?? null, $a['from'] ?? null, $a['to'] ?? null, $core, $a['core_from'] ?? null, $a['core_to'] ?? null, $byDefault, false, \CodeSurface\Check\RangeResolver::parse(array_values(array_filter((array) ($a['ranges'] ?? []), is_string(...)))));
         $coreStatus = $service->coreStatus;
         $busy = $service->busy;
         $skipped = $service->skipped;
