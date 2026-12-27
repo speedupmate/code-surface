@@ -672,8 +672,8 @@ final class CheckService
             }
             $json = $report->encode();
             $dir = "{$this->reportRoot}/{$run->name}/{$range->package}/{$range->from}..{$range->to}";
-            if (!is_dir($dir)) {
-                mkdir($dir, 0777, true);
+            if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+                throw new \RuntimeException("Cannot create the report folder $dir");
             }
             $decoded = json_decode($json, true);
             file_put_contents("$dir/check.json", $json);
