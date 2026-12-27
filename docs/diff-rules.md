@@ -197,6 +197,20 @@ Added in generation b7. A `reference` is a URL to the route (`setPath('checkout/
 | `routes.route.router-changed` | the router (`standard`, `admin`) changed | possibly-breaking | possibly-breaking |
 | `routes.route.modules-changed` | the modules serving the route or their order changed | additive | possibly-breaking |
 
+### `db-schema`
+
+Added in generation b13. A `reference` is a table a class names (`getTable('quote')`) or a foreign key of the extension; an `override` is an extension that adds its own part to the table in its `db_schema.xml`.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `db-schema.table.added` / `column.added` / `index.added` | as named | additive | additive |
+| `db-schema.table.removed` / `column.removed` | the package no longer declares it | breaking | breaking |
+| `db-schema.table.changed` / `column.changed` / `constraint.changed` | an attribute changed: type, size, nullable, default, columns | possibly-breaking | possibly-breaking |
+| `db-schema.constraint.added` | a new key or foreign key can refuse rows | possibly-breaking | possibly-breaking |
+| `db-schema.constraint.removed` / `index.removed` | as named | possibly-breaking | additive |
+| `db-schema.index.changed` | as named | additive | additive |
+| `db-schema.comment-changed` | the comment of any of them | additive | additive |
+
 ### Package block
 
 | Rule id | When | Severity |

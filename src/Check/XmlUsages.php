@@ -142,6 +142,20 @@ final class XmlUsages
         foreach (\CodeSurface\Pack\Packs::active() as $pack) {
             $pack->xmlUsages($xml, $u);
         }
+        // tables of other modules: extended with a part of its own, or the target of a foreign key
+        foreach ($xml->moduleFiles('~^etc/db_schema\.xml$~') as $file) {
+            $doc = $xml->load($file);
+            foreach ($doc->ok() ? XmlService::children($doc->dom->documentElement, 'table') : [] as $table) {
+                if (!\CodeSurface\Extractor\DbSchema\DbSchemaExtractor::creates($table)) {
+                    $u('db-table', $table->getAttribute('name'), U::Override, $file, $table);
+                }
+                foreach (XmlService::children($table, 'constraint') as $c) {
+                    if ($c->hasAttribute('referenceTable') && $c->getAttribute('referenceTable') !== $table->getAttribute('name')) {
+                        $u('db-column', $c->getAttribute('referenceTable') . '/' . $c->getAttribute('referenceColumn'), U::Reference, $file, $c);
+                    }
+                }
+            }
+        }
         // an extension's routes.xml: a route it adds its module to, or declares
         foreach ($xml->moduleFiles('~^etc/[a-z_]+/routes\.xml$~') as $file) {
             $area = $xml->area($file);

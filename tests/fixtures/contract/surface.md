@@ -7,7 +7,7 @@
 | Tree | `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` |
 | Format version | 1 |
 | Builder version | 1 |
-| Extractors | config 1, di 1, js-events 1, layout 1, magento-events 1, magewire 1, php-api 1, routes 1, templates 1 |
+| Extractors | config 1, db-schema 1, di 1, js-events 1, layout 1, magento-events 1, magewire 1, php-api 1, routes 1, templates 1 |
 | Modules | `Acme_Dummy` (src) |
 | Requires | `acme/base ^1.0`, `php >=8.2` |
 | Excludes | `**/node_modules/**`, `**/tailwind/**`, `.github/**`, `.gitlab/**`, `Test/**`, `dev/**`, `src/Test/**`, `tests/**` |
@@ -16,6 +16,7 @@
 | Kind | Items | Diagnostics |
 |---|---|---|
 | config | 4 |  |
+| db-schema | 4 |  |
 | di | 5 |  |
 | hyva-checkout | 0 |  |
 | js-events | 3 |  |
@@ -43,6 +44,24 @@
 ### section (1)
 
 - `acme` resource=Acme_Demo::config, show_in=[default, store, website], tab=acme — src/etc/adminhtml/system.xml:4
+
+## db-schema
+
+### column (1)
+
+- `acme_thing/thing_id` identity=true, type=int, unsigned=true — src/etc/db_schema.xml:5
+
+### constraint (1)
+
+- `acme_thing/PRIMARY` columns=[thing_id], type=primary — src/etc/db_schema.xml:6
+
+### index (1)
+
+- `acme_thing/ACME_THING_NAME` columns=[name], type=btree — src/etc/db_schema.xml:9
+
+### table (1)
+
+- `acme_thing` comment=Things, creates=true, engine=innodb, resource=default — src/etc/db_schema.xml:4
 
 ## di
 

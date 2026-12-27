@@ -30,7 +30,7 @@ final class ContractTest extends TestCase
                 self::assertArrayHasKey("$kind $type", $seen, "contract fixture lacks $kind $type");
             }
         }
-        self::assertCount(10, Kind::ids());
+        self::assertCount(11, Kind::ids());
     }
 
     public function testFixtureRoundTripsByteIdentically(): void

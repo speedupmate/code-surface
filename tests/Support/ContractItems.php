@@ -54,6 +54,10 @@ final class ContractItems
             ['di', 'virtual-type:global/AcmeThingLogger', ['type' => 'Monolog\\Logger', 'shared' => null], $l('src/etc/di.xml', 8)],
             ['di', 'type:global/Acme\\Demo\\Model\\Registry', ['shared' => false], $l('src/etc/di.xml', 12)],
             ['di', 'argument:global/AcmeThingLogger/handlers/system', ['xsi_type' => 'object', 'value' => 'Acme\\Demo\\Logger\\Handler', 'shared' => null], $l('src/etc/di.xml', 10)],
+            ['db-schema', 'table:acme_thing', ['comment' => 'Things', 'creates' => true, 'disabled' => null, 'engine' => 'innodb', 'on_create' => null, 'resource' => 'default'], $l('src/etc/db_schema.xml', 4)],
+            ['db-schema', 'column:acme_thing/thing_id', ['comment' => null, 'default' => null, 'disabled' => null, 'identity' => true, 'nullable' => false, 'on_create' => null, 'on_update' => null, 'size' => null, 'type' => 'int', 'unsigned' => true], $l('src/etc/db_schema.xml', 5)],
+            ['db-schema', 'constraint:acme_thing/PRIMARY', ['columns' => ['thing_id'], 'disabled' => null, 'on_delete' => null, 'references' => null, 'type' => 'primary'], $l('src/etc/db_schema.xml', 6)],
+            ['db-schema', 'index:acme_thing/ACME_THING_NAME', ['columns' => ['name'], 'disabled' => null, 'type' => 'btree'], $l('src/etc/db_schema.xml', 9)],
             ['routes', 'route:frontend/acme', ['router' => 'standard', 'id' => 'acme', 'modules' => ['Acme_Demo', 'Acme_Extra before Acme_Demo']], $l('src/etc/frontend/routes.xml', 4)],
         ];
         foreach (KeyGrammar::LAYOUT_OPS as $op => $attrs) {

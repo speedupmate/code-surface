@@ -28,7 +28,7 @@ final class McpProtocolTest extends TestCase
         $r = array_column(array_map(static fn (string $l): array => (array) json_decode($l, true), array_filter(explode("\n", $p->getOutput()))), null, 'id');
         self::assertSame('code-surface', $r[1]['result']['serverInfo']['name']);
         self::assertSame('2025-06-18', $r[1]['result']['protocolVersion']);
-        self::assertSame(['list_versions', 'get_surface', 'diff', 'check_extension', 'list_checks', 'compare_releases', 'search_changes'], array_column($r[2]['result']['tools'], 'name'));
+        self::assertSame(['list_versions', 'get_surface', 'diff', 'check_extension', 'list_checks', 'compare_releases', 'search_changes', 'search_codebases'], array_column($r[2]['result']['tools'], 'name'));
         self::assertSame([], $r[3]['result']);
         self::assertSame(-32601, $r[4]['error']['code']);
         self::assertTrue($r[5]['result']['isError']);

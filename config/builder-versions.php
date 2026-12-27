@@ -169,4 +169,18 @@ return [
         'routes' => 1,
         'templates' => 2,
     ],
+    // 2026-12-27: new kind `db-schema` (db_schema.xml). b12 stays untouched.
+    13 => [
+        'config' => 1,
+        'db-schema' => 1,
+        'di' => 1,
+        'hyva-checkout' => 1,
+        'js-events' => 4,
+        'layout' => 1,
+        'magento-events' => 3,
+        'magewire' => 1,
+        'php-api' => 6,
+        'routes' => 1,
+        'templates' => 2,
+    ],
 ];

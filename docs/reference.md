@@ -19,7 +19,7 @@ bin/code-surface diff-chain hyva-themes/magento2-default-theme pairs  # Hyvä Th
 bin/code-surface diff hyva-themes/magento2-theme-module 1.5.5 1.5.7 --shared-notes   # Markdown incl. notes shared with the other Theme package
 bin/code-surface check {extension-path}                     # extension check report
 bin/code-surface check {theme-path}            # the same for a theme, with the templates it overrides
-bin/code-surface audit var/store/b12/*/*/*/surface.json                 # licence boundary check
+bin/code-surface audit var/store/b13/*/*/*/surface.json                 # licence boundary check
 bin/code-surface mcp                                                   # MCP server over stdio
 ```
 

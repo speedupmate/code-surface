@@ -93,6 +93,98 @@
         },
         {
             "attributes": {
+                "comment": null,
+                "default": null,
+                "disabled": null,
+                "identity": true,
+                "nullable": false,
+                "on_create": null,
+                "on_update": null,
+                "size": null,
+                "type": "int",
+                "unsigned": true
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:acme_thing/thing_id",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "columns": [
+                    "thing_id"
+                ],
+                "disabled": null,
+                "on_delete": null,
+                "references": null,
+                "type": "primary"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "constraint:acme_thing/PRIMARY",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "columns": [
+                    "name"
+                ],
+                "disabled": null,
+                "type": "btree"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "index:acme_thing/ACME_THING_NAME",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": "Things",
+                "creates": true,
+                "disabled": null,
+                "engine": "innodb",
+                "on_create": null,
+                "resource": "default"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "table:acme_thing",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
                 "shared": null,
                 "value": "Acme\\Demo\\Logger\\Handler",
                 "xsi_type": "object"

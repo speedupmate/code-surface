@@ -25,6 +25,7 @@ final class DefaultExtractors
             new Config\ConfigExtractor(),
             new Di\DiExtractor(),
             new Routes\RoutesExtractor(),
+            new DbSchema\DbSchemaExtractor(),
             ...Packs::merge(static fn (Pack $p): array => $p->extractors()),
         ];
         foreach (Packs::missing() as $pack) {

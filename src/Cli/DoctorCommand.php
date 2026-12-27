@@ -424,10 +424,12 @@ final class DoctorCommand extends Command
                 continue;
             }
             $git = new GitReader($repo);
-            $all = array_values(array_filter(explode("\n", (string) $git->tryRun('for-each-ref', '--format=%(refname:short)', 'refs/heads/' . \CodeSurface\Store\SurfacesBranch::PREFIX))));
+            $all = \CodeSurface\Store\SurfacesBranch::all($git);
+            $codebases = count(\CodeSurface\Store\SurfacesBranch::all($git, true));
             $mine = $layer === null ? $all : array_filter($layer->branches(), static fn (array $b): bool => $b['repo'] === $repo);
             $out[] = ['surfaces repo', $mine === [] ? 'warn' : 'ok', sprintf('%s: %d branches of b%d%s', $repo, count($mine), $gen,
                 count($all) > count($mine) ? sprintf(', %d of another generation (not used)', count($all) - count($mine)) : '')
+                . ($codebases === 0 ? '' : ", $codebases codebases")
                 . ($mine === [] ? ': nothing to read; fetch the branches `repos wanted` lists' : '')];
         }
         // The branches `repos wanted` lists that the instance's copies lack, with the attach step's fetch command

@@ -12,7 +12,7 @@ use CodeSurface\Support\Paths;
  */
 final class BuilderVersion
 {
-    public const CURRENT = 12;
+    public const CURRENT = 13;
 
     /** @return array<int, array<string, int>> */
     public static function map(?string $file = null): array

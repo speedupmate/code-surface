@@ -365,6 +365,12 @@ final class Checker
             case 'routes-xml':
                 $emit('routes', 'route:' . $r->target);
                 break;
+            case 'db-table':
+                $emit('db-schema', 'table:' . $r->target);
+                break;
+            case 'db-column':
+                $emit('db-schema', 'column:' . $r->target);
+                break;
             case 'system-xml':
                 $emit('config', $r->target);
                 break;

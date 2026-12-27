@@ -89,6 +89,12 @@ final class KeyGrammar
                 'type' => ["type:$A/$S", ['shared']],
                 'argument' => ["argument:$A/$S/$S(?:/$S)*", ['xsi_type', 'value', 'shared']],
             ],
+            'db-schema' => [
+                'table' => ["table:$S", ['comment', 'creates', 'disabled', 'engine', 'on_create', 'resource']],
+                'column' => ["column:$S/$S", ['comment', 'default', 'disabled', 'identity', 'nullable', 'on_create', 'on_update', 'size', 'type', 'unsigned']],
+                'constraint' => ["constraint:$S/$S", ['columns', 'disabled', 'on_delete', 'references', 'type']],
+                'index' => ["index:$S/$S", ['columns', 'disabled', 'type']],
+            ],
             'routes' => [
                 'route' => ["route:$A/$S", ['router', 'id', 'modules']],
             ],

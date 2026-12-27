@@ -1,0 +1,299 @@
+{
+    "diagnostics": {},
+    "items": [
+        {
+            "attributes": {
+                "comment": null,
+                "default": null,
+                "disabled": null,
+                "identity": null,
+                "nullable": true,
+                "on_create": null,
+                "on_update": null,
+                "size": "20,4",
+                "type": "decimal",
+                "unsigned": null
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:acme_note/amount",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": null,
+                "default": null,
+                "disabled": null,
+                "identity": null,
+                "nullable": null,
+                "on_create": null,
+                "on_update": null,
+                "size": null,
+                "type": "int",
+                "unsigned": true
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:acme_note/customer_id",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 8,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": "Note ID",
+                "default": null,
+                "disabled": null,
+                "identity": true,
+                "nullable": false,
+                "on_create": null,
+                "on_update": null,
+                "size": null,
+                "type": "int",
+                "unsigned": true
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:acme_note/note_id",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": null,
+                "default": "none",
+                "disabled": null,
+                "identity": null,
+                "nullable": false,
+                "on_create": null,
+                "on_update": null,
+                "size": "64",
+                "type": "varchar",
+                "unsigned": null
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:acme_note/title",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 6,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": null,
+                "default": "CURRENT_TIMESTAMP",
+                "disabled": null,
+                "identity": null,
+                "nullable": false,
+                "on_create": null,
+                "on_update": true,
+                "size": null,
+                "type": "timestamp",
+                "unsigned": null
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:acme_note/updated_at",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 7,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": null,
+                "default": null,
+                "disabled": null,
+                "identity": null,
+                "nullable": true,
+                "on_create": null,
+                "on_update": null,
+                "size": "255",
+                "type": "varchar",
+                "unsigned": null
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:quote/acme_note",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 19,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": null,
+                "default": null,
+                "disabled": true,
+                "identity": null,
+                "nullable": null,
+                "on_create": null,
+                "on_update": null,
+                "size": null,
+                "type": "int",
+                "unsigned": null
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "column:quote/acme_old",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 20,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "columns": [
+                    "customer_id"
+                ],
+                "disabled": null,
+                "on_delete": "CASCADE",
+                "references": "customer_entity/entity_id",
+                "type": "foreign"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "constraint:acme_note/ACME_NOTE_CUSTOMER",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 12,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "columns": [
+                    "note_id"
+                ],
+                "disabled": null,
+                "on_delete": null,
+                "references": null,
+                "type": "primary"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "constraint:acme_note/PRIMARY",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "columns": [
+                    "amount",
+                    "title"
+                ],
+                "disabled": null,
+                "type": "btree"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "index:acme_note/ACME_NOTE_TITLE",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 13,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": "Notes",
+                "creates": true,
+                "disabled": null,
+                "engine": "innodb",
+                "on_create": null,
+                "resource": "default"
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "table:acme_note",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "comment": null,
+                "creates": false,
+                "disabled": null,
+                "engine": null,
+                "on_create": null,
+                "resource": null
+            },
+            "extractor": {
+                "id": "db-schema",
+                "version": 1
+            },
+            "key": "table:quote",
+            "kind": "db-schema",
+            "source": [
+                {
+                    "line": 18,
+                    "path": "src/etc/db_schema.xml"
+                }
+            ]
+        }
+    ]
+}

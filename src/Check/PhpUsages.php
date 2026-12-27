@@ -97,6 +97,8 @@ final class PhpUsages
                     foreach (self::typeNames($type) as $t) {
                         $add('type-hint', $t, U::Call, $file, $n);
                     }
+                } elseif ($n instanceof Expr\MethodCall && $n->name instanceof Node\Identifier && ($table = self::table($n)) !== null) {
+                    $out[] = new RawUsage('db-table', $table, U::Reference, $file, $n->getStartLine());
                 } elseif ($n instanceof Node\Scalar\String_ && !$template) {
                     if (preg_match('~^[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+$~', $n->value) === 1) {
                         $out[] = new RawUsage('config-path', $n->value, U::Call, $file, $n->getStartLine(), isset($urlStrings[spl_object_id($n)]) ? ['url' => true] : []);
@@ -107,6 +109,16 @@ final class PhpUsages
             }
         }
         return $out;
+    }
+
+    /** The table a call names: `getTable('quote')`, `getTableName('quote')`, `setMainTable('quote')` and a resource model's `_init('quote', 'entity_id')`. */
+    private static function table(Expr\MethodCall $call): ?string
+    {
+        $args = CallArgs::of($call);
+        $first = ($args[0] ?? null)?->value;
+        $name = $call->name instanceof Node\Identifier ? $call->name->toLowerString() : '';
+        return $first instanceof Node\Scalar\String_ && preg_match('~^[a-z][a-z0-9_]+$~', $first->value) === 1
+            && (in_array($name, ['gettable', 'gettablename', 'setmaintable'], true) || ($name === '_init' && ($args[1] ?? null)?->value instanceof Node\Scalar\String_)) ? $first->value : null;
     }
 
     /**

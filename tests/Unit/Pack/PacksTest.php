@@ -83,7 +83,7 @@ final class PacksTest extends GoldenTestCase
     /** Data kinds and JavaScript names of a known pack stay known without it: data is the same with and without the pack. */
     public function testKindsAndApiRootsOfAMissingPack(): void
     {
-        self::assertSame(['config', 'di', 'hyva-checkout', 'js-events', 'layout', 'magento-events', 'magewire', 'php-api', 'routes', 'templates'], \CodeSurface\Snapshot\Kind::ids());
+        self::assertSame(['config', 'db-schema', 'di', 'hyva-checkout', 'js-events', 'layout', 'magento-events', 'magewire', 'php-api', 'routes', 'templates'], \CodeSurface\Snapshot\Kind::ids());
         self::assertSame(['hyva', 'hyvaCheckout', 'Magewire'], \CodeSurface\Extractor\JsEvents\Patterns::apiRoots());
         self::assertSame(\CodeSurface\Snapshot\Kind::from('magewire'), \CodeSurface\Snapshot\Kind::from('magewire'));
         $this->expectException(\ValueError::class);
