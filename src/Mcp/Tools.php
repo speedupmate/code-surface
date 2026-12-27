@@ -79,8 +79,8 @@ final class Tools
                     'core_offset' => $int(0), 'core_limit' => $int(0, 'Per module') + ['maximum' => self::MAX_LIMIT],
                     'unmatched_offset' => $int(0), 'unmatched_limit' => $int(0) + ['maximum' => self::MAX_LIMIT]] + $page, ['path']),
             $tool('list_checks', 'Reports of earlier checks: extension, range, counts, and whether they are stale.', ['extension' => $text('Folder relative to the Magento root'), 'package' => $pkg] + $page),
-            $tool('compare_releases', 'What differs between two Magento or Mage-OS releases: per core package, in one package, or where an extension touches core.',
-                ['from' => $text('2.4.9, 2.4.8-p5, mageos-4.2.0'), 'to' => $ver, 'package' => $text('One core package: its changed items'), 'extension' => $text('Folder relative to the Magento root'),
+            $tool('compare_releases', 'What differs between two Magento or Mage-OS releases: size per core package, every change that fits query, kind or change, or where an extension touches core.',
+                ['from' => $text('2.4.9, 2.4.8-p5, mageos-4.2.0'), 'to' => $ver, 'package' => $text('Only this core package'), 'extension' => $text('Folder relative to the Magento root'),
                     'map' => ['type' => 'boolean', 'description' => 'Also the Mage-OS to Magento package map'], 'severity' => $sev, 'change' => $change, 'kind' => $kind, 'query' => $query] + $page, ['from', 'to']),
             $tool('search_changes', 'Search all diffs that were already built. Nothing found does not prove that nothing changed.',
                 ['query' => $query, 'package' => $pkg, 'kind' => $kind, 'severity' => $sev, 'limit' => $page['limit']], ['query']),
@@ -200,9 +200,47 @@ final class Tools
                 && (!isset($a['severity']) || $i['severity'] === $a['severity']) && (!isset($a['change']) || $i['change'] === $a['change']) && self::matches($i['key'], $q)));
             return $head + ['package' => $package, 'counts' => $d['counts']] + self::page(array_map(self::item(...), $items), $a);
         }
+        if (array_intersect_key($a, ['query' => 1, 'kind' => 1, 'change' => 1]) !== []) {
+            return $this->changesOf($c, $a);
+        }
         $rows = array_values(array_filter($c['packages'], static fn (array $r): bool => $r['items'] > 0));
         return $head + ['only_from' => $c['only_from'], 'only_to' => $c['only_to'], 'additions' => $c['additions']]
             + self::page(array_map(static fn (array $r): array => ['package' => $r['package'], 'items' => $r['items'], 'by_severity' => $r['by_severity']], $rows), $a);
+    }
+
+    /** The changed items of all packages of two releases that fit the filters; those of a package only one release has are added or removed with it. */
+    private function changesOf(array $c, array $a): array
+    {
+        $words = self::words($a['query'] ?? null);
+        $fits = static fn (array $i, string $change): bool => (!isset($a['kind']) || $i['kind'] === $a['kind']) && (!isset($a['change']) || $change === $a['change']) && self::matches($i['key'], $words);
+        $lines = [];
+        foreach ($c['packages'] as $r) {
+            if ($r['items'] === 0) {
+                continue;
+            }
+            foreach (json_decode((string) file_get_contents($r['diff']), true)['items'] as $i) {
+                if ($fits($i, $i['change']) && (!isset($a['severity']) || $i['severity'] === $a['severity'])) {
+                    $lines[] = "{$r['package']}: " . self::item($i);
+                }
+            }
+        }
+        $without = count($c['missing']) + count($c['unavailable']);
+        foreach (isset($a['severity']) ? [] : [['added', $c['only_to'], $c['to']['release']], ['removed', $c['only_from'], $c['from']['release']]] as [$change, $packages, $release]) {
+            foreach (isset($a['change']) && $a['change'] !== $change ? [] : $packages as $p) {
+                if (!$this->catalog->has($p, $release)) {
+                    $without++;
+                    continue;
+                }
+                foreach (json_decode((string) file_get_contents($this->catalog->snapshotPath($p, $release)), true)['items'] as $i) {
+                    if ($fits($i, $change)) {
+                        $text = ItemText::of($i['kind'], $i['key'], $i['attributes'], true);
+                        $lines[] = "$p: $change with the whole package {$i['kind']} {$i['key']}" . ($text === '' ? '' : " $text") . " | {$i['source'][0]['path']}:{$i['source'][0]['line']}";
+                    }
+                }
+            }
+        }
+        sort($lines, SORT_STRING);
+        return ['from' => $c['from'], 'to' => $c['to'], 'relation' => $c['relation']] + self::page($lines, $a) + ($without === 0 ? [] : ['packages_without_data' => $without]);
     }
 
     private function listVersions(array $a): array
@@ -295,6 +333,11 @@ final class Tools
                 }
                 $s = json_decode($json, true);
                 $counts = isset($a['package']) ? array_filter($s['counts']) : [];
+                if (isset($a['package']) && count($words ?? []) === 1 && ($kind ?? 'php-api') === 'php-api') {
+                    foreach (self::inherited($s['items'], $words[0]) as [$i, $by]) {
+                        $found['key'][rtrim("php-api {$i['key']} " . ItemText::of('php-api', $i['key'], $i['attributes'], true)) . " (inherited by $by)"][$v] = "{$i['source'][0]['path']}:{$i['source'][0]['line']}";
+                    }
+                }
                 foreach ($s['items'] as $i) {
                     $inKey = self::matches($i['key'], $words);
                     if ($kind !== null && $i['kind'] !== $kind) {
@@ -331,7 +374,7 @@ final class Tools
             + ($lines !== [] && $missing !== [] ? ['nothing_in' => $list($missing)] : [])
             + ($lines !== [] && $by === 'details' && $words !== null ? ['matched' => 'No name has all words; these lines have them in their details.'] : []);
         if (($lines === [] || $missing !== []) && str_contains(implode(' ', $words ?? []), '::')) {
-            $answer += ['inherited' => 'A method is listed at the class or trait that declares it. Search the method name alone to find an inherited one.'];
+            $answer += ['inherited' => 'A method is listed at the class or trait that declares it. Parents and traits in the same package were searched too; for others, search the method name alone.'];
         }
         if ($lines === []) {
             $answer += ($other === [] ? [] : ['found_in_other_kinds' => array_map(count(...), $other)])
@@ -339,6 +382,48 @@ final class Tools
                 + ['limits' => self::LIMITS];
         }
         return $answer + ($without === [] ? [] : ['packages_without_data' => $lines === [] ? array_map(strval(...), array_keys($without)) : count($without)]);
+    }
+
+    /**
+     * For `Class::method` of a class that does not declare the method itself: the nearest declaration in its traits, parents and interfaces, within the package.
+     *
+     * @param list<array<string, mixed>> $items
+     * @return list<array{0: array<string, mixed>, 1: string}> the method, and the class that was asked for
+     */
+    private static function inherited(array $items, string $word): array
+    {
+        if (preg_match('~^(?:method:)?\\\\?([^:]+)::(\w+)(?:\(\))?$~', $word, $m) !== 1) {
+            return [];
+        }
+        $classes = $methods = [];
+        foreach ($items as $i) {
+            if ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'class:')) {
+                $classes[strtolower(substr($i['key'], 6))] = $i;
+            } elseif ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'method:') && str_ends_with(strtolower($i['key']), "::$m[2]")) {
+                $methods[strtolower(substr($i['key'], 7, -strlen("::$m[2]")))] = $i;
+            }
+        }
+        $out = [];
+        foreach ($classes as $name => $class) {
+            if (($name !== $m[1] && !str_ends_with($name, "\\$m[1]")) || isset($methods[$name])) {
+                continue;
+            }
+            $next = [$name];
+            $seen = [];
+            while ($next !== []) {
+                $c = (string) array_shift($next);
+                if (isset($methods[$c])) {
+                    $out[] = [$methods[$c], substr($class['key'], 6)];
+                    break;
+                }
+                if (!isset($seen[$c]) && isset($classes[$c])) {
+                    $of = $classes[$c]['attributes'];
+                    array_push($next, ...array_map(strtolower(...), [...($of['traits'] ?? []), ...($of['extends'] ?? []), ...($of['implements'] ?? [])]));
+                }
+                $seen[$c] = true;
+            }
+        }
+        return $out;
     }
 
     private function build(string $package, string $version): void

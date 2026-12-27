@@ -403,6 +403,9 @@ final class SurfacesBuildTest extends TestCase
         self::assertCount(1, $one['items']);
         self::assertMatchesRegularExpression('~^changed \S+ \(.*override: breaking.*\) php-api method:Magento\\\\Quote\\\\Model\\\\Quote::getPayment params\S* .*→.* \| \S+\.php:\d+$~', $one['items'][0], 'one line: change, rating by use, what changed, place');
         self::assertSame(0, $mcp->call('compare_releases', ['from' => '2.4.9', 'to' => 'mageos-4.2.0', 'package' => 'magento/module-quote', 'change' => 'added'])['total']);
+        $all = $mcp->call('compare_releases', ['from' => '2.4.9', 'to' => 'mageos-4.2.0', 'query' => 'quote::getpayment']);
+        self::assertSame(1, $all['total'], 'without a package: every change that fits');
+        self::assertStringStartsWith('magento/module-quote: changed ', $all['items'][0]);
 
         // two Mage-OS releases, and Magento → Mage-OS where no diff is stored but both snapshots are: computed
         self::assertSame(1, $mcp->call('compare_releases', ['from' => 'mageos-4.1.0', 'to' => 'mageos-4.2.0'])['totals']['differ']);
