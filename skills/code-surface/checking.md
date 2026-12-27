@@ -20,7 +20,7 @@ Part of the skill `code-surface`. Paths in braces are placeholders.
    | `core.ran`, `core.reason` | Whether Magento core was checked, and why not |
    | `skipped`, `busy` | Packages that were not checked |
    | `core.severities` | Core findings list only breaking and possibly-breaking ones, unless `core_severity` is `all` |
-   | `unmatched` | Usages no checked package resolved. `actionable` ones and `untyped_calls` need a manual look. Groups named `name:<kind>`, such as `name:event`, are names whose package is unknown: verify them as described below |
+   | `unmatched` | Usages no checked package resolved. `actionable` ones and `untyped_calls` need a manual look. Groups named `name:<kind>`, such as `name:event`, are names whose package is unknown: search each with `get_surface` without `package`, for example `version: "2.4.9"`, `query: "dispatch: sales_order_place_after"`, for every event under `name:event` |
    | `added_for_chains` | A package that was added because a call chain or a parent class leads into it |
 
 3. Page through long lists with `offset` and `limit` (core: `core_offset`, `core_limit`). Do not report from the first page only.
@@ -29,7 +29,7 @@ Part of the skill `code-surface`. Paths in braces are placeholders.
    - A finding "handled by the module …" names the place in a compat module that takes care of it. Check that the module is installed and read that place.
    - An override can already fit. If the parent gained a return type that the override declares, nothing has to change.
    - A `composer.json` constraint is changed last, after the code works with the new version. Never widen it only to make the finding disappear.
-   - For a removed constant, `attributes.value` in the old version is the value to keep.
+   - For a removed constant, `value=` in the old version is the value to keep.
 
 The check writes its reports (`check.md`, `check.json`) to the data folder of code-surface. It never changes the extension.
 
@@ -57,11 +57,13 @@ The index compares signatures, wiring and names. A method whose body changed whi
 2. **Read both versions of each hot spot's file**, not only the signature. Where to get them, in this order:
    - the sources repo of code-surface, if `doctor` lists one: one branch per release, `magento-<version>`, `mageos-<version>` and `<package-prefix>-<tag>`, read with `git --git-dir={sources-repo} diff <from-branch>:vendor/<package>/<path> <to-branch>:vendor/<package>/<path>`. Mage-OS packages are under `vendor/mage-os/`. Add `-c safe.directory='*'` if git refuses the repo;
    - a Git clone of the package: `git -C {clone} diff <from-tag> <to-tag> -- <path>`;
-   - `vendor/` for the installed side only.
+   - `vendor/` for the installed side only. If there is nothing to read the other side from, say that changed bodies were not checked.
 
    Never check out, fetch or edit in a clone or in `vendor/`. Unpack other versions into a temporary folder.
 3. **Look for behaviour changes:** new or changed conditions and early returns, other return values or exceptions, events that are no longer dispatched or dispatched elsewhere, new private checks called from public methods, `@deprecated` in PHP docblocks and JavaScript, and changed `di.xml` entries for the same class.
 4. **Report these findings apart from the check's findings**, marked *behaviour, not in the index*: the core file and line, the extension file and line it affects, what changed, and what to test. A body change is a reason to test, not proof of a break.
+
+A clean check replaces neither this nor running the tests: say so, and say which hot spots you read.
 
 Keep it focused: plugins, preferences and extended classes first, then events, then the rest. When the list is long, ask the user before reading everything.
 
