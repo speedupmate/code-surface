@@ -109,17 +109,19 @@ final class DbSchemaExtractor implements Extractor
             }
             $disabled = XmlService::bool($el, 'disabled', null);
             if ($el->localName === 'column') {
+                // left out means the default, so writing it out later is no change; a part that only disables the column says nothing about it
+                $flag = static fn (string $name, bool $default): ?bool => XmlService::bool($el, $name, $disabled === true ? null : $default);
                 $size = self::text($el, 'length') ?? self::text($el, 'precision') ?? self::text($el, 'padding');
                 $scale = self::text($el, 'scale');
-                $out[] = ["column:$name/$id", ['comment' => self::text($el, 'comment'), 'default' => self::text($el, 'default'), 'disabled' => $disabled, 'identity' => XmlService::bool($el, 'identity', null),
-                    'nullable' => XmlService::bool($el, 'nullable', null), 'on_create' => self::text($el, 'onCreate'), 'on_update' => XmlService::bool($el, 'on_update', null),
-                    'size' => $size === null ? null : $size . ($scale === null ? '' : ",$scale"), 'type' => self::type($el), 'unsigned' => XmlService::bool($el, 'unsigned', null)], $el];
+                $out[] = ["column:$name/$id", ['comment' => self::text($el, 'comment'), 'default' => self::text($el, 'default'), 'disabled' => $disabled, 'identity' => $flag('identity', false),
+                    'nullable' => $flag('nullable', true), 'on_create' => self::text($el, 'onCreate'), 'on_update' => $flag('on_update', false),
+                    'size' => $size === null ? null : $size . ($scale === null ? '' : ",$scale"), 'type' => self::type($el), 'unsigned' => $flag('unsigned', false)], $el];
             } elseif ($el->localName === 'constraint') {
                 $to = self::text($el, 'referenceTable');
                 $out[] = ["constraint:$name/$id", ['columns' => self::text($el, 'column') === null ? $columns($el) : [self::text($el, 'column')], 'disabled' => $disabled, 'on_delete' => self::text($el, 'onDelete'),
                     'references' => $to === null ? null : $to . '/' . self::text($el, 'referenceColumn'), 'type' => self::type($el)], $el];
             } elseif ($el->localName === 'index') {
-                $out[] = ["index:$name/$id", ['columns' => $columns($el), 'disabled' => $disabled, 'type' => self::text($el, 'indexType')], $el];
+                $out[] = ["index:$name/$id", ['columns' => $columns($el), 'disabled' => $disabled, 'type' => self::text($el, 'indexType') ?? ($disabled === true ? null : 'btree')], $el];
             }
         }
         return $out;

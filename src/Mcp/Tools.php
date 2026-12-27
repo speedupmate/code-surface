@@ -57,7 +57,7 @@ final class Tools
         return [
             ['name' => 'list_versions', 'description' => 'Packages, snapshot versions and diffs in the store (current generation); with_tags adds the versions the source has. Without a package, Magento core is summed up: its releases and the number of packages.',
                 'inputSchema' => ['type' => 'object', 'properties' => ['package' => $pkg, 'with_tags' => ['type' => 'boolean']]]],
-            ['name' => 'get_surface', 'description' => 'What a version of a package contains: classes, signatures, events, plugins, layout, templates, database tables and columns, settings, routes, with file and line; filtered by kind and words, paged. Without package: all packages of a Magento or Mage-OS release, to find which module has something (needs query). Works without the code of that version.',
+            ['name' => 'get_surface', 'description' => 'What a version of a package contains: classes, signatures, events, plugins, layout, templates, database tables and columns, settings, routes, with file and line; filtered by kind and words, paged. Without package: all packages of a Magento or Mage-OS release, to find which module has something (needs query). Works without the code of that version. Attributes that are null, empty or off are left out.',
                 'inputSchema' => ['type' => 'object', 'required' => ['version'], 'properties' => ['package' => ['description' => $pkg['description'] . '; leave out to search all packages of a release'] + $pkg, 'version' => ['description' => $ver['description'] . '; without package a release: 2.4.9, 2.4.8-p5, mageos-4.2.0'] + $ver, 'kind' => $kind, 'query' => $query] + $page]],
             ['name' => 'diff', 'description' => 'What changed between two versions of a package: items with change, severity, rules, coverage verdict (compat layer for Magewire 1 to 3) and upgrade-note anchors. Built if missing. Filtered and paged.',
                 'inputSchema' => ['type' => 'object', 'required' => ['package', 'from', 'to'], 'properties' => ['package' => $pkg, 'from' => $ver, 'to' => $ver, 'kind' => $kind, 'severity' => $sev, 'change' => ['type' => 'string', 'enum' => ['added', 'removed', 'changed']], 'query' => $query,
@@ -263,9 +263,24 @@ final class Tools
         $s = json_decode((string) file_get_contents($this->catalog->snapshotPath($p, $v)), true);
         $q = self::words($a['query'] ?? null);
         $items = array_values(array_filter($s['items'], static fn (array $i): bool => (!isset($a['kind']) || $i['kind'] === $a['kind']) && self::matches($i['key'], $q)));
-        return ['package' => $p, 'version' => $v] + ($note !== null ? ['resolved' => [$note]] : []) + ['counts' => $s['counts'], 'extractors' => $s['extractors']] + self::page(array_map(static fn (array $i): array => [
-            'kind' => $i['kind'], 'key' => $i['key'], 'attributes' => $i['attributes'], 'location' => $i['source'][0]['path'] . ':' . $i['source'][0]['line'],
-        ], $items), $a) + ['limits' => self::LIMITS];
+        return ['package' => $p, 'version' => $v] + ($note !== null ? ['resolved' => [$note]] : []) + ['counts' => array_filter($s['counts'])]
+            + self::page(array_map(self::surfaceItem(...), $items), $a) + ['limits' => self::LIMITS];
+    }
+
+    /** An item without the attributes that say nothing (null, an empty list, a flag that is off), so an answer has room for more items. */
+    private static function surfaceItem(array $i): array
+    {
+        $short = static function (array $a) use (&$short): array {
+            $out = [];
+            foreach ($a as $k => $v) {
+                $v = is_array($v) ? $short($v) : $v;
+                if ($v !== null && $v !== [] && ($v !== false || $k === 'nullable')) {
+                    $out[$k] = $v;
+                }
+            }
+            return array_is_list($a) ? array_values($out) : $out;
+        };
+        return ['kind' => $i['kind'], 'key' => $i['key']] + (($a = $short($i['attributes'])) === [] ? [] : ['attributes' => $a]) + ['location' => $i['source'][0]['path'] . ':' . $i['source'][0]['line']];
     }
 
     /** Items of every package of a release whose key has the words. Only ready snapshots; what has none is named. */
@@ -289,7 +304,7 @@ final class Tools
             }
             foreach (json_decode($json, true)['items'] as $i) {
                 if ((!isset($a['kind']) || $i['kind'] === $a['kind']) && self::matches($i['key'], $words)) {
-                    $items[] = ['package' => $p, 'kind' => $i['kind'], 'key' => $i['key'], 'attributes' => $i['attributes'], 'location' => $i['source'][0]['path'] . ':' . $i['source'][0]['line']];
+                    $items[] = ['package' => $p] + self::surfaceItem($i);
                 }
             }
         }

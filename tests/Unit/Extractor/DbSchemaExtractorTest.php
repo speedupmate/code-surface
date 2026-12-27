@@ -26,6 +26,8 @@ final class DbSchemaExtractorTest extends GoldenTestCase
         self::assertFalse($items['table:quote']->attributes['creates'], 'no primary key: it extends a table of another module');
         self::assertSame('20,4', $items['column:acme_note/amount']->attributes['size']);
         self::assertTrue($items['column:quote/acme_old']->attributes['disabled']);
+        self::assertNull($items['column:quote/acme_old']->attributes['nullable'], 'a part that only disables a column says nothing about it');
+        self::assertSame([true, false], [$items['column:acme_note/customer_id']->attributes['nullable'], $items['column:acme_note/customer_id']->attributes['identity']], 'left out means the default');
         self::assertSame('customer_entity/entity_id', $items['constraint:acme_note/ACME_NOTE_CUSTOMER']->attributes['references']);
         self::assertSame(['title', 'amount'], $items['index:acme_note/ACME_NOTE_TITLE']->attributes['columns']);
     }

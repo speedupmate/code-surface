@@ -6,13 +6,13 @@
                 "comment": null,
                 "default": null,
                 "disabled": null,
-                "identity": null,
+                "identity": false,
                 "nullable": true,
                 "on_create": null,
-                "on_update": null,
+                "on_update": false,
                 "size": "20,4",
                 "type": "decimal",
-                "unsigned": null
+                "unsigned": false
             },
             "extractor": {
                 "id": "db-schema",
@@ -32,10 +32,10 @@
                 "comment": null,
                 "default": null,
                 "disabled": null,
-                "identity": null,
-                "nullable": null,
+                "identity": false,
+                "nullable": true,
                 "on_create": null,
-                "on_update": null,
+                "on_update": false,
                 "size": null,
                 "type": "int",
                 "unsigned": true
@@ -61,7 +61,7 @@
                 "identity": true,
                 "nullable": false,
                 "on_create": null,
-                "on_update": null,
+                "on_update": false,
                 "size": null,
                 "type": "int",
                 "unsigned": true
@@ -84,13 +84,13 @@
                 "comment": null,
                 "default": "none",
                 "disabled": null,
-                "identity": null,
+                "identity": false,
                 "nullable": false,
                 "on_create": null,
-                "on_update": null,
+                "on_update": false,
                 "size": "64",
                 "type": "varchar",
-                "unsigned": null
+                "unsigned": false
             },
             "extractor": {
                 "id": "db-schema",
@@ -110,13 +110,13 @@
                 "comment": null,
                 "default": "CURRENT_TIMESTAMP",
                 "disabled": null,
-                "identity": null,
+                "identity": false,
                 "nullable": false,
                 "on_create": null,
                 "on_update": true,
                 "size": null,
                 "type": "timestamp",
-                "unsigned": null
+                "unsigned": false
             },
             "extractor": {
                 "id": "db-schema",
@@ -136,13 +136,13 @@
                 "comment": null,
                 "default": null,
                 "disabled": null,
-                "identity": null,
+                "identity": false,
                 "nullable": true,
                 "on_create": null,
-                "on_update": null,
+                "on_update": false,
                 "size": "255",
                 "type": "varchar",
-                "unsigned": null
+                "unsigned": false
             },
             "extractor": {
                 "id": "db-schema",
