@@ -55,6 +55,8 @@ final class CodebaseIndexTest extends TestCase
         self::assertContains('extends Acme\Pay\Model\Base a class of this codebase Model/Pay.php:3', $lines('extends', 'Base')['acme-pay']);
         self::assertContains('php-api method:Acme\Pay\Model\Pay::run public (int $id = 1): ?string Model/Pay.php:8', $lines('Pay::run')['acme-pay']);
         self::assertSame(['acme-notes'], array_keys($lines('extends', 'DataObject')));
+        self::assertSame(['requires magento/module-quote * composer.json:1'], $lines('requires', 'quote')['acme-pay'], 'a word that says what a line is counts only there');
+        self::assertSame(['acme-pay'], array_keys($lines('plugin', 'x') + $lines('Acme', 'extends')));
         self::assertSame([], $lines('VendoredThing'), 'third-party code is not part of the codebase');
         self::assertSame(['searched' => 2, 'total' => 0, 'codebases' => []], $repo->find(['no-such-thing'], ['uses']));
         self::assertSame(['uses' => 0, 'collecttotals' => 1], $repo->find(['uses', 'collecttotals'], ['uses'])['words'], 'which word has no line');
@@ -65,7 +67,10 @@ final class CodebaseIndexTest extends TestCase
 
         $answer = $this->mcp(['query' => 'extends DataObject']);
         self::assertSame([2, 1], [$answer['searched'], $answer['with_match']]);
-        self::assertStringContainsString('not what a method does', $answer['limits']);
+        self::assertArrayNotHasKey('limits', $answer);
+        $none = $this->mcp(['query' => 'extends NoSuchThing']);
+        self::assertStringContainsString('not what a method does', $none['limits'], 'what the index cannot say, when nothing is found');
+        self::assertStringContainsString('0 lines', $none['hint']);
         self::assertSame(['acme-notes', 'acme-pay'], array_column($this->mcp([])['items'], 'codebase'));
     }
 

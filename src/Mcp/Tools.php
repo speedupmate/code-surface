@@ -12,6 +12,7 @@ use CodeSurface\App\DiffServiceFactory;
 use CodeSurface\Core\CorePackages;
 use CodeSurface\Extractor\DefaultExtractors;
 use CodeSurface\Package\PackageConfig;
+use CodeSurface\Snapshot\ItemText;
 use CodeSurface\Source\LocalCloneSource;
 use CodeSurface\Source\SourceResolver;
 use CodeSurface\Store\StoreCatalog;
@@ -48,50 +49,46 @@ final class Tools
     /** @return list<array<string, mixed>> */
     public function definitions(): array
     {
-        $page = ['offset' => ['type' => 'integer', 'minimum' => 0], 'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => self::MAX_LIMIT]];
-        $pkg = ['type' => 'string', 'description' => 'Composer name, e.g. ' . implode(', ', \CodeSurface\Check\RangeResolver::all())];
+        $text = static fn (string $d): array => ['type' => 'string', 'description' => $d];
+        $int = static fn (int $min, string $d = ''): array => ['type' => 'integer', 'minimum' => $min] + ($d === '' ? [] : ['description' => $d]);
+        $page = ['offset' => $int(0), 'limit' => $int(1) + ['maximum' => self::MAX_LIMIT]];
+        $pkg = ['type' => 'string'];
         $kind = ['type' => 'string', 'enum' => \CodeSurface\Snapshot\Kind::ids()];
         $sev = ['type' => 'string', 'enum' => ['breaking', 'possibly-breaking', 'additive']];
-        $ver = ['type' => 'string', 'description' => 'A tag (3.0.2) or a short version (3.0, 1.3, 3): the newest stable tag of that line'];
-        $query = ['type' => 'string', 'description' => 'Words that must all occur in the item key (case-insensitive), e.g. "place order"'];
+        $ver = ['type' => 'string'];
+        $change = ['type' => 'string', 'enum' => ['added', 'removed', 'changed']];
+        $query = $text('Words the key must all contain');
+        $tool = static fn (string $name, string $description, array $properties, array $required = []): array => ['name' => $name, 'description' => $description,
+            'inputSchema' => ['type' => 'object'] + ($required === [] ? [] : ['required' => $required]) + ['properties' => $properties]];
         return [
-            ['name' => 'list_versions', 'description' => 'Packages, snapshot versions and diffs in the store (current generation); with_tags adds the versions the source has. Without a package, Magento core is summed up: its releases and the number of packages.',
-                'inputSchema' => ['type' => 'object', 'properties' => ['package' => $pkg, 'with_tags' => ['type' => 'boolean']]]],
-            ['name' => 'get_surface', 'description' => 'What a version of a package contains: classes, signatures, events, plugins, layout, templates, database tables and columns, settings, routes, REST endpoints, GraphQL, cron jobs, permissions, message queues, with file and line; filtered by kind and words, paged. Without package: all packages of a Magento or Mage-OS release, to find which module has something (needs query). Works without the code of that version. Attributes that are null, empty or off are left out.',
-                'inputSchema' => ['type' => 'object', 'required' => ['version'], 'properties' => ['package' => ['description' => $pkg['description'] . '; leave out to search all packages of a release'] + $pkg, 'version' => ['description' => $ver['description'] . '; without package a release: 2.4.9, 2.4.8-p5, mageos-4.2.0'] + $ver, 'kind' => $kind, 'query' => $query] + $page]],
-            ['name' => 'diff', 'description' => 'What changed between two versions of a package: items with change, severity, rules, coverage verdict (compat layer for Magewire 1 to 3) and upgrade-note anchors. Built if missing. Filtered and paged.',
-                'inputSchema' => ['type' => 'object', 'required' => ['package', 'from', 'to'], 'properties' => ['package' => $pkg, 'from' => $ver, 'to' => $ver, 'kind' => $kind, 'severity' => $sev, 'change' => ['type' => 'string', 'enum' => ['added', 'removed', 'changed']], 'query' => $query,
-                    'notes' => ['type' => 'boolean', 'description' => 'Also list the documented-only entries (vendor notes with no matching diff item)'],
-                    'shared_notes' => ['type' => 'boolean', 'description' => 'Include documented-only entries of upgrade notes shared with other packages (hidden by default)']] + $page]],
-            ['name' => 'check_extension', 'description' => 'Check an extension or theme folder of this instance against the changes of the packages it requires (range from its composer.json, or from/to), and of the Magento core modules it uses (installed release to the newest of its line; core: false to skip). Findings with extension file:line, change, severity for that usage, coverage and doc anchors; core.ran says whether core was checked.',
-                'inputSchema' => ['type' => 'object', 'required' => ['path'], 'properties' => ['path' => ['type' => 'string', 'description' => 'Extension or theme folder, absolute or relative to the root of the Magento codebase; it can be any folder inside the codebase (a theme: also the templates it overrides whose original changed)'], 'package' => $pkg, 'from' => ['description' => 'Start of the main package range (tag or short version, e.g. 1.3); default from composer.json'] + $ver, 'to' => ['description' => 'End of the main package range (tag or short version, e.g. 3.0)'] + $ver, 'severity' => $sev,
-                    'ranges' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Versions per package, each as <package>:<from>..<to>; also for packages composer.json does not require. Not together with package'],
-                    'core' => ['type' => 'boolean', 'description' => 'Check the Magento core packages the extension uses too (default true; false to skip): core range from the installed release to the newest release of its line. The answer\'s core.ran says whether core was checked, and core.reason why not'],
-                    'core_from' => ['type' => 'string', 'description' => 'Core range start (default: installed Magento release)'],
-                    'core_to' => ['type' => 'string', 'description' => 'Core range end (default: newest release of the same line, security releases included; e.g. 2.4.9 or 2.4)'],
-                    'core_severity' => ['type' => 'string', 'enum' => ['default', 'all'], 'description' => 'Core findings: breaking and possibly-breaking (default) or all'],
-                    'core_offset' => ['type' => 'integer', 'minimum' => 0, 'description' => 'Offset into each module\'s core findings'],
-                    'core_limit' => ['type' => 'integer', 'minimum' => 0, 'maximum' => self::MAX_LIMIT, 'description' => 'Core findings per module (default 20)'],
-                    'unmatched_offset' => ['type' => 'integer', 'minimum' => 0, 'description' => 'Offset into the actionable unmatched usages (default 0)'],
-                    'unmatched_limit' => ['type' => 'integer', 'minimum' => 0, 'maximum' => self::MAX_LIMIT, 'description' => 'How many actionable unmatched usages to return (default 20); counts per group are always returned, full lists are in check.json']] + $page]],
-            ['name' => 'list_checks', 'description' => 'Check reports of this instance (Compatibility panel): extension, package, range, counts, checked_at, and stale when the diff it was made from changed or is missing.',
-                'inputSchema' => ['type' => 'object', 'properties' => ['extension' => ['type' => 'string', 'description' => 'Extension folder, relative to the root of the Magento codebase'], 'package' => $pkg] + $page]],
-            ['name' => 'compare_releases', 'description' => 'Compare two releases of Magento or Mage-OS (e.g. from 2.4.9 to mageos-4.2.0): which core packages differ and how (core diff format), one package\'s changed items (package), or which of an extension\'s core touchpoints differ (extension). Says which Magento release a Mage-OS release is based on and how that is known. Never builds core: missing snapshots are named with the CLI command.',
-                'inputSchema' => ['type' => 'object', 'required' => ['from', 'to'], 'properties' => [
-                    'from' => ['type' => 'string', 'description' => 'A release: 2.4.9, 2.4.8-p5, mageos-4.2.0, or short 2.4 / mageos-4.2'],
-                    'to' => ['type' => 'string', 'description' => 'A release, as from'],
-                    'package' => ['type' => 'string', 'description' => 'One Magento store package, e.g. magento/module-quote or magento/framework.app: its changed items, paged'],
-                    'extension' => ['type' => 'string', 'description' => 'Extension folder relative to the application root: which of its Magento core touchpoints differ'],
-                    'map' => ['type' => 'boolean', 'description' => 'Also return the Mage-OS ↔ Magento package map (counts, additions, name rule)'],
-                    'severity' => $sev, 'kind' => $kind, 'query' => $query] + $page]],
-            ['name' => 'search_changes', 'description' => 'Search diff items of all diffs in the store (current generation). The query is split into words; an item matches when its key contains every word (case-insensitive), so "place order" finds placeOrder.',
-                'inputSchema' => ['type' => 'object', 'required' => ['query'], 'properties' => ['query' => $query, 'package' => $pkg, 'kind' => $kind, 'severity' => $sev, 'limit' => $page['limit']]]],
-            ['name' => 'search_codebases', 'description' => 'Which of the indexed codebases use or declare something, without having their code: a class, method, event, plugin, template, layout block, database table or column, setting, route, REST endpoint, GraphQL type or field, cron job, permission, queue topic, browser event, Composer package. Names every codebase with a match, with places. Without a query: the codebases with commit and packages.',
-                'inputSchema' => ['type' => 'object', 'properties' => [
-                    'query' => ['type' => 'string', 'description' => 'Words a line must all contain, in any case: "plugin CartManagementInterface", "extends AbstractMethod", "column: quote", "sales_order_place_after"'],
-                    'in' => ['type' => 'string', 'description' => 'uses (what a codebase uses), offers (what it declares), check (what breaks for it in the version ranges it was checked with), or several with commas; default uses,offers'],
-                    'codebase' => ['type' => 'string', 'description' => 'Only codebases whose name contains this'],
-                    'limit' => ['type' => 'integer', 'minimum' => 0, 'maximum' => self::MAX_LIMIT, 'description' => 'Lines shown per codebase (default 5); all are counted']]]],
+            $tool('list_versions', 'Indexed packages with their versions and diffs; without package, Magento core is summed up.',
+                ['package' => $pkg, 'with_tags' => ['type' => 'boolean', 'description' => 'Also versions the source has']]),
+            $tool('get_surface', 'What a version of a package declares, with file and line: classes, signatures, events, di.xml, layout, templates, database schema, settings, routes, REST, GraphQL, cron jobs, permissions, queues. Without package it searches all packages of a Magento or Mage-OS release (needs query).',
+                ['package' => $text('Composer name: magento/module-quote, magento/framework.app, hyva-themes/magento2-theme-module'), 'version' => $text('1.5.7 (1.5: its newest tag), 2.4.8-p5, mageos-4.2.0. Several with commas, or all (needs package), show in which versions each item is: use it to find since when something exists'), 'kind' => $kind, 'query' => $query] + $page, ['version']),
+            $tool('diff', 'What changed between two versions of a Hyvä, Magewire or Magento package, with severity.',
+                ['package' => $pkg, 'from' => $ver, 'to' => $ver, 'kind' => $kind, 'severity' => $sev, 'change' => $change, 'query' => $query,
+                    'notes' => ['type' => 'boolean', 'description' => 'Also upgrade notes without a matching change'],
+                    'shared_notes' => ['type' => 'boolean', 'description' => 'Also notes shared with other packages']] + $page, ['package', 'from', 'to']),
+            $tool('check_extension', 'Which changes of the Hyvä, Magewire and Magento core packages it uses affect an extension or theme folder: findings with file:line, severity and coverage by compat modules.',
+                ['path' => $text('Folder, absolute or relative to the Magento root'), 'package' => $text('Check this package only from/to; default: what composer.json allows'), 'from' => $ver, 'to' => $ver, 'severity' => $sev,
+                    'ranges' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Several packages, each <package>:<from>..<to>; not together with package'],
+                    'core' => ['type' => 'boolean', 'description' => 'false skips Magento core'],
+                    'core_from' => $text('Default: installed release'),
+                    'core_to' => $text('Default: newest of the same line'),
+                    'core_severity' => ['type' => 'string', 'enum' => ['default', 'all'], 'description' => 'all adds additive findings'],
+                    'core_offset' => $int(0), 'core_limit' => $int(0, 'Per module') + ['maximum' => self::MAX_LIMIT],
+                    'unmatched_offset' => $int(0), 'unmatched_limit' => $int(0) + ['maximum' => self::MAX_LIMIT]] + $page, ['path']),
+            $tool('list_checks', 'Reports of earlier checks: extension, range, counts, and whether they are stale.', ['extension' => $text('Folder relative to the Magento root'), 'package' => $pkg] + $page),
+            $tool('compare_releases', 'What differs between two Magento or Mage-OS releases: per core package, in one package, or where an extension touches core.',
+                ['from' => $text('2.4.9, 2.4.8-p5, mageos-4.2.0'), 'to' => $ver, 'package' => $text('One core package: its changed items'), 'extension' => $text('Folder relative to the Magento root'),
+                    'map' => ['type' => 'boolean', 'description' => 'Also the Mage-OS to Magento package map'], 'severity' => $sev, 'change' => $change, 'kind' => $kind, 'query' => $query] + $page, ['from', 'to']),
+            $tool('search_changes', 'Search all diffs that were already built. Nothing found does not prove that nothing changed.',
+                ['query' => $query, 'package' => $pkg, 'kind' => $kind, 'severity' => $sev, 'limit' => $page['limit']], ['query']),
+            $tool('search_codebases', 'Which of your indexed codebases use or declare something (class, method, plugin, event, template, table, setting, endpoint, cron job, permission, Composer package), without their code. Without query it lists the codebases.', [
+                'query' => $text('Words a line must all contain: "plugin CartManagementInterface", "column: quote"'),
+                'in' => $text('uses, offers (what it declares), check (what an upgrade breaks); default uses,offers'),
+                'codebase' => $text('Part of a codebase name'),
+                'limit' => $int(0, 'Lines shown per codebase, default 5; all are counted') + ['maximum' => self::MAX_LIMIT]]),
         ];
     }
 
@@ -115,8 +112,11 @@ final class Tools
         };
     }
 
-    /** Said with every surface: what an empty answer does not mean, and what has to be read in the code */
+    /** Said when nothing is found: what an empty answer does not mean, and what has to be read in the code */
     private const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in that version. Not in it: CSS, tests.';
+
+    /** Releases searched in one call without package; each is a few hundred files. */
+    private const MAX_RELEASES = 5;
 
     /** The indexes of codebases in the private surfaces repo. */
     private function codebases(array $a): array
@@ -143,7 +143,7 @@ final class Tools
         $limit = min(self::MAX_LIMIT, max(0, (int) ($a['limit'] ?? 5)));
         for (;; $limit = intdiv($limit, 2)) {
             $r = $repo->find($words, $files, $only, $limit);
-            $answer = ['searched' => $r['searched'], 'with_match' => count($r['codebases']), 'lines' => $r['total'], 'codebases' => $r['codebases']] + (isset($r['words']) ? ['lines_per_word' => $r['words']] : []) + ['limits' => \CodeSurface\Codebase\CodebaseRepo::LIMITS];
+            $answer = ['searched' => $r['searched'], 'with_match' => count($r['codebases']), 'lines' => $r['total'], 'codebases' => $r['codebases']] + (isset($r['words']) ? ['lines_per_word' => $r['words'], 'hint' => 'No line has all words. Search again without a word that has 0 lines.'] : []) + ($r['total'] === 0 ? ['limits' => \CodeSurface\Codebase\CodebaseRepo::LIMITS] : []);
             // every codebase stays named; only the lines shown get fewer
             if ($limit === 0 || strlen((string) json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)) <= $this->answerBudget) {
                 return $answer;
@@ -197,7 +197,7 @@ final class Tools
             $d = $c['packages'][0]['document'];
             $q = self::words($a['query'] ?? null);
             $items = array_values(array_filter($d['items'], static fn (array $i): bool => (!isset($a['kind']) || $i['kind'] === $a['kind'])
-                && (!isset($a['severity']) || $i['severity'] === $a['severity']) && self::matches($i['key'], $q)));
+                && (!isset($a['severity']) || $i['severity'] === $a['severity']) && (!isset($a['change']) || $i['change'] === $a['change']) && self::matches($i['key'], $q)));
             return $head + ['package' => $package, 'counts' => $d['counts']] + self::page(array_map(self::item(...), $items), $a);
         }
         $rows = array_values(array_filter($c['packages'], static fn (array $r): bool => $r['items'] > 0));
@@ -245,70 +245,129 @@ final class Tools
         return $all;
     }
 
+    /** Items of a package or of all packages of a release, in one version or several, one line each. */
     private function surface(array $a): array
     {
-        if (!isset($a['package'])) {
-            return $this->release($a);
-        }
-        $p = self::req($a, 'package');
-        [$v, $note] = $this->version($p, self::req($a, 'version'));
-        if (!$this->catalog->has($p, $v)) {
-            try {
-                (new BuildPipeline(DefaultExtractors::registry(), new LocalCloneSource($this->appRoot), new StoreLayout($this->store), PackageConfig::load(), BuilderVersion::CURRENT, $this->rc->dataDir,
-                    DiffServiceFactory::lock($this->store, BuilderVersion::CURRENT, $this->rc)))->build($p, $v, $this->resolver()->for($p));
-            } catch (\CodeSurface\Snapshot\SnapshotExists) {
-                // built by another process meanwhile
-            }
-        }
-        $s = json_decode((string) file_get_contents($this->catalog->snapshotPath($p, $v)), true);
-        $q = self::words($a['query'] ?? null);
-        $items = array_values(array_filter($s['items'], static fn (array $i): bool => (!isset($a['kind']) || $i['kind'] === $a['kind']) && self::matches($i['key'], $q)));
-        return ['package' => $p, 'version' => $v] + ($note !== null ? ['resolved' => [$note]] : []) + ['counts' => array_filter($s['counts'])]
-            + self::page(array_map(self::surfaceItem(...), $items), $a) + ['limits' => self::LIMITS];
-    }
-
-    /** An item without the attributes that say nothing (null, an empty list, a flag that is off), so an answer has room for more items. */
-    private static function surfaceItem(array $i): array
-    {
-        $short = static function (array $a) use (&$short): array {
-            $out = [];
-            foreach ($a as $k => $v) {
-                $v = is_array($v) ? $short($v) : $v;
-                if ($v !== null && $v !== [] && ($v !== false || $k === 'nullable')) {
-                    $out[$k] = $v;
-                }
-            }
-            return array_is_list($a) ? array_values($out) : $out;
-        };
-        return ['kind' => $i['kind'], 'key' => $i['key']] + (($a = $short($i['attributes'])) === [] ? [] : ['attributes' => $a]) + ['location' => $i['source'][0]['path'] . ':' . $i['source'][0]['line']];
-    }
-
-    /** Items of every package of a release whose key has the words. Only ready snapshots; what has none is named. */
-    private function release(array $a): array
-    {
-        $words = self::words($a['query'] ?? null) ?? throw new \InvalidArgumentException('Without package a query is needed: words the item key must contain');
-        $core = \CodeSurface\Core\CoreSources::forRuntime($this->rc, false, false);
-        $release = (new \CodeSurface\Core\CoreRangeResolver($core, null))->releaseOf(self::req($a, 'version'), 'version');
-        $items = [];
+        $words = self::words($a['query'] ?? null);
+        $asked = array_values(array_unique(preg_split('~[\s,]+~', self::req($a, 'version'), -1, PREG_SPLIT_NO_EMPTY) ?: []));
+        $kind = isset($a['kind']) ? self::req($a, 'kind') : null;
+        $notes = [];
         $without = [];
-        foreach ($core->storePackages($release) as $p) {
-            if (!$this->catalog->has($p, $release)) {
-                $without[] = $p;
-                continue;
+        $found = ['key' => [], 'details' => []];
+        if (isset($a['package'])) {
+            $p = self::req($a, 'package');
+            $versions = $asked === ['all'] ? $this->catalog->versions($p) : [];
+            foreach ($asked === ['all'] ? [] : $asked as $v) {
+                [$versions[], $note] = $this->version($p, $v);
+                array_push($notes, ...($note === null ? [] : [$note]));
             }
-            $json = (string) file_get_contents($this->catalog->snapshotPath($p, $release));
-            foreach ($words as $w) {
-                if (stripos($json, substr((string) json_encode($w, JSON_UNESCAPED_SLASHES), 1, -1)) === false) {
-                    continue 2;
+            $packages = array_fill_keys($versions, [$p]);
+        } else {
+            if ($words === null) {
+                throw new \InvalidArgumentException('Without package a query is needed: words the item key must contain');
+            }
+            $core = \CodeSurface\Core\CoreSources::forRuntime($this->rc, false, false);
+            $resolver = new \CodeSurface\Core\CoreRangeResolver($core, null);
+            if (count($asked) > self::MAX_RELEASES || $asked === ['all']) {
+                throw new \InvalidArgumentException('Without package at most ' . self::MAX_RELEASES . ' releases can be searched at once. Find the package in one release first, then ask with package and version "all".');
+            }
+            $packages = [];
+            foreach ($asked as $v) {
+                $release = $resolver->releaseOf($v, 'version');
+                $packages[$release] = $core->storePackages($release);
+            }
+        }
+        $counts = [];
+        foreach ($packages as $v => $names) {
+            $v = (string) $v;
+            foreach ($names as $p) {
+                if (!$this->catalog->has($p, $v)) {
+                    if (!isset($a['package'])) {
+                        $without[$p] = true;
+                        continue;
+                    }
+                    $this->build($p, $v);
                 }
-            }
-            foreach (json_decode($json, true)['items'] as $i) {
-                if ((!isset($a['kind']) || $i['kind'] === $a['kind']) && self::matches($i['key'], $words)) {
-                    $items[] = ['package' => $p] + self::surfaceItem($i);
+                $json = (string) file_get_contents($this->catalog->snapshotPath($p, $v));
+                if (!isset($a['package']) && !self::matches($json, array_map(static fn (string $w): string => substr((string) json_encode($w, JSON_UNESCAPED_SLASHES), 1, -1), $words ?? []))) {
+                    continue;
+                }
+                $s = json_decode($json, true);
+                $counts = isset($a['package']) ? array_filter($s['counts']) : [];
+                foreach ($s['items'] as $i) {
+                    $inKey = self::matches($i['key'], $words);
+                    if (!$inKey && $found['key'] !== []) {
+                        continue;
+                    }
+                    $text = ItemText::of($i['kind'], $i['key'], $i['attributes'], true);
+                    if ($inKey || self::matches("{$i['kind']} {$i['key']} $text", $words)) {
+                        $line = (isset($a['package']) ? '' : "$p: ") . "{$i['kind']} {$i['key']}" . ($text === '' ? '' : " $text");
+                        $found[$inKey ? 'key' : 'details'][$i['kind']][$line][$v] = "{$i['source'][0]['path']}:{$i['source'][0]['line']}";
+                    }
                 }
             }
         }
-        return ['version' => $release] + self::page($items, $a) + ($without === [] ? [] : ['packages_without_data' => $without]) + ['limits' => self::LIMITS];
+        // names first; what an item says about itself (the class of an endpoint, the type of a preference) only when no name matches
+        $by = $found['key'] !== [] ? 'key' : 'details';
+        $hits = $kind === null ? $found[$by] : array_intersect_key($found[$by], [$kind => true]);
+        if ($hits === [] && $kind !== null && $by === 'key') {
+            $by = 'details';
+            $hits = array_intersect_key($found[$by], [$kind => true]);
+        }
+        $versions = array_map(strval(...), array_keys($packages));
+        $lines = [];
+        $seen = [];
+        foreach ($hits as $items) {
+            foreach ($items as $line => $places) {
+                $seen += $places;
+                $lines[] = "$line | " . $places[array_key_last($places)] . (count($versions) > 1 ? ' | in ' . self::spans(array_map(strval(...), array_keys($places)), $versions) : '');
+            }
+        }
+        $missing = array_values(array_filter($versions, static fn (string $v): bool => !isset($seen[$v])));
+        $answer = (isset($a['package']) ? ['package' => $a['package']] : []) + (count($versions) === 1 ? ['version' => $versions[0]] : ['versions' => $versions === [] ? 'none' : self::spans($versions, $versions)])
+            + ($notes === [] ? [] : ['resolved' => $notes]) + ($words === null && $counts !== [] ? ['counts' => $counts] : []) + self::page($lines, $a)
+            + ($lines !== [] && $missing !== [] ? ['nothing_in' => self::spans($missing, $versions)] : [])
+            + ($lines !== [] && $by === 'details' && $words !== null ? ['matched' => 'No name has all words; these lines have them in their details.'] : []);
+        if ($lines === []) {
+            $other = array_map(count(...), $found['key'] !== [] ? $found['key'] : $found['details']);
+            $answer += ($other === [] ? [] : ['found_in_other_kinds' => $other])
+                + ['hint' => $other !== [] ? 'Ask again without kind, or with one of these.' : (count($words ?? []) > 1 ? 'No item has all these words. Try again with only the most specific one.' : 'Not declared under this name' . (isset($a['package']) ? ' in this package. Without package, all packages of a Magento release are searched.' : '.'))]
+                + ['limits' => self::LIMITS];
+        }
+        return $answer + ($without === [] ? [] : ['packages_without_data' => array_map(strval(...), array_keys($without))]);
+    }
+
+    private function build(string $package, string $version): void
+    {
+        try {
+            (new BuildPipeline(DefaultExtractors::registry(), new LocalCloneSource($this->appRoot), new StoreLayout($this->store), PackageConfig::load(), BuilderVersion::CURRENT, $this->rc->dataDir,
+                DiffServiceFactory::lock($this->store, BuilderVersion::CURRENT, $this->rc)))->build($package, $version, $this->resolver()->for($package));
+        } catch (\CodeSurface\Snapshot\SnapshotExists) {
+            // built by another process meanwhile
+        }
+    }
+
+    /**
+     * Versions as text, neighbours in $all as a range: `1.3.11..1.5.7, 1.6.1`.
+     *
+     * @param list<string> $some
+     * @param list<string> $all
+     */
+    private static function spans(array $some, array $all): string
+    {
+        $out = [];
+        $has = array_fill_keys($some, true);
+        $from = $to = null;
+        foreach ([...$all, null] as $v) {
+            if ($v !== null && isset($has[$v])) {
+                $from ??= $v;
+                $to = $v;
+            } elseif ($from !== null) {
+                $out[] = $from === $to ? $from : "$from..$to";
+                $from = null;
+            }
+        }
+        return implode(', ', $out);
     }
 
     private function diff(array $a): array
@@ -637,16 +696,17 @@ final class Tools
         return true;
     }
 
+    /** A changed item: what changed with both values, what a new one is; without fields that say nothing. */
     private static function item(array $i): array
     {
-        return [
-            'kind' => $i['kind'], 'key' => $i['key'], 'change' => $i['change'], 'severity' => $i['severity'], 'impacts' => $i['impacts'], 'rules' => $i['rules'],
-            'coverage' => $i['coverage'] === null ? null : ['verdict' => $i['coverage']['verdict'], 'provider' => $i['coverage']['provider'], 'reason' => $i['coverage']['reason']],
-            'docs' => array_map(static fn (array $d): string => "{$d['file']}#{$d['anchor']}:{$d['line']}", $i['docs']),
-            'before' => $i['before'] === null ? null : $i['before']['source'][0]['path'] . ':' . $i['before']['source'][0]['line'],
-            'after' => $i['after'] === null ? null : $i['after']['source'][0]['path'] . ':' . $i['after']['source'][0]['line'],
-            'changes' => array_map(static fn (array $c): array => ['path' => $c['path'], 'rule' => $c['rule']], $i['changes']),
-        ];
+        $side = $i['after'] ?? $i['before'];
+        $changes = array_map(static fn (array $c): string => ItemText::cut("{$c['path']}: " . ItemText::value($c['before'] ?? null) . ' → ' . ItemText::value($c['after'] ?? null)), $i['changes']);
+        $text = $i['changes'] === [] && isset($side['attributes']) ? ItemText::of($i['kind'], $i['key'], $side['attributes'], true) : '';
+        return ['kind' => $i['kind'], 'key' => $i['key'], 'change' => $i['change'], 'severity' => $i['severity']]
+            + (count(array_unique($i['impacts'])) > 1 ? ['impacts' => $i['impacts']] : []) + ['rules' => $i['rules']]
+            + ($i['coverage'] === null ? [] : ['coverage' => ['verdict' => $i['coverage']['verdict'], 'provider' => $i['coverage']['provider'], 'reason' => $i['coverage']['reason']]])
+            + ($i['docs'] === [] ? [] : ['docs' => array_map(static fn (array $d): string => "{$d['file']}#{$d['anchor']}:{$d['line']}", $i['docs'])])
+            + ($changes === [] ? [] : ['changes' => $changes]) + ($text === '' ? [] : ['is' => $text]) + ['at' => $side['source'][0]['path'] . ':' . $side['source'][0]['line']];
     }
 
     /** @param list<mixed> $items */
@@ -654,7 +714,7 @@ final class Tools
     {
         $offset = max(0, (int) ($a['offset'] ?? 0));
         $limit = min(self::MAX_LIMIT, max(1, (int) ($a['limit'] ?? 50)));
-        return ['total' => count($items), 'offset' => $offset, 'limit' => $limit, 'items' => array_slice($items, $offset, $limit)];
+        return ['total' => count($items)] + ($offset + $limit < count($items) ? ['next_offset' => $offset + $limit] : []) + ['items' => array_slice($items, $offset, $limit)];
     }
 
     private static function req(array $a, string $k): string

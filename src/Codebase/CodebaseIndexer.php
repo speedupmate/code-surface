@@ -9,12 +9,11 @@ use CodeSurface\Build\ExtractorRunner;
 use CodeSurface\Check\ExtensionTree;
 use CodeSurface\Check\PhpUsages;
 use CodeSurface\Check\RawUsage;
-use CodeSurface\Check\SignatureFit;
 use CodeSurface\Check\TemplateUsages;
 use CodeSurface\Check\XmlUsages;
 use CodeSurface\Extractor\DefaultExtractors;
 use CodeSurface\Parse\Php\PhpParseService;
-use CodeSurface\Snapshot\Item;
+use CodeSurface\Snapshot\ItemText;
 
 /**
  * The index of one codebase (an extension, a theme, or a repository with several of them), for questions where its code is
@@ -26,9 +25,6 @@ use CodeSurface\Snapshot\Item;
  */
 final class CodebaseIndexer
 {
-    /** Longest text of the details column. */
-    private const DETAILS = 300;
-
     /**
      * @param list<array{package: string, from: string, to: string, report: array<string, mixed>}> $checks
      * @return array{files: array<string, string>, facts: array<string, mixed>} file name => content, and the facts for the manifest
@@ -48,7 +44,7 @@ final class CodebaseIndexer
         $names = [];
         foreach ((new ExtractorRunner())->run($ctx->tree, DefaultExtractors::registry()->ordered(null))->allItems() as $i) {
             $place = "{$i->sources[0]->path}:{$i->sources[0]->line}";
-            $offers[] = [$i->kind->value, $i->key, self::describe($i), $place];
+            $offers[] = [$i->kind->value, $i->key, ItemText::of($i->kind->value, $i->key, (array) json_decode(\CodeSurface\Snapshot\CanonicalJson::encode($i->toArray()['attributes']), true)), $place];
             if ($i->kind->value === 'php-api' && str_starts_with($i->key, 'class:')) {
                 $names[strtolower(substr($i->key, 6))] = true;
             }
@@ -73,10 +69,10 @@ final class CodebaseIndexer
             }
             if (is_string($c['name'] ?? null)) {
                 $packages[] = $c['name'];
-                $offers[] = ['package', $c['name'], self::text((string) ($c['description'] ?? '')), "$file:1"];
+                $offers[] = ['package', $c['name'], ItemText::cut((string) ($c['description'] ?? '')), "$file:1"];
             }
             foreach (is_array($c['require'] ?? null) ? $c['require'] : [] as $p => $v) {
-                $uses[] = ['requires', (string) $p, self::text((string) (is_scalar($v) ? $v : '')), "$file:1"];
+                $uses[] = ['requires', (string) $p, ItemText::cut((string) (is_scalar($v) ? $v : '')), "$file:1"];
             }
         }
         foreach ($ctx->tree->metadata->modules as $m) {
@@ -108,39 +104,12 @@ final class CodebaseIndexer
     private static function details(RawUsage $u): string
     {
         $e = $u->extra;
-        return self::text(match ($u->how) {
+        return ItemText::cut(match ($u->how) {
             'extends', 'implements' => ($e['methods'] ?? []) === [] ? '' : 'methods: ' . implode(', ', $e['methods']),
             'plugin' => trim(($e['plugin'] ?? '') . ' ' . implode(', ', array_merge([], ...array_map(array_keys(...), array_values($e['listeners'] ?? []))))),
             'observer' => trim(implode(', ', $e['observers'] ?? []) . ' ' . ($e['area'] ?? '')),
             default => (string) ($e['area'] ?? ''),
         });
-    }
-
-    /** The attributes of an item that answer questions without the code. */
-    private static function describe(Item $i): string
-    {
-        /** @var array<string, mixed> $a */
-        $a = (array) json_decode(\CodeSurface\Snapshot\CanonicalJson::encode($i->toArray()['attributes']), true);
-        $type = $i->kind->value === 'php-api' ? explode(':', $i->key, 2)[0] : '';
-        $flags = implode(' ', array_keys(array_filter(array_intersect_key($a, array_flip(['abstract', 'final', 'static', 'readonly', 'magic'])))));
-        $list = static fn (string $word, string $key): string => ($a[$key] ?? []) === [] ? '' : " $word " . implode(', ', $a[$key]);
-        if ($type === 'class') {
-            return self::text(trim("$flags {$a['type']}") . $list('extends', 'extends') . $list('implements', 'implements') . $list('uses', 'traits'), 1000);
-        }
-        if ($type === 'method' || $type === 'function') {
-            $params = array_map(static fn (array $p): string => trim(($p['type'] === null ? '' : SignatureFit::show($p['type']) . ' ') . ($p['by_ref'] ? '&' : '') . ($p['variadic'] ? '...' : '') . '$' . $p['name']
-                . ($p['default'] === null ? '' : " = {$p['default']}")), $a['params'] ?? []);
-            $returns = $a['return_type'] ?? $a['doc_return_type'] ?? null;
-            return self::text(trim(($a['visibility'] ?? '') . " $flags") . ' (' . implode(', ', $params) . ')' . ($returns === null ? '' : ': ' . SignatureFit::show($returns)));
-        }
-        $out = [];
-        foreach ($a as $name => $v) {
-            // what a template contains is in its own lines (calls, events); its fingerprint says nothing here
-            if ($v !== null && $v !== [] && $v !== false && !in_array($name, ['content_hash', 'calls', 'context_variables'], true)) {
-                $out[] = "$name=" . (is_string($v) ? $v : json_encode($v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-            }
-        }
-        return self::text(implode(' ', $out));
     }
 
     /**
@@ -154,24 +123,18 @@ final class CodebaseIndexer
             $range = "{$c['package']} {$c['from']}..{$c['to']}";
             foreach ($c['report']['extension_findings'] ?? [] as $f) {
                 $covered = $f['coverage']['verdict'] ?? null;
-                $out[] = [$f['severity'], $f['rule'], self::text("$range: {$f['message']}" . (is_string($covered) ? " Compatibility module: $covered." : ''), 1000), "{$f['file']}:{$f['line']}"];
+                $out[] = [$f['severity'], $f['rule'], ItemText::cut("$range: {$f['message']}" . (is_string($covered) ? " Compatibility module: $covered." : ''), 1000), "{$f['file']}:{$f['line']}"];
             }
             foreach ($c['report']['findings'] ?? [] as $f) {
                 if ($f['severity'] === 'additive') {
                     continue;
                 }
                 $covered = $f['coverage']['verdict'] ?? null;
-                $out[] = [$f['severity'], $f['item']['key'], self::text("$range: {$f['change']}, " . implode(', ', $f['rules']) . (($f['severity_reason'] ?? null) === null ? '' : " ({$f['severity_reason']})")
+                $out[] = [$f['severity'], $f['item']['key'], ItemText::cut("$range: {$f['change']}, " . implode(', ', $f['rules']) . (($f['severity_reason'] ?? null) === null ? '' : " ({$f['severity_reason']})")
                     . (is_string($covered) ? " Compatibility module: $covered." : ''), 1000), "{$f['usage']['file']}:{$f['usage']['line']}"];
             }
         }
         return $out;
-    }
-
-    private static function text(string $s, int $max = self::DETAILS): string
-    {
-        $s = trim((string) preg_replace('~\s+~u', ' ', $s));
-        return mb_strlen($s) > $max ? mb_substr($s, 0, $max - 1) . '…' : $s;
     }
 
     /** @param list<list<string>> $rows sorted, each once */

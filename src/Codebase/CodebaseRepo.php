@@ -19,6 +19,12 @@ final class CodebaseRepo
     /** What a reader has to know before "nobody" or "only these" is an answer. */
     public const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in the codebase. Not in it: CSS, tests, third-party code in vendor/, names built at run time. Calls on an object of unknown class are listed as untyped-call ?::method, so search for the method name alone, too, before you say that nobody calls it.';
 
+    /**
+     * Words that say what a line is: they stand at its start (`plugin`, `cron-job`) or at the start of its name (`di` `plugin:global/…`).
+     * Words with a wider meaning (`class`, `table`) are not in the list: both a use and a declaration can be meant.
+     */
+    private const TYPES = ['acl', 'cron', 'extends', 'graphql', 'implements', 'observer', 'plugin', 'preference', 'queue', 'requires', 'webapi'];
+
     private readonly GitReader $git;
 
     public function __construct(public readonly string $repo)
@@ -29,6 +35,18 @@ final class CodebaseRepo
     public static function isName(string $name): bool
     {
         return preg_match('~^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*$~', $name) === 1 && !str_ends_with($name, '.lock');
+    }
+
+    /** Whether a found line (`<ref>:<file>\0<what>\t<name>\t…`) is of all these types. @param list<string> $types */
+    private static function isOf(string $line, array $types): bool
+    {
+        [$what, $name] = explode("\t", strtolower(explode("\0", $line, 2)[1] ?? ''), 3) + [1 => ''];
+        foreach ($types as $t) {
+            if ($what !== $t && !str_starts_with($what, "$t-") && !str_starts_with($name, "$t:")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** @return list<string> codebases, by name */
@@ -65,6 +83,9 @@ final class CodebaseRepo
         $lines = [];
         $total = 0;
         $pattern = [];
+        // `plugin X` means plugins of X, not every line with the word plugin in a name, unless there are none
+        $types = count($words) > 1 ? array_values(array_intersect(array_map(strtolower(...), $words), self::TYPES)) : [];
+        $typed = false;
         foreach ($words as $w) {
             array_push($pattern, ...($pattern === [] ? [] : ['--and']), ...['-e', $w]);
         }
@@ -78,7 +99,14 @@ final class CodebaseRepo
                 }
                 throw $e;
             }
-            foreach (explode("\n", rtrim($found, "\n")) as $line) {
+            $rows = explode("\n", rtrim($found, "\n"));
+            foreach ($typed || $types === [] ? [] : $rows as $line) {
+                $typed = $typed || self::isOf($line, $types);
+            }
+            foreach ($rows as $line) {
+                if ($typed && !self::isOf($line, $types)) {
+                    continue;
+                }
                 [$where, $text] = explode("\0", $line, 2) + [1 => ''];
                 [$ref, $file] = explode(':', $where, 2);
                 $name = substr($ref, strlen('refs/heads/' . self::PREFIX));

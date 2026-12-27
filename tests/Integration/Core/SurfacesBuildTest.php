@@ -479,10 +479,27 @@ final class SurfacesBuildTest extends TestCase
         // which package of a release has something, without its code
         $mcp = new \CodeSurface\Mcp\Tools("{$this->base}/app", $alone->store(), "{$this->base}/data/checks", $alone);
         $found = $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'quote::GETPAYMENT']);
-        self::assertSame([1, 'magento/module-quote', ['magento/module-page-builder']], [$found['total'], $found['items'][0]['package'], $found['packages_without_data']]);
-        self::assertSame(['params' => [['name' => 'strict', 'type' => 'bool']], 'return_type' => 'object', 'visibility' => 'public'], $found['items'][0]['attributes'], 'without what is null, empty or off');
-        self::assertStringContainsString('not what a method does', $found['limits']);
-        self::assertSame(0, $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'no such thing'])['total']);
+        self::assertSame([1, ['magento/module-page-builder']], [$found['total'], $found['packages_without_data']]);
+        self::assertStringStartsWith('magento/module-quote: php-api method:Magento\Quote\Model\Quote::getPayment public (bool $strict', $found['items'][0]);
+        $none = $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'no such thing']);
+        self::assertSame(0, $none['total']);
+        self::assertStringContainsString('not what a method does', $none['limits']);
+        self::assertStringContainsString('most specific', $none['hint']);
+        self::assertSame(['php-api' => 1], $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'quote::getpayment', 'kind' => 'layout'])['found_in_other_kinds']);
+        self::assertSame('No name has all words; these lines have them in their details.', $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'getpayment strict'])['matched']);
+        // several versions in one call: the same line once, with the versions that have it
+        foreach ([['version' => '2.4.8,2.4.9'], ['version' => 'all', 'package' => 'magento/module-quote']] as $in) {
+            $both = $mcp->call('get_surface', $in + ['query' => 'quote::getpayment']);
+            self::assertSame(['2.4.8..2.4.9', 2], [$both['versions'], $both['total']]);
+            self::assertStringEndsWith('| in 2.4.8', $both['items'][0]);
+            self::assertStringEndsWith('| in 2.4.9', $both['items'][1]);
+        }
+        try {
+            $mcp->call('get_surface', ['version' => 'all', 'query' => 'getpayment']);
+            self::fail('every package of every release is too much for one call');
+        } catch (\InvalidArgumentException $e) {
+            self::assertStringContainsString('with package and version "all"', $e->getMessage());
+        }
 
         $config = \CodeSurface\Package\PackageConfig::load();
         $surfaces = \CodeSurface\App\DiffServiceFactory::surfaces($alone);
