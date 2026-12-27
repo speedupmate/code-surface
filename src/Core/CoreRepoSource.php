@@ -268,6 +268,17 @@ final class CoreRepoSource implements CoreSource, CoreReleases, \CodeSurface\Sou
         return $this->locks[$release][$composerName] ?? null;
     }
 
+    /**
+     * The namespaces of every package a release installs, also under the names it replaces.
+     *
+     * @return array<string, list<string>>
+     */
+    public function namespaces(string $release): array
+    {
+        $this->lockEntry($release, '');
+        return array_map(static fn (array $p): array => array_map(strval(...), [...array_keys((array) ($p['autoload']['psr-4'] ?? [])), ...array_keys((array) ($p['autoload']['psr-0'] ?? []))]), $this->locks[$release]);
+    }
+
     /** @var array<string, DistributionMap> */
     private array $maps = [];
 

@@ -108,7 +108,8 @@ final class ExtensionFindings
             $php ??= self::requires($run, $range->package, $release)['php'] ?? null;
         }
         $out[$first] = [...$out[$first] ?? [], ...$constraints->php($php === null ? null : (string) $php, $label),
-            ...($run->ctx === null ? [] : NullableParameters::find($run->ctx, $php === null ? null : (string) $php, $label))];
+            ...($run->ctx === null ? [] : NullableParameters::find($run->ctx, $php === null ? null : (string) $php, $label)),
+            ...($run->ctx === null || $repo === null || !$repo->has($ranges[$first]->from) ? [] : LostLibraries::find($run->ctx, $repo->namespaces($ranges[$first]->from), $repo->namespaces($release), $constraints->requires(), $label))];
         return $out;
     }
 
