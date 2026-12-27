@@ -241,7 +241,7 @@ final class MagewirePack extends Pack
         return self::from1To3($doc->package, $doc->from['version'], $doc->to['version'], $doc->requiresContext['from'], $doc->requiresContext['to']);
     }
 
-    /** Arguments and return values of hooks: in the report of Magewire itself, or of the package that brings it when only that one is checked. */
+    /** Arguments and return values of hooks, and the array form of the layout argument: in the report of Magewire itself, or of the package that brings it when only that one is checked. */
     public function extensionFindings(CheckedExtension $extension): array
     {
         if (($extension->package !== self::MAGEWIRE && in_array(self::MAGEWIRE, $extension->packages, true))
@@ -249,7 +249,7 @@ final class MagewirePack extends Pack
             return [];
         }
         $hooks = new Hooks($extension, $extension->code->service(ClassIndex::class));
-        return [...(new HookReturns($hooks))->find(), ...(new HookArguments($hooks))->find()];
+        return [...(new HookReturns($hooks))->find(), ...(new HookArguments($hooks))->find(), ...ArrayArgument::find($extension->code)];
     }
 
     /**
