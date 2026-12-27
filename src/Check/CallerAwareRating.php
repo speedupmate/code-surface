@@ -28,9 +28,10 @@ final class CallerAwareRating
 
     /**
      * @param array<string, mixed> $item diff item (kind, key, change, impacts, severity, changes)
+     * @param int|null $args how many arguments the call passes; null when not known
      * @return array{0: string, 1: ?string} severity for this usage, and the reason when it is lower than the diff's
      */
-    public function rate(array $item, U $usage): array
+    public function rate(array $item, U $usage, ?int $args = null): array
     {
         $base = $item['impacts'][$usage->value] ?? $item['severity'];
         // A documented magic member (`@method`, php-api 2) is behaviour of __call or a convention (Magewire 1
@@ -59,6 +60,10 @@ final class CallerAwareRating
                 $relaxed[] = "{$c['path']} $why";
                 $impact = 'additive';
             }
+            if ($c['rule'] === 'php-api.method.param-removed' && ($left = self::lastRemoved($item['before']['attributes']['params'] ?? [], $item['after']['attributes']['params'] ?? null)) !== null) {
+                [$impact, $relaxed[]] = $args !== null && $args <= $left ? ['additive', "{$c['path']} is a parameter the call does not pass"]
+                    : ['possibly-breaking', "{$c['path']} is gone: PHP ignores the extra argument, the method no longer uses it"];
+            }
             if (self::RANK[$impact] > self::RANK[$worst]) {
                 $worst = $impact;
             }
@@ -67,6 +72,17 @@ final class CallerAwareRating
             return [$base, null];
         }
         return [$worst, 'call only: ' . implode('; ', $relaxed) . " (stays $base for overrides and implementations)"];
+    }
+
+    /**
+     * How many parameters are left when a method lost its last ones; null when others changed places.
+     *
+     * @param array<array<string, mixed>> $before
+     * @param array<array<string, mixed>>|null $after
+     */
+    public static function lastRemoved(array $before, ?array $after): ?int
+    {
+        return $after !== null && count($after) < count($before) && array_slice(array_column($before, 'name'), 0, count($after)) === array_column($after, 'name') ? count($after) : null;
     }
 
     /** @return array<string, list<string>> */
@@ -94,7 +110,7 @@ final class CallerAwareRating
     }
 
     /** Impact of one change rule for the usage: the item's impact when it has a single rule, else looked up. */
-    private function ruleImpact(string $rule, array $item, U $usage): string
+    public function ruleImpact(string $rule, array $item, U $usage): string
     {
         $letter = $this->letters()[$rule][$usage->value] ?? null;
         return match ($letter) {

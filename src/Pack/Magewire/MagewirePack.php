@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace CodeSurface\Pack\Magewire;
 
+use CodeSurface\Check\NewVersion;
 use CodeSurface\Check\RawUsage;
 use CodeSurface\Diff\DiffDocument;
 use CodeSurface\Diff\Usage;
+use CodeSurface\Pack\CheckedExtension;
 use CodeSurface\Pack\Pack;
 use CodeSurface\Pack\PhpClass;
 use CodeSurface\Parse\Php\CallArgs;
+use CodeSurface\Parse\Php\ClassIndex;
 use CodeSurface\Snapshot\KeyGrammar;
 use CodeSurface\Version\Constraints;
 use PhpParser\Node\Expr;
@@ -185,6 +188,30 @@ final class MagewirePack extends Pack
         return $out;
     }
 
+    /**
+     * Magewire 3 sends with dispatch() what Magewire 1 sent with emit() or dispatchBrowserEvent(): the event is the same. That a
+     * component runs on a new major says nothing about one usage; what it lost is listed member by member.
+     */
+    public function usageRating(array $item, \CodeSurface\Check\Usage $usage, NewVersion $new): ?array
+    {
+        if ($item['kind'] !== 'magewire') {
+            return null;
+        }
+        if ($item['rules'] === ['magewire.component.major-changed']) {
+            return ['additive', 'the component runs on another major version of Magewire; its changed members are listed by themselves'];
+        }
+        if ($item['change'] !== 'removed' || preg_match('~^out:(.+)@\w+:(.+)$~', (string) $item['key'], $m) !== 1) {
+            return null;
+        }
+        $senders = $new->packKeys('magewire', '~^out:.+@(emit|emitUp|emitSelf|emitTo|dispatch):' . preg_quote($m[2], '~') . '$~');
+        foreach ($senders as $key) {
+            if (str_starts_with($key, "out:{$m[1]}@")) {
+                return ['additive', 'the event is still sent, now with ' . substr($key, strlen("out:{$m[1]}@"), -strlen($m[2]) - 1) . '()'];
+            }
+        }
+        return $senders === [] ? null : ['possibly-breaking', "{$m[1]} no longer sends the event; still sent by " . explode('@', substr($senders[0], 4))[0]];
+    }
+
     public function extractors(): array
     {
         return [new MagewireExtractor()];
@@ -209,14 +236,35 @@ final class MagewirePack extends Pack
         return ['magewire' => new MagewireRules()];
     }
 
-    /** From Magewire 1 to 3: of Magewire itself, or of the version a package requires. */
     public function crossesMajor(DiffDocument $doc): bool
     {
-        if ($doc->package === self::MAGEWIRE) {
-            return (int) explode('.', $doc->from['version'])[0] < 3 && (int) explode('.', $doc->to['version'])[0] >= 3;
+        return self::from1To3($doc->package, $doc->from['version'], $doc->to['version'], $doc->requiresContext['from'], $doc->requiresContext['to']);
+    }
+
+    /** Arguments and return values of hooks, and the array form of the layout argument: in the report of Magewire itself, or of the package that brings it when only that one is checked. */
+    public function extensionFindings(CheckedExtension $extension): array
+    {
+        if (($extension->package !== self::MAGEWIRE && in_array(self::MAGEWIRE, $extension->packages, true))
+            || !self::from1To3($extension->package, $extension->from, $extension->to, $extension->requiresFrom, $extension->requiresTo)) {
+            return [];
         }
-        $b = $doc->requiresContext['from'][self::MAGEWIRE] ?? null;
-        $a = $doc->requiresContext['to'][self::MAGEWIRE] ?? null;
+        $hooks = new Hooks($extension, $extension->code->service(ClassIndex::class));
+        return [...(new HookReturns($hooks))->find(), ...(new HookArguments($hooks))->find(), ...ArrayArgument::find($extension->code)];
+    }
+
+    /**
+     * From Magewire 1 to 3: of Magewire itself, or of the version a package requires.
+     *
+     * @param array<string, string> $requiresFrom
+     * @param array<string, string> $requiresTo
+     */
+    private static function from1To3(string $package, string $from, string $to, array $requiresFrom, array $requiresTo): bool
+    {
+        if ($package === self::MAGEWIRE) {
+            return (int) explode('.', $from)[0] < 3 && (int) explode('.', $to)[0] >= 3;
+        }
+        $b = $requiresFrom[self::MAGEWIRE] ?? null;
+        $a = $requiresTo[self::MAGEWIRE] ?? null;
         return $b !== null && $a !== null && Constraints::lowestMajor($b) === 1 && Constraints::lowestMajor($a) === 3;
     }
 }

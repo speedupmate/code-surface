@@ -68,6 +68,12 @@ final class HyvaThemePack extends Pack
         return [new AddedByUse(self::DEFAULT_THEME, 'default theme', self::THEME_MODULE, 'theme module', 'theme line')];
     }
 
+    /** View models in templates: `$viewModels->require(X::class)`. */
+    public function locators(): array
+    {
+        return ['Hyva\\Theme\\Model\\ViewModelRegistry' => 'require'];
+    }
+
     public function themes(): array
     {
         return ['frontend/Hyva/default' => [self::DEFAULT_THEME, self::THEME_MODULE]];

@@ -1,0 +1,1 @@
+<config><exchange name="magento" connection="amqp"><binding id="acmeBinding" topic="core.topic" destination="acme.queue"/></exchange></config>

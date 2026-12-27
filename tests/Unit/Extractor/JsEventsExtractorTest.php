@@ -60,5 +60,15 @@ final class JsEventsExtractorTest extends GoldenTestCase
         self::assertSame(['defined', 'used'], $a('api:hyva.getThing')['roles']);
         self::assertSame(['defined'], $a('api:hyva.formatThing')['roles']);
         self::assertArrayNotHasKey('api:hyva.notRoot', $items);
+
+        // @deprecated of an API path (js-events 4), from PHP and script comments
+        $deprecated = static fn (string $path): ?string => $a("api:hyvaCheckout.museum$path")['deprecated'];
+        self::assertSame('Use "enter()" instead.', $deprecated('.visit'));
+        self::assertSame('The rooms have no lamps any more. See hyvaCheckout.museum.enter', $deprecated('.lamps'));
+        self::assertSame($deprecated('.lamps'), $deprecated('.lamps.on'), 'a member goes with its object');
+        self::assertSame('always false', $deprecated('.closed'));
+        foreach (['', '.enter', '.openRoom', '.guests'] as $path) {
+            self::assertNull($deprecated($path), $path);
+        }
     }
 }

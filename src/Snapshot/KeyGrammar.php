@@ -70,7 +70,7 @@ final class KeyGrammar
             'js-events' => [
                 'dispatch' => ["dispatch:$T", ['mechanisms', 'targets']],
                 'listen' => ["listen:$T", ['mechanisms', 'targets']],
-                'api' => ['api:[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*', ['roles']],
+                'api' => ['api:[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*', ['deprecated', 'roles']],
             ],
             'magento-events' => [
                 'dispatch' => ["dispatch:$T", ['dispatchers']],
@@ -88,6 +88,34 @@ final class KeyGrammar
                 'virtual-type' => ["virtual-type:$A/$S", ['type', 'shared']],
                 'type' => ["type:$A/$S", ['shared']],
                 'argument' => ["argument:$A/$S/$S(?:/$S)*", ['xsi_type', 'value', 'shared']],
+            ],
+            'db-schema' => [
+                'table' => ["table:$S", ['comment', 'creates', 'disabled', 'engine', 'on_create', 'resource']],
+                'column' => ["column:$S/$S", ['comment', 'default', 'disabled', 'identity', 'nullable', 'on_create', 'on_update', 'size', 'type', 'unsigned']],
+                'constraint' => ["constraint:$S/$S", ['columns', 'disabled', 'on_delete', 'references', 'type']],
+                'index' => ["index:$S/$S", ['columns', 'disabled', 'type']],
+            ],
+            'cron' => [
+                'job' => ["job:$S/$S", ['config_path', 'instance', 'method', 'schedule']],
+                'group' => ["group:$S", ['settings']],
+            ],
+            'webapi' => [
+                'rest' => ["rest:[A-Z]+/$T", ['class', 'method', 'parameters', 'resources', 'secure', 'soap_operation']],
+            ],
+            'graphql' => [
+                'type' => ["type:$I", ['deprecated', 'implements', 'members', 'resolver', 'type']],
+                'field' => ["field:$I/$I", ['args', 'cache_identity', 'default', 'deprecated', 'resolver', 'type']],
+                'value' => ["value:$I/$I", ['deprecated']],
+            ],
+            'acl' => [
+                'resource' => ["resource:$S", ['disabled', 'parent', 'title']],
+            ],
+            'queue' => [
+                'topic' => ["topic:$T", ['handlers', 'request', 'response', 'schema', 'synchronous']],
+                'consumer' => ["consumer:$T", ['connection', 'handler', 'instance', 'max_messages', 'only_spawn_when_messages', 'queue']],
+                'publisher' => ["publisher:$T", ['connections', 'disabled', 'queue']],
+                'binding' => ["binding:$S/$S", ['connection', 'destination', 'disabled', 'topic']],
+                'broker' => ["broker:$T", ['exchange', 'queues', 'type']],
             ],
             'routes' => [
                 'route' => ["route:$A/$S", ['router', 'id', 'modules']],

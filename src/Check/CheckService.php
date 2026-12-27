@@ -87,24 +87,28 @@ final class CheckService
      * @return list<array{range: Range, dir: string, report: array<string, mixed>}>
      */
     /** @param bool $coreOnly only the Magento core packages the extension uses (compare --extension) */
-    public function run(string $extension, ?string $package = null, ?string $from = null, ?string $to = null, bool $core = false, ?string $coreFrom = null, ?string $coreTo = null, bool $coreByDefault = false, bool $coreOnly = false): array
+    public function run(string $extension, ?string $package = null, ?string $from = null, ?string $to = null, bool $core = false, ?string $coreFrom = null, ?string $coreTo = null, bool $coreByDefault = false, bool $coreOnly = false, array $named = []): array
     {
+        if ($named !== [] && $package !== null) {
+            throw new \InvalidArgumentException('Give either one package or ranges per package, not both.');
+        }
         $this->coreStatus = ['ran' => false, 'reason' => $core ? 'only the asked package is checked (package filter); core runs for whole checks' : 'turned off', 'range' => null];
         $this->busy = [];
         $this->skipped = [];
+        $this->newer = [];
         $this->commerceSkipped = [];
         $run = $this->open($extension);
         if (!$coreOnly) {
-            $this->resolveRanges($run, $package, $from, $to);
-        }
-        if ($run->ranges === [] && !$core) {
-            return [];
+            $this->resolveRanges($run, $package, $from, $to, $named);
         }
         $this->extractUsages($run);
         $run->ranges = array_values(array_filter($run->ranges, fn (Range $range): bool => $this->checkAndRecord($run, $range)));
         if (!$coreOnly) {
             foreach (\CodeSurface\Pack\Packs::merge(static fn (\CodeSurface\Pack\Pack $p): array => $p->addedByUse()) as $added) {
                 $this->addByUse($run, $added, $package);
+            }
+            if ($package === null) {
+                $this->addUsed($run);
             }
         }
         $before = [$run->runs, $run->ranges, $run->matched, $run->checkedClasses];
@@ -169,12 +173,14 @@ final class CheckService
     }
 
     /** Ranges of the rule packs' packages the extension requires (or the one asked for). */
-    private function resolveRanges(CheckRun $run, ?string $package, ?string $from, ?string $to): void
+    private function resolveRanges(CheckRun $run, ?string $package, ?string $from, ?string $to, array $named = []): void
     {
         $resolver = $run->resolver;
         $run->rangeResolver = new RangeResolver(
             static fn (string $p): array => $resolver->for($p)->tags(),
             static fn (string $p, string $t): array => (array) (json_decode((string) $resolver->for($p)->file($t, 'composer.json'), true)['require'] ?? []),
+            self::installedVersions($this->appRoot),
+            $named,
         );
         foreach ($package === null ? array_keys((array) ($run->composer['require'] ?? [])) : [$package] as $p) {
             $needs = \CodeSurface\Pack\Packs::neededFor((string) $p);
@@ -183,6 +189,10 @@ final class CheckService
             }
         }
         $run->ranges = $run->rangeResolver->resolve((array) ($run->composer['require'] ?? []), $package, $from, $to);
+        $this->skipped += $run->rangeResolver->without;
+        if ($to === null) {
+            $this->newer = $run->rangeResolver->notAllowed((array) ($run->composer['require'] ?? []), $package);
+        }
         if ($run->theme !== null) {
             $run->parentPackages = array_values(array_diff($run->theme->parentPackages($this->appRoot), [$run->name]));
             $this->addParentTheme($run, $run->rangeResolver, $package, $from, $to);
@@ -261,7 +271,7 @@ final class CheckService
         $diff = (string) file_get_contents($diffFile);
         $fromJson = (string) file_get_contents($catalog->snapshotPath($range->package, $range->from));
         $toJson = (string) file_get_contents($catalog->snapshotPath($range->package, $range->to));
-        return [$diff, (new Checker())->check($range->package, $run->rawsFor($range->package), $fromJson, $toJson, $diff), [$fromJson, $toJson]];
+        return [$diff, (new Checker())->check($range->package, $run->rawsFor($range->package), $fromJson, $toJson, $diff, null, self::newVersion($run, [$range->package => $toJson])), [$fromJson, $toJson]];
     }
 
     /**
@@ -399,6 +409,9 @@ final class CheckService
     /** @var array<string, string> packages skipped because another process was building them */
     public array $busy = [];
 
+    /** @var array<string, string> required packages whose newest release composer.json does not allow: package => what to do */
+    public array $newer = [];
+
     /** @var array<string, string> packages not checked, with the reason (a clone without the era's line) */
     public array $skipped = [];
 
@@ -434,9 +447,12 @@ final class CheckService
         if ($left === [] || $run->rangeResolver === null) {
             return;
         }
+        // the lines of the sibling's own range, when it is checked: it may start at the installed or a named version
+        $sibling = array_values(array_filter($run->ranges, static fn (Range $r): bool => $r->package === $added->lineOf))[0] ?? null;
         // the range starts in the line of the check's era, not at the oldest tag a clone happens to
         // have: a shallow clone with 0.1.0 and 1.5.5 would otherwise give 0.1.0..1.5.5
-        $era = $run->rangeResolver->era($added, $run->ranges, $constraint);
+        $line = static fn (string $v): string => implode('.', array_slice(explode('.', $v), 0, 2));
+        $era = $run->rangeResolver->era($added, $run->ranges, $constraint) ?? ($sibling === null ? null : [$line($sibling->from), "the line of the {$added->lineOfName} this check starts from"]);
         try {
             $tags = array_values(array_filter($run->resolver->for($name)->tags(), \CodeSurface\Version\VersionOrder::isStable(...)));
             $from = null;
@@ -450,11 +466,15 @@ final class CheckService
                 }
                 $from = $inLine[count($inLine) - 1];
             }
-            $range = $run->rangeResolver->range($name, $constraint, $from);
+            $end = $sibling === null ? [] : array_values(array_filter($tags, static fn (string $t): bool => $line($t) === $line($sibling->to)));
+            $range = $era === null ? $run->rangeResolver->used($name, []) : $run->rangeResolver->range($name, $constraint, $from, $end === [] ? null : \CodeSurface\Version\VersionOrder::sort($end)[count($end) - 1]);
         } catch (\InvalidArgumentException | \RuntimeException) {
             $range = null; // no source of the package in this instance, or nothing newer than the era's tag
         }
         if ($range === null) {
+            if ($era === null) {
+                $this->nameUsed($run, $name);
+            }
             return;
         }
         $why = $era === null ? $range->reason : "from: newest {$era[0]}.x, {$era[1]}; to: newest allowed by $constraint";
@@ -468,6 +488,72 @@ final class CheckService
             $range = new Range($name, $range->from, $range->to, "added: usages match only the {$added->name}; $why");
             $this->record($run, $range, $diff, $result, $snapshots);
             $run->ranges[] = $range;
+        }
+    }
+
+    /** Usages that name a package's code; a layout handle or an event name can belong to any package. */
+    private const NAMES_CODE = ['extends', 'implements', 'plugin', 'preference', 'di-type', 'di-argument', 'di-object', 'new', 'static-call', 'const', 'class-ref', 'type-hint', 'instance-call',
+        'inherited-call', 'inherited-property', 'chained-call', 'layout-class', 'layout-argument', 'layout-template', 'template-id', 'template-override', 'config-method', 'acl-resource'];
+
+    /** Packages the extension uses without requiring them: checked when their versions are known, else named in the answer. */
+    private function addUsed(CheckRun $run): void
+    {
+        foreach (RangeResolver::all() as $name) {
+            if ($run->rangeResolver === null || $name === $run->name || in_array($name, $run->packages(), true) || in_array($name, $run->requires(), true)
+                || isset($this->skipped[$name]) || isset($this->busy[$name]) || \CodeSurface\Pack\Packs::neededFor($name) !== null) {
+                continue;
+            }
+            $left = $this->naming($run, $name);
+            if ($left === []) {
+                return;
+            }
+            try {
+                $range = $run->rangeResolver->used($name, $run->ranges);
+                if ($range === null) {
+                    $this->nameUsed($run, $name);
+                    continue;
+                }
+                [$diff, $result, $snapshots] = $this->checkRange($run, $range);
+            } catch (\CodeSurface\Store\StoreBusy $e) {
+                $this->busy[$name] = $e->getMessage();
+                continue;
+            } catch (\InvalidArgumentException | \RuntimeException) {
+                continue; // no source of the package here
+            }
+            if (array_intersect_key($result['matched'], $left) !== []) {
+                $this->record($run, $range, $diff, $result, $snapshots);
+                $run->ranges[] = $range;
+            }
+        }
+    }
+
+    /** @return array<int, RawUsage> usages no package resolved that name code */
+    private function naming(CheckRun $run, string $package): array
+    {
+        return array_filter(array_diff_key($run->rawsFor($package), $run->matched), static fn (RawUsage $r): bool => in_array($r->how, self::NAMES_CODE, true));
+    }
+
+    /** Says that a package is used whose versions nothing here tells. */
+    private function nameUsed(CheckRun $run, string $package): void
+    {
+        try {
+            $newest = \CodeSurface\Version\VersionOrder::sort(array_values(array_filter($run->resolver->for($package)->tags(), \CodeSurface\Version\VersionOrder::isStable(...))));
+            $newest = $newest === [] ? null : $newest[count($newest) - 1];
+            $installed = self::installedVersions($this->appRoot)[$package] ?? null;
+            if ($newest === null || ltrim((string) $installed, 'v') === $newest) {
+                return; // nothing newer to compare with
+            }
+            if (!$run->catalog->has($package, $newest)) {
+                $run->diffService ??= DiffServiceFactory::fromOptions($this->appRoot, $this->store, null, $this->compat, $run->catalog, $this->rc, $this->coreSource);
+                $run->diffService->ensureSnapshot($package, $newest);
+            }
+            $snapshot = (string) file_get_contents($run->catalog->snapshotPath($package, $newest));
+        } catch (\InvalidArgumentException | \RuntimeException) {
+            return;
+        }
+        $places = count((new Checker())->check($package, $this->naming($run, $package), $snapshot, $snapshot, '{"items":[]}')['matched']);
+        if ($places > 0) {
+            $this->skipped[$package] = "not checked: used in $places places, but composer.json does not require it and " . ($installed === null ? 'it is not installed here' : "the installed version $installed is not known") . "; name the versions with --range=$package:<from>..<to>";
         }
     }
 
@@ -504,6 +590,20 @@ final class CheckService
         return $coreRange;
     }
 
+    /** The to-versions of the run's packages, or the given snapshots, with the extension's own classes. @param array<string, string>|null $snapshots package => snapshot */
+    private static function newVersion(CheckRun $run, ?array $snapshots = null): NewVersion
+    {
+        $new = new NewVersion();
+        foreach ($snapshots ?? [] as $package => $json) {
+            $new->add($json, $package);
+        }
+        foreach ($snapshots === null ? $run->runs : [] as [$range]) {
+            $new->add((string) file_get_contents($run->catalog->snapshotPath($range->package, $range->to)), $range->package);
+        }
+        $new->addOwn(($run->ctx ?? throw new \LogicException('usages not extracted'))->service(\CodeSurface\Parse\Php\ClassIndex::class));
+        return $new;
+    }
+
     /** One chain index over every snapshot of the run. */
     private function mergedIndex(CheckRun $run): ChainIndex
     {
@@ -537,7 +637,7 @@ final class CheckService
         $unresolved = [];
         while (true) {
             $wanted = [];
-            foreach (self::chainNeeds($run->raws, $chain) as $class => $count) {
+            foreach (self::chainNeeds($run->raws, $chain, self::newVersion($run)) as $class => $count) {
                 $p = \CodeSurface\Core\CorePackages::forClass($class);
                 if ($p === null) {
                     continue;
@@ -599,9 +699,10 @@ final class CheckService
     {
         if (count($run->runs) > 1) {
             $run->matched = [];
+            $new = self::newVersion($run);
             foreach ($run->runs as $n => [$range, $diff]) {
                 $result = (new Checker())->check($range->package, $run->rawsFor($range->package), (string) file_get_contents($run->catalog->snapshotPath($range->package, $range->from)),
-                    (string) file_get_contents($run->catalog->snapshotPath($range->package, $range->to)), $diff, $chain);
+                    (string) file_get_contents($run->catalog->snapshotPath($range->package, $range->to)), $diff, $chain, $new);
                 $run->runs[$n][2] = $result;
                 $run->matched += $result['matched'];
             }
@@ -616,16 +717,29 @@ final class CheckService
         $this->untypedList = $run->phpUsages->untyped ?? [];
         $unmatched = $this->unmatched($run, $run->raws, $run->matched, $run->checkedClasses, $run->ranges, $catalog, $run->ctx ?? throw new \LogicException('usages not extracted'), (array) ($run->composer['autoload']['psr-4'] ?? []), $run->requires());
         $out = [];
+        $own = (new ExtensionFindings(($this->coreSource)(...)))->of($run);
         $vendorLog = \CodeSurface\Core\CoreVerificationLog::read($this->rc->dataDir);
-        foreach ($run->runs as [$range, $diff, $result]) {
+        $code = new ChangedCode($run->resolver->for(...));
+        $compat = new CompatModules($run->resolver->for(...));
+        $new = self::newVersion($run);
+        foreach ($run->runs as $n => [$range, $diff, $result]) {
+            $layer = (array) (json_decode($diff, true)['coverage']['layer'] ?? []);
+            $modules = $layer === [] ? [] : \CodeSurface\Pack\Packs::merge(static fn (\CodeSurface\Pack\Pack $p): array => $p->compatModules($layer));
+            $result['findings'] = array_map(static fn (Finding $f): Finding => $modules !== [] && ($by = $compat->handles($f, $modules, $new)) !== null ? $f->handledBy($by) : $f, $result['findings']);
             $report = new CheckReport($run->name, $run->relPath, $run->commit, $range->package, $range->from, $range->to, hash('sha256', $diff));
             $report->findings = $result['findings'];
+            $report->extensionFindings = $own[$n] ?? [];
+            $report->deprecatedUses = $result['deprecated'];
             $report->usages = $result['usages'];
             $report->unmatchedUsages = $result['unmatched'];
             $report->notes = $result['notes'];
             $report->coverageUnresolved = json_decode($diff, true)['coverage']['unresolved'] ?? null;
             $report->coverageHint = $report->coverageUnresolved === null ? null : $this->compatHint($run, $report->coverageUnresolved);
             $report->unmatched = $unmatched;
+            $report->code = $code->ofFindings($range, $result['findings'], $new);
+            $report->codeToRead = $code->toRead($range, $result['resolved'], $result['findings'], self::places((string) file_get_contents($catalog->snapshotPath($range->package, $range->from))), $new);
+            $without = $code->takeWithout();
+            $report->codeMissing = $without === [] ? null : 'the sources of ' . implode(', ', $without) . ' are not here: the code was not compared';
             $report->addedForChains = $this->chainExpansion === null ? null : $this->addedForChains;
             $report->chainExpansion = $this->chainExpansion;
             $report->source = self::source($run->resolver, $range, $this->rc->dataDir);
@@ -650,13 +764,25 @@ final class CheckService
             }
             $json = $report->encode();
             $dir = "{$this->reportRoot}/{$run->name}/{$range->package}/{$range->from}..{$range->to}";
-            if (!is_dir($dir)) {
-                mkdir($dir, 0777, true);
+            if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+                throw new \RuntimeException("Cannot create the report folder $dir");
             }
             $decoded = json_decode($json, true);
             file_put_contents("$dir/check.json", $json);
             file_put_contents("$dir/check.md", (new CheckMarkdown())->render($decoded));
             $out[] = ['range' => $range, 'dir' => $dir, 'report' => $decoded];
+        }
+        return $out;
+    }
+
+    /** @return array<string, array<string, mixed>> method key => where it is */
+    private static function places(string $snapshot): array
+    {
+        $out = [];
+        foreach (json_decode($snapshot, true)['items'] as $i) {
+            if ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'method:') && ($i['attributes']['magic'] ?? false) !== true && isset($i['source'][0])) {
+                $out[$i['key']] = $i['source'][0];
+            }
         }
         return $out;
     }
@@ -713,7 +839,7 @@ final class CheckService
      * @param array<int, RawUsage> $raws
      * @return array<string, int> class => usages
      */
-    public static function chainNeeds(array $raws, ChainIndex $chain): array
+    public static function chainNeeds(array $raws, ChainIndex $chain, ?NewVersion $new = null): array
     {
         $out = [];
         foreach ($raws as $r) {
@@ -727,11 +853,25 @@ final class CheckService
                 if ($chain->known($c) && $chain->member($c, $m, 'method') === [] && $chain->implementorMember($c, $m) === []) {
                     $needs = $chain->missing($c);
                 }
+            } elseif ($r->how === 'inherited-property') {
+                [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
+                if ($chain->known($c) && $chain->member($c, $m, 'property') === []) {
+                    $needs = $chain->missing($c);
+                }
             } elseif (in_array($r->how, ['extends', 'plugin'], true) && $chain->known($r->target)) {
                 // overridden methods declared by an ancestor outside the run
                 foreach ($r->extra['methods'] ?? [] as $m) {
                     if ($chain->member($r->target, $m, 'method') === []) {
                         $needs = $chain->missing($r->target);
+                        break;
+                    }
+                }
+            }
+            // a member that only the from-version has: the new version may inherit it from a package outside the run
+            if ($new !== null && $needs === [] && in_array($r->how, ['inherited-call', 'instance-call', 'static-call', 'config-method', 'extends', 'plugin'], true)) {
+                [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
+                foreach ($m === '' ? $r->extra['methods'] ?? [] : [$m] as $m) {
+                    if ($chain->member($c, $m, 'method') !== [] && ($needs = $new->needsFor($c, $m)) !== []) {
                         break;
                     }
                 }
@@ -759,7 +899,7 @@ final class CheckService
             $p = null;
             if (in_array($r->how, UnmatchedClassifier::CLASS_HOWS, true)) {
                 $p = \CodeSurface\Core\CorePackages::forClass(UnmatchedClassifier::targetClass($r));
-            } elseif (in_array($r->how, ['template-id', 'layout-template', 'template-override'], true) && str_contains($r->target, '::')) {
+            } elseif (in_array($r->how, ['template-id', 'layout-template', 'template-override', 'acl-resource'], true) && str_contains($r->target, '::')) {
                 $p = \CodeSurface\Core\CorePackages::moduleToPackage(explode('::', $r->target)[0]);
             }
             if ($p !== null) {

@@ -54,7 +54,8 @@ final class Server
                     'protocolVersion' => is_string($params['protocolVersion'] ?? null) ? $params['protocolVersion'] : self::DEFAULT_PROTOCOL,
                     'capabilities' => ['tools' => ['listChanged' => false]],
                     'serverInfo' => ['name' => ToolInfo::NAME, 'version' => ToolInfo::VERSION],
-                    'instructions' => 'Version surfaces, diffs and extension checks for ' . implode(', ', array_map(static fn (\CodeSurface\Pack\Pack $p): string => $p->label(), array_filter(\CodeSurface\Pack\Packs::active(), static fn (\CodeSurface\Pack\Pack $p): bool => $p->packages() !== []))) . ' in this Magento instance. Versions may be short (1.3, 3.0: the newest tag of that line). Queries match every word. check_extension also checks the Magento core modules the extension uses (core: false to skip; core.ran in the answer says whether it did). list_checks lists this instance\'s check reports. compare_releases compares two Magento or Mage-OS releases (e.g. 2.4.9 and mageos-4.2.0), optionally one package or an extension\'s core touchpoints. Lists are paged (offset, limit).',
+                    'instructions' => 'Contents, changes and extension checks of Magento, Mage-OS and ' . implode(', ', array_map(static fn (\CodeSurface\Pack\Pack $p): string => $p->label(), array_filter(\CodeSurface\Pack\Packs::active(), static fn (\CodeSurface\Pack\Pack $p): bool => $p->packages() !== []))) . '. Answers come from an index, without the code of those versions. '
+                        . 'Lists are paged (offset, limit).',
                 ],
                 'ping' => new \stdClass(),
                 'tools/list' => ['tools' => $this->tools->definitions()],

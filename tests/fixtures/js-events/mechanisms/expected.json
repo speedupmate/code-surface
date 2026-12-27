@@ -5,13 +5,14 @@
     "items": [
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:Magewire.directive",
             "kind": "js-events",
@@ -24,13 +25,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:Magewire.dispatchTo",
             "kind": "js-events",
@@ -43,13 +45,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:Magewire.find",
             "kind": "js-events",
@@ -62,6 +65,7 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined",
                     "used"
@@ -69,7 +73,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:Magewire.hook",
             "kind": "js-events",
@@ -86,13 +90,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:Magewire.navigate",
             "kind": "js-events",
@@ -105,6 +110,7 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined",
                     "used"
@@ -112,7 +118,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:Magewire.on",
             "kind": "js-events",
@@ -129,13 +135,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyva.formatThing",
             "kind": "js-events",
@@ -148,6 +155,7 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined",
                     "used"
@@ -155,7 +163,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyva.getThing",
             "kind": "js-events",
@@ -172,13 +180,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.arena",
             "kind": "js-events",
@@ -191,13 +200,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.arena.call",
             "kind": "js-events",
@@ -210,13 +220,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "used"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.engine.start",
             "kind": "js-events",
@@ -229,13 +240,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "used"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.garden.isOpen",
             "kind": "js-events",
@@ -248,13 +260,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.library.openDoor",
             "kind": "js-events",
@@ -267,13 +280,184 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 9,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": "always false",
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.closed",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 35,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": null,
+                "roles": [
+                    "defined",
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.enter",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 15,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                },
+                {
+                    "line": 29,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": null,
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.guests",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 36,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": "The rooms have no lamps any more. See hyvaCheckout.museum.enter",
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.lamps",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 31,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": "The rooms have no lamps any more. See hyvaCheckout.museum.enter",
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.lamps.on",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 32,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": null,
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.openRoom",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 24,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": "Use \"enter()\" instead.",
+                "roles": [
+                    "defined",
+                    "used"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
+            },
+            "key": "api:hyvaCheckout.museum.visit",
+            "kind": "js-events",
+            "source": [
+                {
+                    "line": 11,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                },
+                {
+                    "line": 38,
+                    "path": "src/view/frontend/templates/deprecated.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": null,
+                "roles": [
+                    "defined"
+                ]
+            },
+            "extractor": {
+                "id": "js-events",
+                "version": 4
             },
             "key": "api:hyvaCheckout.orchard",
             "kind": "js-events",
@@ -286,6 +470,7 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined",
                     "used"
@@ -293,7 +478,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.orchard.collect",
             "kind": "js-events",
@@ -310,13 +495,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.orchard.count",
             "kind": "js-events",
@@ -329,13 +515,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.orchard.plantTree",
             "kind": "js-events",
@@ -348,13 +535,14 @@
         },
         {
             "attributes": {
+                "deprecated": null,
                 "roles": [
                     "defined"
                 ]
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "api:hyvaCheckout.quoted",
             "kind": "js-events",
@@ -376,7 +564,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:*:done",
             "kind": "js-events",
@@ -398,7 +586,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:clicked",
             "kind": "js-events",
@@ -420,7 +608,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:element",
             "kind": "js-events",
@@ -442,7 +630,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:legacy-browser",
             "kind": "js-events",
@@ -464,7 +652,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:ready",
             "kind": "js-events",
@@ -486,7 +674,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:saved-from-server",
             "kind": "js-events",
@@ -508,7 +696,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:acme:step:*",
             "kind": "js-events",
@@ -530,7 +718,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "dispatch:orchard:tree-planted",
             "kind": "js-events",
@@ -552,7 +740,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "listen:acme-*-done",
             "kind": "js-events",
@@ -574,7 +762,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "listen:acme-saved",
             "kind": "js-events",
@@ -596,7 +784,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "listen:acme:ready",
             "kind": "js-events",
@@ -618,7 +806,7 @@
             },
             "extractor": {
                 "id": "js-events",
-                "version": 3
+                "version": 4
             },
             "key": "listen:bakery:oven-open",
             "kind": "js-events",

@@ -7,6 +7,7 @@ namespace CodeSurface\Tests\Unit\Check;
 use CodeSurface\Check\Checker;
 use CodeSurface\Check\CheckRun;
 use CodeSurface\Check\ExtensionTree;
+use CodeSurface\Check\NewVersion;
 use CodeSurface\Check\TemplateUsages;
 use CodeSurface\Check\Theme;
 use CodeSurface\Diff\Differ;
@@ -46,6 +47,13 @@ final class ThemeOverridesTest extends TestCase
             'template-override Acme_Pkg/templates/form/changed.phtml changed possibly-breaking',
             'template-override Acme_Pkg/templates/form/gone.phtml removed breaking',
         ], $f, 'not: an original that did not change, a copy that is the new original already');
+
+        $moved = S::make('2.0.0', [['templates', 'template:base/Acme_Pkg::form/gone.phtml', $t('gone', str_repeat('4', 16))[2]]]);
+        $now = new NewVersion();
+        $now->add($moved);
+        $r2 = (new Checker())->check(Hyva::DEFAULT_THEME, $raws, $from, $moved, (new Differ(RuleBook::default()))->diff($from, $moved)->encode(), null, $now);
+        $gone = array_values(array_filter($r2['findings'], static fn ($x): bool => str_ends_with($x->usage->file, 'gone.phtml')));
+        self::assertSame(['possibly-breaking'], array_map(static fn ($x): string => $x->severity(), $gone), 'moved to view/base: the override still applies');
 
         $overrides = array_filter($raws, static fn ($x): bool => $x->how === 'template-override');
         self::assertCount(6, $overrides);

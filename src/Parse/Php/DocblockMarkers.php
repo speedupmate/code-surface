@@ -20,10 +20,7 @@ final class DocblockMarkers
     {
         $doc = $node->getDocComment()?->getText() ?? '';
         $api = preg_match('~@api\b~', $doc) === 1;
-        $deprecated = null;
-        if (preg_match('~@deprecated\b([^\r\n]*)~', $doc, $m) === 1) {
-            $deprecated = StringCap::apply(trim((string) preg_replace('~\*/\s*$~', '', $m[1]), " \t*"));
-        }
+        $deprecated = Deprecation::of($doc);
         foreach ($attrGroups as $g) {
             foreach ($g->attrs as $a) {
                 if (strcasecmp($a->name->toString(), 'Deprecated') === 0 && $deprecated === null) {

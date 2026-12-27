@@ -22,6 +22,16 @@ final class RangeResolverTest extends TestCase
         return new RangeResolver(static fn (string $p) => $tags[$p] ?? [], static fn (string $p, string $t) => isset($req[$p][$t]) ? [self::MW => $req[$p][$t]] : []);
     }
 
+    public function testNamesTheNewestReleaseAConstraintDoesNotAllow(): void
+    {
+        $tags = ['hyva-themes/magento2-theme-module' => ['1.3.0', '2.0.0', '3.0.0-beta1'], 'magewirephp/magewire' => ['1.13.4', '3.7.2']];
+        $r = new RangeResolver(static fn (string $p): array => $tags[$p] ?? [], static fn (string $p, string $t): array => []);
+        self::assertSame(['hyva-themes/magento2-theme-module' => 'composer.json allows hyva-themes/magento2-theme-module ^1.3, not the newest release 2.0.0: name it as the to-version to check against it'],
+            $r->notAllowed(['hyva-themes/magento2-theme-module' => '^1.3', 'magewirephp/magewire' => '^1.0 || ^3.0', 'acme/other' => '^1.0']), 'a stable release, of a package the tool checks');
+        self::assertSame([], $r->notAllowed(['hyva-themes/magento2-theme-module' => '^1.3'], 'magewirephp/magewire'), 'only the asked package');
+        self::assertSame([], $r->notAllowed(['hyva-themes/magento2-theme-module' => 'dev-main']));
+    }
+
     public function testConstraintAcrossMajors(): void
     {
         $r = self::resolver()->resolve([self::CO => '^1.3 || ^3.0', 'hyva-themes/magento2-theme-module' => '^1.3.11']);
@@ -50,6 +60,50 @@ final class RangeResolverTest extends TestCase
         $out = $r->resolve([self::CO => '^1.3 || ^3.0', 'hyva-themes/magento2-theme-module' => '^1.3.11'], null, null, '3.0.2');
         self::assertSame([[self::CO, '1.3.17', '3.0.2'], ['hyva-themes/magento2-theme-module', '1.3.24', '1.5.7']], array_map(static fn ($x) => [$x->package, $x->from, $x->to], $out));
         self::assertStringContainsString('newest 1.3.x allowed', $out[1]->reason);
+    }
+
+    /** A constraint without a lower bound starts at the installed version, never at the oldest release. */
+    public function testNeverFromTheOldestRelease(): void
+    {
+        $theme = 'hyva-themes/magento2-theme-module';
+        $tags = [$theme => ['1.0.0', '1.3.24', '1.5.7'], self::MW => ['1.0.0', '1.13.4', '3.8.1']];
+        $resolver = static fn (array $installed = [], array $named = []): RangeResolver => new RangeResolver(static fn (string $p): array => $tags[$p] ?? [], static fn (): array => [], $installed, $named);
+        $ranges = static fn (RangeResolver $r, array $requires): array => array_map(static fn ($x): array => [$x->package, $x->from, $x->to], $r->resolve($requires));
+
+        $r = $resolver();
+        self::assertSame([], $ranges($r, [$theme => '*', self::MW => '*']));
+        self::assertSame([$theme, self::MW], array_keys($r->without));
+        self::assertStringContainsString("--range=$theme:<from>..<to>", $r->without[$theme]);
+        self::assertSame([[$theme, '1.3.24', '1.5.7']], $ranges($resolver([$theme => '1.3.24']), [$theme => '*']));
+        $r = $resolver([$theme => 'v1.5.7']);
+        self::assertSame([], $ranges($r, [$theme => '*']), 'the newest one is installed');
+        self::assertSame([], $r->without);
+        self::assertSame([[$theme, '1.0.0', '1.3.24'], [self::MW, '1.13.4', '3.8.1']], $ranges($resolver([], RangeResolver::parse(["$theme:1.0.0..1.3.24", self::MW . ':1.13..3.8'])), [$theme => '^1.3']), 'named, also when not required');
+    }
+
+    public function testPackagesUsedButNotRequired(): void
+    {
+        $r = self::resolver()->used(self::MW, [new \CodeSurface\Check\Range(self::CO, '1.3.17', '3.0.2', '')]);
+        self::assertSame(['1.13.4', '3.7.2'], [$r?->from, $r?->to], 'the versions the checked package needs');
+        self::assertNull(self::resolver()->used(self::MW, []), 'nothing says which version');
+        $installed = new RangeResolver(static fn (): array => ['1.13.3', '1.13.4', '3.7.2'], static fn (): array => [], [self::MW => '1.13.3']);
+        $r = $installed->used(self::MW, []);
+        self::assertSame(['1.13.3', '3.7.2', 'used, not required; from: installed; to: newest'], [$r?->from, $r?->to, $r?->reason]);
+    }
+
+    public function testNamedRanges(): void
+    {
+        self::assertSame(['acme/a' => ['1.0', '2.0.1'], 'acme/b' => ['1.0.0-beta1', '3']], RangeResolver::parse(['acme/a:1.0..2.0.1', 'acme/b:1.0.0-beta1..3']));
+        foreach (['acme/a', 'acme/a:1.0', 'acme/a:1.0..', 'a:1..2'] as $wrong) {
+            try {
+                RangeResolver::parse([$wrong]);
+                self::fail($wrong);
+            } catch (\InvalidArgumentException $e) {
+                self::assertStringContainsString('<package>:<from>..<to>', $e->getMessage());
+            }
+        }
+        $this->expectExceptionMessage('No range can be given for acme/unknown');
+        new RangeResolver(static fn (): array => [], static fn (): array => [], [], ['acme/unknown' => ['1', '2']]);
     }
 
     public function testEmptyOrInvalidExplicitRangesNameTheVersionsAndTheDefault(): void

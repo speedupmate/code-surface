@@ -13,7 +13,7 @@ use CodeSurface\Source\MaterialisedVersion;
  * repos (release and package lists; their snapshots are ready-made, so nothing is built); else, as an opt-in fallback
  * (`core_mirror_fallback`, off by default), the Mage-OS mirror.
  */
-final class CoreSources implements CoreSource, CoreReleases
+final class CoreSources implements CoreSource, CoreReleases, \CodeSurface\Source\CodeSearch
 {
     public function __construct(private readonly CoreRepoSource $repo, private readonly ?CoreMirrorSource $fallback, private readonly ?SurfacesReleases $surfaces = null)
     {
@@ -108,6 +108,16 @@ final class CoreSources implements CoreSource, CoreReleases
     public function file(string $tag, string $path): ?string
     {
         return null;
+    }
+
+    public function code(string $package, string $version, string $path): ?string
+    {
+        return $this->repo->code($package, $version, $path);
+    }
+
+    public function filesWith(string $package, string $version, string $word): array
+    {
+        return $this->repo->filesWith($package, $version, $word);
     }
 
     public function materialise(string $package, string $version): MaterialisedVersion

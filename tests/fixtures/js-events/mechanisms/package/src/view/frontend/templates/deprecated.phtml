@@ -1,0 +1,39 @@
+<?php
+/**
+ * Synthetic fixture: deprecated members of an API object, written for this repo.
+ *
+ * @deprecated the file, not what it defines
+ */
+?>
+<script>
+    window.hyvaCheckout.museum = {
+        <?php /* @deprecated Use "enter()" instead. */ ?>
+        visit(guest) {
+            return guest;
+        },
+
+        enter(guest) {
+            return guest;
+        },
+
+        /**
+         * Opens a room.
+         *
+         * @param {string} name @deprecated numbers only
+         */
+        openRoom(name) {},
+
+        /**
+         * @deprecated The rooms have no lamps
+         *             any more.
+         * @see hyvaCheckout.museum.enter
+         */
+        lamps: {
+            on: true
+        },
+
+        closed: false, // @deprecated always false
+        guests: 0
+    };
+    hyvaCheckout.museum.visit('x');
+</script>

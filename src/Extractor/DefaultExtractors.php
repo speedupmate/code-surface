@@ -25,6 +25,12 @@ final class DefaultExtractors
             new Config\ConfigExtractor(),
             new Di\DiExtractor(),
             new Routes\RoutesExtractor(),
+            new DbSchema\DbSchemaExtractor(),
+            new Cron\CronExtractor(),
+            new WebApi\WebApiExtractor(),
+            new GraphQl\GraphQlExtractor(),
+            new Acl\AclExtractor(),
+            new Queue\QueueExtractor(),
             ...Packs::merge(static fn (Pack $p): array => $p->extractors()),
         ];
         foreach (Packs::missing() as $pack) {

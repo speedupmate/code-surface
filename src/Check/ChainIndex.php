@@ -41,7 +41,7 @@ final class ChainIndex
             $this->keys["{$i['kind']}|{$i['key']}"] = true;
             if ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'class:')) {
                 $fq = substr($i['key'], 6);
-                $this->names[strtolower($fq)] = $fq;
+                $this->names[strtolower($fq)] ??= $fq;
                 $this->classes[strtolower($fq)] ??= ['extends' => $i['attributes']['extends'], 'traits' => $i['attributes']['traits'], 'type' => $i['attributes']['type'], 'implements' => $i['attributes']['implements'] ?? []];
             }
             if (str_starts_with($i['key'], 'method:')) {

@@ -18,6 +18,28 @@ use PHPUnit\Framework\TestCase;
 
 final class CheckerTest extends TestCase
 {
+    /** What the to-version marks as deprecated is listed also when nothing about it changed. */
+    public function testDeprecatedUses(): void
+    {
+        $snapshot = static fn (string $version, ?string $method): string => S::make($version, [
+            ['php-api', 'class:Acme\\Pkg\\Model\\Helper', S::klass()],
+            ['php-api', 'method:Acme\\Pkg\\Model\\Helper::format', ['deprecated' => $method] + S::method()],
+            ['php-api', 'method:Acme\\Pkg\\Model\\Helper::notUsed', ['deprecated' => 'gone soon'] + S::method()],
+            ['js-events', 'api:Acme.pay', ['deprecated' => 'Use Acme.start()', 'roles' => ['defined']]],
+        ]);
+        $raws = [
+            new \CodeSurface\Check\RawUsage('instance-call', 'Acme\\Pkg\\Model\\Helper::format', \CodeSurface\Diff\Usage::Call, 'src/A.php', 5),
+            new \CodeSurface\Check\RawUsage('js-api', 'Acme.pay', \CodeSurface\Diff\Usage::Call, 'src/pay.phtml', 7),
+        ];
+        [$from, $to] = [$snapshot('1.0.0', null), $snapshot('2.0.0', 'Use write()')];
+        $r = (new Checker())->check('acme/pkg', $raws, $from, $to, (new Differ(RuleBook::default()))->diff($from, $to)->encode());
+        self::assertSame([['api:Acme.pay', 'Use Acme.start()', false], ['method:Acme\\Pkg\\Model\\Helper::format', 'Use write()', true]],
+            array_map(static fn (\CodeSurface\Check\DeprecatedUse $d): array => [$d->key, $d->note, $d->new], $r['deprecated']));
+        self::assertSame(['method:Acme\\Pkg\\Model\\Helper::format'], array_map(static fn ($f): string => $f->item['key'], $r['findings']), 'only the new one is a finding');
+        $dropped = (new Checker())->check('acme/pkg', $raws, $to, $from, '{"items":[]}')['deprecated'];
+        self::assertSame(['api:Acme.pay'], array_map(static fn (\CodeSurface\Check\DeprecatedUse $d): string => $d->key, $dropped), 'the to-version decides');
+    }
+
     public function testFindings(): void
     {
         $m = static fn (array $p = []) => S::method($p);
@@ -66,7 +88,7 @@ final class CheckerTest extends TestCase
             'inherited-call method:Acme\\Pkg\\Model\\Base::validate breaking key src/Model/Service.php:20',
             'instance-call method:Acme\\Pkg\\Model\\Helper::format breaking key src/Model/Service.php:18',
             'new class:Acme\\Pkg\\Model\\Helper breaking key src/Model/Service.php:17',
-            'overrides-method method:Acme\\Pkg\\Model\\Form::submit breaking key src/etc/frontend/di.xml:5',
+            'overrides-method method:Acme\\Pkg\\Model\\Form::submit additive key src/etc/frontend/di.xml:5', // an after plugin that returns what it is given
             'layout-reference element:frontend/acme_pkg_index/block:acme.pkg.methods breaking key src/view/frontend/layout/acme_pkg_index.xml:5',
             'observer dispatch:acme_pkg_saved breaking key src/etc/frontend/events.xml:3',
             'layout-template template:frontend/Acme_Pkg::method/default.phtml possibly-breaking key src/view/frontend/layout/acme_pkg_index.xml:6',

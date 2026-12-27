@@ -1,0 +1,1 @@
+<config><broker topic="acme.note" exchange="magento" type="amqp"><queue name="acme.queue" consumer="acme.consumer" handler="Acme\Demo\Model\Consumer::process"/></broker></config>

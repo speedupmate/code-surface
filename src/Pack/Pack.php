@@ -158,6 +158,12 @@ abstract class Pack
         return [];
     }
 
+    /** @return array<string, string> class => its method that returns an object of the class it is given, as `$registry->require(X::class)` */
+    public function locators(): array
+    {
+        return [];
+    }
+
     /** @return list<string> PHP namespaces with one product per second part, e.g. `Acme` for Acme\Shop and Acme\Blog */
     public function vendorNamespaces(): array
     {
@@ -223,8 +229,53 @@ abstract class Pack
         return [];
     }
 
+    /**
+     * What a changed item of the pack's kinds means for one usage, when that is not what the diff says, e.g. because the
+     * new version does the same in another way; null leaves it to the tool.
+     *
+     * @param array<string, mixed> $item item of diff.json
+     * @return array{0: 'breaking'|'possibly-breaking'|'additive', 1: string}|null severity and reason
+     */
+    public function usageRating(array $item, \CodeSurface\Check\Usage $usage, \CodeSurface\Check\NewVersion $new): ?array
+    {
+        return null;
+    }
+
+    /**
+     * Problems in the extension itself that a range brings and no changed item shows, e.g. code that relies on behaviour the
+     * to-version dropped. The same place is reported once per check, in the first report that has it.
+     *
+     * @return list<\CodeSurface\Check\ExtensionFinding>
+     */
+    public function extensionFindings(CheckedExtension $extension): array
+    {
+        return [];
+    }
+
+    /**
+     * Whether this pack's compat layer covers a problem in the extension itself, also one another pack found; null when the
+     * pack cannot say.
+     *
+     * @return array{verdict: 'covered'|'not-covered', provider: string, reason: string}|null
+     */
+    public function extensionFindingCoverage(\CodeSurface\Check\ExtensionFinding $finding, CheckedExtension $extension): ?array
+    {
+        return null;
+    }
+
     /** @return list<string> packages of the compat layer that coverage() judges with */
     public function layerPackages(): array
+    {
+        return [];
+    }
+
+    /**
+     * The compat modules that belong to a diff, whose own code may do what the platform no longer does.
+     *
+     * @param array<string, array{version: string}> $layer the compat layer of the diff, as coverage() recorded it
+     * @return array<string, string> package => version
+     */
+    public function compatModules(array $layer): array
     {
         return [];
     }

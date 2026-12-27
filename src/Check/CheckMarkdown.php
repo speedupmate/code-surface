@@ -34,6 +34,14 @@ final class CheckMarkdown
             $o[] = '';
         }
         $o[] = "Findings {$c['findings']} (breaking {$c['by_severity']['breaking']}, possibly-breaking {$c['by_severity']['possibly-breaking']}, additive {$c['by_severity']['additive']}); coverage: covered {$c['by_verdict']['covered']}, not-covered {$c['by_verdict']['not-covered']}, unknown {$c['by_verdict']['unknown']}, no verdict {$c['by_verdict']['none']}. Usages resolved {$c['usages']}, raw usages without a match in this package {$c['unmatched_usages']}.";
+        if (($r['extension_findings'] ?? []) !== []) {
+            $o[] = '';
+            $o[] = '## In the extension itself (' . count($r['extension_findings']) . ')';
+            $o[] = '';
+            foreach ($r['extension_findings'] as $f) {
+                $o[] = "- **{$f['severity']}** " . self::code("{$f['file']}:{$f['line']}") . ' ' . self::text($f['message']) . ($f['fix'] === null ? '' : ' Fix: ' . self::text($f['fix'])) . (isset($f['coverage']) ? ($f['coverage']['verdict'] === 'covered' ? ' Covered by ' : ' Not covered by ') . self::code($f['coverage']['provider']) . '.' : '') . " [{$f['rule']}]";
+            }
+        }
         foreach (['breaking', 'possibly-breaking', 'additive'] as $sev) {
             $rows = array_values(array_filter($r['findings'], static fn ($f) => $f['severity'] === $sev));
             if ($rows === []) {
@@ -48,6 +56,45 @@ final class CheckMarkdown
                 $docs = $f['docs'] === [] ? '' : ' — docs: ' . implode(', ', array_map(static fn ($d) => "{$d['file']}#{$d['anchor']}:{$d['line']}", $f['docs']));
                 $o[] = "- " . self::code("{$u['file']}:{$u['line']}") . " ({$u['how']}, {$u['usage']}) → " . self::code($f['item']['key']) . " {$f['change']}" . ($f['via'] === 'class-removed' ? ' (class removed)' : '') . ' [' . implode(', ', $f['rules']) . "]$cov$docs"
                     . (($f['severity_reason'] ?? null) !== null ? " — {$f['severity_reason']}" : '');
+            }
+        }
+        foreach (['code' => 'The code behind the findings', 'code_to_read' => 'Changed code to read'] as $part => $title) {
+            if (($r[$part] ?? []) === []) {
+                continue;
+            }
+            $o[] = '';
+            $o[] = "## $title (" . count($r[$part]) . ')';
+            $o[] = '';
+            $o[] = $part === 'code' ? 'Each function or template once, before and after.'
+                : 'Not findings: the signature is the same, the code is not. The extension overrides these functions, intercepts them, calls them on its parent class, or implements the interface they call.';
+            foreach ($r[$part] as $c) {
+                $o[] = '';
+                $o[] = '### ' . self::code($c['key']);
+                $o[] = '';
+                $place = static fn (?array $p): string => $p === null ? 'none' : self::code("{$p['package']} {$p['version']} {$p['path']}:{$p['line']}");
+                $o[] = $place($c['from']) . ' → ' . $place($c['to']) . (isset($c['calls']) ? ', calls ' . self::code("{$c['calls']}()") : '') . (isset($c['uses']) ? ' — used in ' . implode(', ', array_map(self::code(...), $c['uses'])) : '');
+                $o[] = '';
+                preg_match_all('~`+~', $c['diff'], $ticks);
+                $fence = str_repeat('`', max(3, 1 + max([0, ...array_map('strlen', $ticks[0])])));
+                array_push($o, "{$fence}diff", $c['diff'], $fence);
+                if ($c['cut']) {
+                    $o[] = 'Cut: read the rest in the files.';
+                }
+            }
+        }
+        if (isset($r['code_missing'])) {
+            $o[] = '';
+            $o[] = 'Code: ' . self::text($r['code_missing']) . '.';
+        }
+        if (($r['deprecated_uses'] ?? []) !== []) {
+            $o[] = '';
+            $o[] = '## Deprecated code the extension uses (' . count($r['deprecated_uses']) . ')';
+            $o[] = '';
+            $o[] = 'It still works in ' . $r['to'] . '. Not counted as findings, except where the range deprecates it.';
+            $o[] = '';
+            foreach ($r['deprecated_uses'] as $d) {
+                $places = array_map(static fn (array $p): string => self::code("{$p['file']}:{$p['line']}"), array_slice($d['places'], 0, 5));
+                $o[] = '- ' . self::code($d['key']) . ($d['new'] ? ' (**new in this range**)' : '') . ($d['note'] === '' ? '' : ': ' . self::text($d['note'])) . ' — ' . implode(', ', $places) . (count($d['places']) > 5 ? ' and ' . (count($d['places']) - 5) . ' more' : '');
             }
         }
         if ($r['notes'] !== []) {

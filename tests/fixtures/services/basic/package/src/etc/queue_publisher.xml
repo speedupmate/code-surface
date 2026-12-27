@@ -1,0 +1,1 @@
+<config><publisher topic="acme.note"><connection name="amqp" exchange="magento"/></publisher></config>

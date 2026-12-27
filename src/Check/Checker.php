@@ -30,6 +30,11 @@ final class Checker
     /** @var array<string, true> overridden templates that are the new original already */
     private array $upToDate = [];
 
+    /** @var array<string, string> kind|key => what the to-version's @deprecated says */
+    private array $deprecated = [];
+    /** @var array<string, true> kind|key of the items the from-version marks as deprecated already */
+    private array $deprecatedBefore = [];
+
     /** @var array<string, string> kind that lists members of PHP classes besides php-api => its item type for the class */
     private array $classKinds = [];
 
@@ -39,10 +44,15 @@ final class Checker
     /**
      * @param array<int, RawUsage> $raws
      * @param ChainIndex|null $chain merged index of every package of the run; default: this package's snapshots
-     * @return array{findings: list<Finding>, usages: int, unmatched: int, notes: list<array<string, mixed>>, resolved: list<Usage>, matched: array<int, true>}
+     * @param NewVersion|null $new to-versions of every package of the run; default: this package's
+     * @return array{findings: list<Finding>, usages: int, unmatched: int, notes: list<array<string, mixed>>, resolved: list<Usage>, matched: array<int, true>, deprecated: list<DeprecatedUse>}
      */
-    public function check(string $package, array $raws, string $fromSnapshot, string $toSnapshot, string $diffJson, ?ChainIndex $chain = null): array
+    public function check(string $package, array $raws, string $fromSnapshot, string $toSnapshot, string $diffJson, ?ChainIndex $chain = null, ?NewVersion $new = null): array
     {
+        if ($new === null) {
+            $new = new NewVersion();
+            $new->add($toSnapshot, $package);
+        }
         if ($chain === null) {
             $chain = new ChainIndex();
             $chain->add($fromSnapshot);
@@ -57,9 +67,18 @@ final class Checker
         $this->ctorParams = [];
         $this->newTemplates = [];
         $this->upToDate = [];
+        $this->deprecated = [];
+        $this->deprecatedBefore = [];
         foreach ([$fromSnapshot, $toSnapshot] as $end => $json) {
             foreach (json_decode($json, true, 512, JSON_THROW_ON_ERROR)['items'] as $i) {
                 $this->keys["{$i['kind']}|{$i['key']}"] = true;
+                if (isset($i['attributes']['deprecated'])) {
+                    if ($end === 0) {
+                        $this->deprecatedBefore["{$i['kind']}|{$i['key']}"] = true;
+                    } else {
+                        $this->deprecated["{$i['kind']}|{$i['key']}"] = (string) $i['attributes']['deprecated'];
+                    }
+                }
                 if ($end === 1 && $i['kind'] === 'templates') {
                     $this->newTemplates[$i['key']] = (string) ($i['attributes']['content_hash'] ?? '');
                 }
@@ -79,7 +98,7 @@ final class Checker
                 }
                 if ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'class:')) {
                     $fq = substr($i['key'], 6);
-                    $this->names[strtolower($fq)] = $fq;
+                    $this->names[strtolower($fq)] ??= $fq; // a class renamed in case only: the name the extension uses
                     $this->classes[strtolower($fq)] ??= ['extends' => $i['attributes']['extends'], 'traits' => $i['attributes']['traits'], 'type' => $i['attributes']['type'], 'implements' => $i['attributes']['implements'] ?? []];
                 }
             }
@@ -105,14 +124,17 @@ final class Checker
             }
         }
         $findings = [];
-        $rating = new CallerAwareRating(fn (string $class, string $ancestor): ?bool => $this->isA($class, $ancestor));
+        $rating = new UsageRating(new CallerAwareRating(fn (string $class, string $ancestor): ?bool => $this->isA($class, $ancestor)), $new);
         foreach ($usages as $u) {
             $id = "{$u->kind}|{$u->key}";
             if ($u->how === 'template-override' && isset($this->upToDate[$u->key])) {
                 continue;
             }
+            if (isset($items[$id]) && $items[$id]['rules'] === ['php-api.member.doc-changed']) {
+                continue; // a comment: no use of the member can notice
+            }
             if (isset($items[$id])) {
-                [$severity, $reason] = $rating->rate($items[$id], $u->usage);
+                [$severity, $reason] = $rating->rate($items[$id], $u);
                 $findings[$id . "\0" . $u->id()] = new Finding($u, $items[$id], 'key', $reason === null ? null : $severity, $reason);
                 continue;
             }
@@ -123,16 +145,34 @@ final class Checker
                 }
             }
         }
-        return ['findings' => array_values($findings), 'usages' => count($usages), 'unmatched' => $unmatched, 'notes' => $this->notes($diff, array_values($usages)), 'resolved' => array_values($usages), 'matched' => $matched];
+        return ['findings' => array_values($findings), 'usages' => count($usages), 'unmatched' => $unmatched, 'notes' => $this->notes($diff, array_values($usages)), 'resolved' => array_values($usages), 'matched' => $matched, 'deprecated' => $this->deprecatedUses($usages)];
+    }
+
+    /** @param array<string, Usage> $usages @return list<DeprecatedUse> sorted by kind and key */
+    private function deprecatedUses(array $usages): array
+    {
+        $out = [];
+        foreach ($usages as $u) {
+            $id = "{$u->kind}|{$u->key}";
+            if (isset($this->deprecated[$id])) {
+                $out[$id] ??= new DeprecatedUse($u->kind, $u->key, $this->deprecated[$id], !isset($this->deprecatedBefore[$id]));
+                $out[$id]->usages[$u->id()] = $u;
+            }
+        }
+        ksort($out, SORT_STRING);
+        return array_values($out);
     }
 
     /** @return list<Usage> */
     private function resolve(string $package, RawUsage $r): array
     {
         $out = [];
-        $emit = function (string $kind, string $key, ?U $usage = null, ?string $how = null) use (&$out, $package, $r): void {
+        $emit = function (string $kind, string $key, ?U $usage = null, ?string $how = null, ?string $receiver = null, ?string $method = null) use (&$out, $package, $r): void {
             if (isset($this->keys["$kind|$key"])) {
-                $out[] = new Usage($package, $kind, $key, $usage ?? $r->usage, $r->file, $r->line, $how ?? $r->how);
+                $out[] = new Usage($package, $kind, $key, $usage ?? $r->usage, $r->file, $r->line, $how ?? $r->how, $receiver,
+                    $method === null ? null : ($r->extra['signatures'][strtolower($method)] ?? null), $method === null ? [] : ($r->extra['listeners'][$method] ?? []),
+                    array_key_exists('args', $r->extra) ? ['args' => $r->extra['args'], 'result' => $r->extra['result']] : (isset($r->extra['written']) ? ['written' => $r->extra['written']] : null),
+                    isset($r->extra['handles']) ? ['area' => $r->extra['area'], 'handles' => $r->extra['handles']] : null);
             }
         };
         $class = fn (string $c): string => $this->names[strtolower(ltrim($c, '\\'))] ?? ltrim($c, '\\');
@@ -162,7 +202,7 @@ final class Checker
                 }
                 foreach ($r->extra['methods'] ?? [] as $m) {
                     foreach ($this->member($c, $m, 'method') as $k) {
-                        $emit('php-api', $k, U::Override, 'overrides-method');
+                        $emit('php-api', $k, U::Override, 'overrides-method', $c, $m);
                         foreach ($this->classKinds as $kind => $_) {
                             $emit($kind, $k, U::Override, 'overrides-method');
                         }
@@ -171,7 +211,7 @@ final class Checker
                 if ($r->how === 'implements') {
                     foreach (array_keys($this->keys) as $id) {
                         if (str_starts_with($id, "php-api|method:$c::")) {
-                            $emit('php-api', substr($id, 8), U::Override, 'implements');
+                            $emit('php-api', substr($id, 8), U::Override, 'implements', $c, substr($id, (int) strrpos($id, '::') + 2));
                         }
                     }
                 }
@@ -180,6 +220,7 @@ final class Checker
             case 'static-call':
             case 'instance-call':
             case 'const':
+            case 'config-method':
                 [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
                 if (($base = $generated($c)) !== null && $r->how !== 'const') {
                     // $xFactory->create() builds an X: its constructor is what the call depends on
@@ -196,7 +237,7 @@ final class Checker
                 $found = false;
                 foreach ($prefixes as $p) {
                     foreach ($this->member($c, $m, $p) ?: ($p === 'method' ? $this->implementorMember($c, $m) : []) as $k) {
-                        $emit('php-api', $k);
+                        $emit('php-api', $k, receiver: $c);
                         foreach ($this->classKinds as $kind => $_) {
                             $emit($kind, $k);
                         }
@@ -205,6 +246,13 @@ final class Checker
                 }
                 if (!$found && isset($this->keys["php-api|class:$c"])) {
                     $out[] = new Usage($package, 'php-api', "{$prefixes[0]}:$c::$m", $r->usage, $r->file, $r->line, $r->how);
+                }
+                break;
+            case 'inherited-property':
+                [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
+                $c = $class($c);
+                foreach ($this->member($c, $m, 'property') as $k) {
+                    $emit('php-api', $k, receiver: $c);
                 }
                 break;
             case 'chained-call':
@@ -317,6 +365,32 @@ final class Checker
                 break;
             case 'routes-xml':
                 $emit('routes', 'route:' . $r->target);
+                break;
+            case 'acl-resource':
+                $emit('acl', 'resource:' . \CodeSurface\Snapshot\Key::segment($r->target));
+                break;
+            case 'cron-job':
+                $emit('cron', 'job:' . $r->target);
+                break;
+            case 'webapi-route':
+                $emit('webapi', 'rest:' . $r->target);
+                break;
+            case 'graphql-type':
+                $emit('graphql', 'type:' . $r->target);
+                break;
+            case 'graphql-field':
+                $emit('graphql', 'field:' . $r->target);
+                break;
+            case 'queue-topic':
+                foreach (['topic', 'publisher', 'broker'] as $type) {
+                    $emit('queue', "$type:" . \CodeSurface\Snapshot\Key::name($r->target));
+                }
+                break;
+            case 'db-table':
+                $emit('db-schema', 'table:' . $r->target);
+                break;
+            case 'db-column':
+                $emit('db-schema', 'column:' . $r->target);
                 break;
             case 'system-xml':
                 $emit('config', $r->target);

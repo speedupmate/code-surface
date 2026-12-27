@@ -7,7 +7,7 @@
 | Tree | `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` |
 | Format version | 1 |
 | Builder version | 1 |
-| Extractors | config 1, di 1, js-events 1, layout 1, magento-events 1, magewire 1, php-api 1, routes 1, templates 1 |
+| Extractors | acl 1, config 1, cron 1, db-schema 1, di 1, graphql 1, js-events 1, layout 1, magento-events 1, magewire 1, php-api 1, queue 1, routes 1, templates 1, webapi 1 |
 | Modules | `Acme_Dummy` (src) |
 | Requires | `acme/base ^1.0`, `php >=8.2` |
 | Excludes | `**/node_modules/**`, `**/tailwind/**`, `.github/**`, `.gitlab/**`, `Test/**`, `dev/**`, `src/Test/**`, `tests/**` |
@@ -15,16 +15,28 @@
 
 | Kind | Items | Diagnostics |
 |---|---|---|
+| acl | 1 |  |
 | config | 4 |  |
+| cron | 2 |  |
+| db-schema | 4 |  |
 | di | 5 |  |
+| graphql | 3 |  |
 | hyva-checkout | 0 |  |
 | js-events | 3 |  |
 | layout | 9 |  |
 | magento-events | 2 |  |
 | magewire | 5 |  |
 | php-api | 7 | parse_error 1 |
+| queue | 5 |  |
 | routes | 1 |  |
 | templates | 1 |  |
+| webapi | 1 |  |
+
+## acl
+
+### resource (1)
+
+- `Acme_Demo::things` parent=Magento_Backend::admin, title=Things — src/etc/acl.xml:5
 
 ## config
 
@@ -43,6 +55,34 @@
 ### section (1)
 
 - `acme` resource=Acme_Demo::config, show_in=[default, store, website], tab=acme — src/etc/adminhtml/system.xml:4
+
+## cron
+
+### group (1)
+
+- `acme` settings=[use_separate_process=1] — src/etc/cron_groups.xml:3
+
+### job (1)
+
+- `default/acme_clean` instance=Acme\Demo\Cron\Clean, method=execute, schedule=0 3 * * * — src/etc/crontab.xml:3
+
+## db-schema
+
+### column (1)
+
+- `acme_thing/thing_id` identity=true, type=int, unsigned=true — src/etc/db_schema.xml:5
+
+### constraint (1)
+
+- `acme_thing/PRIMARY` columns=[thing_id], type=primary — src/etc/db_schema.xml:6
+
+### index (1)
+
+- `acme_thing/ACME_THING_NAME` columns=[name], type=btree — src/etc/db_schema.xml:9
+
+### table (1)
+
+- `acme_thing` comment=Things, creates=true, engine=innodb, resource=default — src/etc/db_schema.xml:4
 
 ## di
 
@@ -65,6 +105,20 @@
 ### virtual-type (1)
 
 - `global/AcmeThingLogger` type=Monolog\Logger — src/etc/di.xml:8
+
+## graphql
+
+### field (1)
+
+- `AcmeThing/name` deprecated=Use title, type=String! — src/etc/schema.graphqls:2
+
+### type (1)
+
+- `AcmeThing` implements=[AcmeEntity], type=type — src/etc/schema.graphqls:1
+
+### value (1)
+
+- `AcmeKind/SHORT` — src/etc/schema.graphqls:5
 
 ## js-events
 
@@ -180,6 +234,28 @@
 
 - `Acme\Demo\Model\Thing::$name` default=null, has_default=true, type=?string, visibility=protected — src/Model/Thing.php:14
 
+## queue
+
+### binding (1)
+
+- `magento/acmeThing` destination=acme.thing, topic=acme.thing — src/etc/queue_topology.xml:4
+
+### broker (1)
+
+- `acme.thing` exchange=magento, queues=[acme.thing consumer=acme.thing], type=amqp — src/etc/queue.xml:3
+
+### consumer (1)
+
+- `acme.thing` handler=Acme\Demo\Model\Consumer::process, queue=acme.thing — src/etc/queue_consumer.xml:3
+
+### publisher (1)
+
+- `acme.thing` connections=[amqp exchange=magento] — src/etc/queue_publisher.xml:3
+
+### topic (1)
+
+- `acme.thing` handlers=[Acme\Demo\Model\Consumer::process], request=string — src/etc/communication.xml:3
+
 ## routes
 
 ### route (1)
@@ -191,3 +267,9 @@
 ### template (1)
 
 - `frontend/Acme_Demo::thing/view.phtml` calls=[$block->getThing, $escaper->escapeHtml], child_html=[acme.child], content_hash=0123456789abcdef, context_variables=[block, escaper], wire=[model=thing.name] — src/view/frontend/templates/thing/view.phtml:1
+
+## webapi
+
+### rest (1)
+
+- `GET/V1/acme/:id` class=Acme\Demo\Api\ThingInterface, method=get, resources=[Acme_Demo::things] — src/etc/webapi.xml:3

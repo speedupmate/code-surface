@@ -35,7 +35,9 @@ Findings link the affected line to the upstream change:
 - Gives AI agents exact knowledge of release changes through an MCP server.
 - Checks extensions and themes against the changes across releases and reports affected usages.
 - Rates each change as breaking, possibly breaking or additive, based on how your code uses it: call, override or reference.
-- Covers PHP APIs, `di.xml`, events, layout XML, templates, system configuration, routes, JavaScript events and Magewire components.
+- Answers what a version contains without downloading it: class, signature, event, layout block, template, database table or column, REST endpoint, cron job, with file and line.
+- Finds which of your own codebases use something, from one index with a branch per codebase.
+- Covers PHP APIs, `di.xml`, events, layout XML, templates, database schema, system configuration, routes, REST and GraphQL, cron jobs, permissions, message queues, JavaScript events and Magewire components.
 - Detects template overrides and changes.
 - Shows what your extensions need to update to be compatible.
 
@@ -106,6 +108,12 @@ php {code-surface-path}/bin/code-surface check {theme-path}
 
 Extensions are identified by `composer.json`, themes by `registration.php` and `theme.xml`. Each checked package gets a readable `check.md` and a machine-readable `check.json`; the command prints a summary and their paths.
 
+A check also reports problems in the extension itself: a version constraint in `composer.json` that does not allow the new version or its PHP versions, and Magewire update hooks that rely on the arguments or the return value of Magewire 1.
+
+When the sources are available, the report shows the code change behind each finding. A separate list, *Changed code to read*, names the functions that the extension overrides, intercepts or calls on its parent class and whose code changed while the signature did not. These are not counted as findings.
+
+It also lists the deprecated classes, methods and JavaScript functions the extension uses, with the replacement when the package names one. They still work, so they are not counted as findings, unless the checked version range is the one that deprecates them.
+
 By default, Magento core is checked from the installed release to the latest release of the same line. If the latest is already installed, the check covers the upgrade from the previous line instead.
 
 ### 4. Compare releases
@@ -165,6 +173,7 @@ Options for `check`:
 | `--no-core` | Skip Magento core and check Hyvä and Magewire packages only. |
 | `--package hyva-themes/magento2-theme-module` | Limit the check to one package. Magento core is skipped. |
 | `--from 1.4.12 --to 1.5.7` | Version range of that package. The default is the range the extension's `composer.json` allows. |
+| `--range hyva-themes/magento2-theme-module:1.3.24..1.5.7` | Version range of one package; repeat it for more packages. Also for a package the extension uses without requiring it. |
 | `--out {report-path}` | Report output folder. |
 
 Run `list` for all commands and `<command> --help` for their options, or see the [reference](docs/reference.md).
@@ -234,6 +243,20 @@ To update, pull the rule pack and repeat the `fetch` command.
 ### Index your codebase or your extensions
 
 A minimal rule pack is a single PHP file that names your packages. With it, code-surface reads the tagged releases from a Git clone, and can export them as an index to share with your team or your customers. See [creating a rule pack](docs/rule-packs.md#create-a-rule-pack) for the complete steps.
+
+### Index whole codebases
+
+With many private extensions, themes or projects, one question is often "which of them use this?". For that, code-surface can index each codebase into one private Git repository, on the branch `surface/<codebase>`. Whoever has that repository can search all of them without having any of the code:
+
+```bash
+# once per codebase, and again after changes; {codebase-repository} is a Git checkout or bare repository
+php {code-surface-path}/bin/code-surface codebase index {codebase-repository}
+
+# all codebases that use or declare something
+php {code-surface-path}/bin/code-surface codebase find LockManagerInterface
+```
+
+The index contains names, signatures and file positions, no source code. It still names private classes, so it is only written into a repository whose name ends in `private`. By default this is `surfaces_repo_private`. Codebases of another owner can go into a repository of their own (`--repo`); a search reads all private repositories in the folder of `surfaces_repo_private`. AI agents use the MCP tool `search_codebases`. See the [reference](docs/reference.md#indexes-of-codebases).
 
 ## Limitations
 

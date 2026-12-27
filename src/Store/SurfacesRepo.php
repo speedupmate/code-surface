@@ -135,14 +135,12 @@ final class SurfacesRepo
         return $this->index = $index;
     }
 
-    /** @return list<array{0: string, 1: string, 2: string}> repo, branch, commit of every branch of this generation */
+    /** @return list<array{0: string, 1: string, 2: string}> repo, branch, commit of every release branch */
     private function refs(): array
     {
         $refs = [];
         foreach ($this->available() as $repo) {
-            $git = new GitReader($repo);
-            foreach (array_filter(explode("\n", (string) $git->tryRun('for-each-ref', '--format=%(objectname) %(refname:short)', 'refs/heads/' . SurfacesBranch::PREFIX))) as $line) {
-                [$commit, $branch] = explode(' ', $line, 2);
+            foreach (SurfacesBranch::all(new GitReader($repo)) as $branch => $commit) {
                 $refs[] = [$repo, $branch, $commit];
             }
         }

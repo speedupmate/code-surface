@@ -9,7 +9,7 @@ namespace CodeSurface\Source;
  * the package's sources repo (without one, the surfaces repos): a fork clone (shop-square's Magewire, acme/magewire, newest tag 3.7.2) still
  * gives the installed 3.8.1. The tags are the clone's and the sources repo's together.
  */
-final class ClonePathSource implements VersionSource
+final class ClonePathSource implements VersionSource, CodeSearch
 {
     /** @var list<string>|null */
     private ?array $cloneTags = null;
@@ -32,6 +32,19 @@ final class ClonePathSource implements VersionSource
             return $this->fallback->file($tag, $path);
         }
         return (new GitReader($this->clone))->tryRun('show', "refs/tags/$tag:$path");
+    }
+
+    public function code(string $package, string $version, string $path): ?string
+    {
+        return $this->file($version, $path);
+    }
+
+    public function filesWith(string $package, string $version, string $word): array
+    {
+        if ($this->fromFallback($version)) {
+            return $this->fallback instanceof CodeSearch ? $this->fallback->filesWith($package, $version, $word) : [];
+        }
+        return (new GitReader($this->clone))->filesWith("refs/tags/$version", $word);
     }
 
     public function tags(): array

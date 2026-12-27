@@ -1,0 +1,7 @@
+<config><acl><resources>
+    <resource id="Core_Backend::admin">
+        <resource id="Acme_Demo::notes" title="Notes" sortOrder="10">
+            <resource id="Acme_Demo::delete" title="Delete notes"/>
+        </resource>
+    </resource>
+</resources></acl></config>

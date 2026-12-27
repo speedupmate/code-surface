@@ -6,6 +6,7 @@ namespace CodeSurface\Check;
 
 use CodeSurface\Diff\Usage as U;
 use CodeSurface\Extractor\ExtractionContext;
+use CodeSurface\Extractor\PhpApi\Signature;
 use CodeSurface\Extractor\Support\EventNames;
 use CodeSurface\Parse\Php\CallArgs;
 use CodeSurface\Parse\Php\ClassIndex;
@@ -44,11 +45,13 @@ final class PhpUsages
             }
             $out[] = new RawUsage($how, ltrim($target, '\\'), $u, $file, max(1, $n->getStartLine()), $extra);
         };
-        foreach ($php->phpFiles() as $file) {
+        foreach ([...$php->phpFiles(), ...$ctx->tree->filesMatching('~\.phtml$~')] as $file) {
             $parsed = $php->parse($file);
             if (!$parsed->ok()) {
                 continue;
             }
+            $template = str_ends_with($file, '.phtml');
+            $ignored = self::ignoredResults($parsed->stmts, $finder);
             foreach ($finder->findInstanceOf($parsed->stmts, Stmt\ClassLike::class) as $class) {
                 if ($class->namespacedName === null) {
                     continue;
@@ -57,21 +60,29 @@ final class PhpUsages
                 foreach ($class->getMethods() as $m) {
                     $methods[] = $m->name->toString();
                 }
+                $signatures = self::signatures($class, $index);
                 if ($class instanceof Stmt\Class_ && $class->extends !== null) {
-                    $add('extends', $class->extends->toString(), U::Override, $file, $class->extends, ['methods' => $methods]);
+                    $add('extends', $class->extends->toString(), U::Override, $file, $class->extends, ['methods' => $methods, 'signatures' => $signatures]);
                 }
                 $ifaces = $class instanceof Stmt\Class_ || $class instanceof Stmt\Enum_ ? $class->implements : ($class instanceof Stmt\Interface_ ? $class->extends : []);
                 foreach ($ifaces as $i) {
-                    $add('implements', $i->toString(), U::Override, $file, $i, ['methods' => $methods]);
+                    $add('implements', $i->toString(), U::Override, $file, $i, ['methods' => $methods, 'signatures' => $signatures]);
                 }
-                $this->members($class, $file, $add, $index, $ctx);
+                $this->members($class, $file, $add, $index, $ctx, $ignored);
+            }
+            if ($template) {
+                // a template is read as the body of one method, of a class that is not known: its variables get their types from
+                // `@var`, and from what they are assigned
+                $body = new Stmt\Class_('Template', ['stmts' => [new Stmt\ClassMethod('render', ['stmts' => $parsed->stmts])]]);
+                $body->namespacedName = new Node\Name('Template');
+                $this->members($body, $file, $add, $index, $ctx, $ignored);
             }
             $urlStrings = self::urlStrings($parsed->stmts, $finder);
             foreach ($finder->find($parsed->stmts, static fn (Node $n): bool => true) as $n) {
                 if ($n instanceof Expr\New_ && $n->class instanceof Node\Name && !in_array($n->class->toLowerString(), self::SPECIAL, true)) {
                     $add('new', $n->class->toString(), U::Call, $file, $n);
                 } elseif ($n instanceof Expr\StaticCall && $n->class instanceof Node\Name && $n->name instanceof Node\Identifier && !in_array($n->class->toLowerString(), self::SPECIAL, true)) {
-                    $add('static-call', $n->class->toString() . '::' . $n->name->toString(), U::Call, $file, $n);
+                    $add('static-call', $n->class->toString() . '::' . $n->name->toString(), U::Call, $file, $n, self::call($n, $ignored));
                 } elseif ($n instanceof Expr\ClassConstFetch && $n->class instanceof Node\Name && $n->name instanceof Node\Identifier && !in_array($n->class->toLowerString(), self::SPECIAL, true)) {
                     $c = $n->name->toLowerString() === 'class' ? $n->class->toString() : $n->class->toString() . '::' . $n->name->toString();
                     $add($n->name->toLowerString() === 'class' ? 'class-ref' : 'const', $c, U::Call, $file, $n);
@@ -86,12 +97,76 @@ final class PhpUsages
                     foreach (self::typeNames($type) as $t) {
                         $add('type-hint', $t, U::Call, $file, $n);
                     }
-                } elseif ($n instanceof Node\Scalar\String_) {
+                } elseif ($n instanceof Expr\MethodCall && $n->name instanceof Node\Identifier && ($table = self::table($n)) !== null) {
+                    $out[] = new RawUsage('db-table', $table, U::Reference, $file, $n->getStartLine());
+                } elseif (($named = self::named($n)) !== null) {
+                    $out[] = new RawUsage($named[0], $named[1], U::Reference, $file, $n->getStartLine());
+                } elseif ($n instanceof Node\Scalar\String_ && !$template) {
                     if (preg_match('~^[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+$~', $n->value) === 1) {
                         $out[] = new RawUsage('config-path', $n->value, U::Call, $file, $n->getStartLine(), isset($urlStrings[spl_object_id($n)]) ? ['url' => true] : []);
                     } elseif (preg_match('~^[A-Z][A-Za-z0-9]+_[A-Za-z0-9]+::[\w/.-]+\.phtml$~', $n->value) === 1) {
                         $out[] = new RawUsage('template-id', $n->value, U::Render, $file, $n->getStartLine());
                     }
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * A permission (`const ADMIN_RESOURCE = 'Vendor_Module::name'`, `isAllowed('Vendor_Module::name')`) or a queue topic (`publish('topic', …)`).
+     *
+     * @return array{0: string, 1: string}|null how and name
+     */
+    private static function named(Node $n): ?array
+    {
+        $permission = static fn (?Node $v): ?array => $v instanceof Node\Scalar\String_ && preg_match('~^\w+_\w+::\S+$~', $v->value) === 1 ? ['acl-resource', $v->value] : null;
+        if ($n instanceof Stmt\ClassConst) {
+            foreach ($n->consts as $c) {
+                if ($c->name->toString() === 'ADMIN_RESOURCE') {
+                    return $permission($c->value);
+                }
+            }
+        } elseif ($n instanceof Expr\MethodCall && $n->name instanceof Node\Identifier) {
+            $args = CallArgs::of($n);
+            $first = ($args[0] ?? null)?->value;
+            if (in_array($n->name->toLowerString(), ['isallowed', '_isallowed'], true)) {
+                return $permission($first);
+            }
+            if ($n->name->toLowerString() === 'publish' && count($args) > 1 && $first instanceof Node\Scalar\String_ && preg_match('~^[\w.-]+$~', $first->value) === 1) {
+                return ['queue-topic', $first->value];
+            }
+        }
+        return null;
+    }
+
+    /** The table a call names: `getTable('quote')`, `getTableName('quote')`, `setMainTable('quote')` and a resource model's `_init('quote', 'entity_id')`. */
+    private static function table(Expr\MethodCall $call): ?string
+    {
+        $args = CallArgs::of($call);
+        $first = ($args[0] ?? null)?->value;
+        $name = $call->name instanceof Node\Identifier ? $call->name->toLowerString() : '';
+        return $first instanceof Node\Scalar\String_ && preg_match('~^[a-z][a-z0-9_]+$~', $first->value) === 1
+            && (in_array($name, ['gettable', 'gettablename', 'setmaintable'], true) || ($name === '_init' && ($args[1] ?? null)?->value instanceof Node\Scalar\String_)) ? $first->value : null;
+    }
+
+    /**
+     * The methods a class has from the extension's own code: its own, those of its traits and of its parents.
+     *
+     * @return array<string, array<string, mixed>> name in lower case => attributes as in a php-api item
+     */
+    private static function signatures(Stmt\ClassLike $class, ClassIndex $index): array
+    {
+        $out = [];
+        $traits = static function (Stmt\ClassLike $node) use ($index): array {
+            $names = array_merge([], ...array_map(static fn (Stmt\TraitUse $t): array => $t->traits, $node->getTraitUses()));
+            return array_values(array_filter(array_map(static fn (Node\Name $n): ?Stmt\ClassLike => $index->get($n->toString())?->node, $names)));
+        };
+        $line = [$class, ...array_map(static fn (?\CodeSurface\Parse\Php\ClassInfo $c): ?Stmt\ClassLike => $c?->node, $index->ancestors((string) $class->namespacedName?->toString())['chain'])];
+        foreach (array_filter($line) as $node) {
+            foreach ([$node, ...$traits($node)] as $n) {
+                foreach ($n->getMethods() as $m) {
+                    $out[$m->name->toLowerString()] ??= Signature::of($m);
                 }
             }
         }
@@ -133,19 +208,144 @@ final class PhpUsages
         return $ids;
     }
 
-    /** Calls on $this and on typed variables, and what the rule packs find, inside one class. */
-    private function members(Stmt\ClassLike $class, string $file, callable $add, ClassIndex $index, ExtractionContext $ctx): void
+    /**
+     * Classes of the properties a class can use with `$this->`: its own and the non-private ones of its parents in the extension.
+     * The declared type, else the one of the constructor parameter the property is set from, else the docblock's.
+     *
+     * @return array<string, string>
+     */
+    private function propertyTypes(Stmt\ClassLike $class, ClassIndex $index, PhpParseService $php): array
     {
-        $fqcn = $class->namespacedName->toString();
-        $external = $index->ancestors($fqcn)['external'];
-        $propTypes = [];
-        foreach ($class->stmts as $s) {
-            if ($s instanceof Stmt\Property) {
-                foreach ($s->props as $p) {
-                    $propTypes[$p->name->toString()] = self::typeNames($s->type)[0] ?? null;
+        $out = [];
+        $self = $index->get((string) $class->namespacedName?->toString());
+        foreach ($self === null ? [] : [$self, ...$index->ancestors($self->fqcn)['chain']] as $c) {
+            $mine = $c->node === $class;
+            $declared = [];
+            $documented = [];
+            foreach ($c->node->getProperties() as $s) {
+                foreach ($mine || !$s->isPrivate() ? $s->props : [] as $p) {
+                    $declared[$p->name->toString()] = self::typeNames($s->type)[0] ?? null;
+                    $documented[$p->name->toString()] = $s->type === null ? $this->documentedType($s->getDocComment()?->getText(), $c, $php) : null;
+                }
+            }
+            $given = [];
+            $constructor = $c->node->getMethod('__construct');
+            foreach ($constructor === null ? [] : $constructor->params as $p) {
+                if (!$p->var instanceof Expr\Variable || !is_string($p->var->name)) {
+                    continue;
+                }
+                $given[$p->var->name] = self::typeNames($p->type)[0] ?? null;
+                if ($p->isPromoted() && ($mine || !$p->isPrivate())) {
+                    $declared[$p->var->name] = $given[$p->var->name];
+                }
+            }
+            $set = [];
+            foreach ((new NodeFinder())->findInstanceOf($constructor === null ? [] : $constructor->stmts ?? [], Expr\Assign::class) as $a) {
+                $value = $a->expr instanceof Expr\BinaryOp\Coalesce ? $a->expr->left : $a->expr;
+                if ($a->var instanceof Expr\PropertyFetch && $a->var->var instanceof Expr\Variable && $a->var->var->name === 'this'
+                    && $a->var->name instanceof Node\Identifier && $value instanceof Expr\Variable && is_string($value->name)) {
+                    $set[$a->var->name->toString()] ??= $given[$value->name] ?? null;
+                }
+            }
+            foreach ($declared as $name => $type) {
+                $out[$name] ??= $type ?? $set[$name] ?? $documented[$name] ?? null;
+            }
+        }
+        return array_filter($out);
+    }
+
+    /** The class a property's `@var` names, when it names one. */
+    private function documentedType(?string $doc, \CodeSurface\Parse\Php\ClassInfo $class, PhpParseService $php): ?string
+    {
+        if ($doc === null || preg_match('~@var\s+([^\s*]+)~', $doc, $m) !== 1) {
+            return null;
+        }
+        $namespace = str_contains($class->fqcn, '\\') ? substr($class->fqcn, 0, (int) strrpos($class->fqcn, '\\')) : '';
+        $classes = \CodeSurface\Parse\Php\DocTypes::classes(\CodeSurface\Parse\Php\DocTypes::resolve($m[1], $namespace, $this->usesOf($php, $class->file)));
+        return count($classes) === 1 ? $classes[0] : null;
+    }
+
+    /** @return array<string, string> class => its method that returns an object of the class it is given */
+    private function locators(): array
+    {
+        return $this->locators ??= \CodeSurface\Pack\Packs::merge(static fn (\CodeSurface\Pack\Pack $p): array => $p->locators());
+    }
+
+    /** @var array<string, string>|null */
+    private ?array $locators = null;
+
+    /** Calls whose result nothing uses. @return array<int, true> node ids */
+    private static function ignoredResults(array $stmts, NodeFinder $finder): array
+    {
+        $ids = [];
+        foreach ($finder->findInstanceOf($stmts, Stmt\Expression::class) as $s) {
+            $ids[spl_object_id($s->expr)] = true;
+        }
+        return $ids;
+    }
+
+    /**
+     * How a call uses the method: the number of arguments (null when they are unpacked or named) and whether it uses the result.
+     *
+     * @param array<int, true> $ignored
+     * @return array{args: ?int, result: bool}
+     */
+    private static function call(Node $n, array $ignored): array
+    {
+        if (!$n instanceof Expr\MethodCall && !$n instanceof Expr\NullsafeMethodCall && !$n instanceof Expr\StaticCall) {
+            return ['args' => null, 'result' => true];
+        }
+        $plain = array_filter($n->args, static fn (Node $a): bool => $a instanceof Node\Arg && !$a->unpack && $a->name === null);
+        return ['args' => count($plain) === count($n->args) ? count($n->args) : null, 'result' => !isset($ignored[spl_object_id($n)])];
+    }
+
+    /**
+     * Properties of `$this` that neither the class nor a parent of its own declares.
+     *
+     * @param list<?\CodeSurface\Parse\Php\ClassInfo> $line the class and its own parents
+     */
+    private function inheritedProperties(Stmt\ClassLike $class, string $external, array $line, string $file, callable $add): void
+    {
+        $declared = [];
+        foreach ($line as $c) {
+            if ($c === null) {
+                continue;
+            }
+            foreach ($c->node->getProperties() as $p) {
+                foreach ($p->props as $one) {
+                    $declared[$one->name->toString()] = true;
+                }
+            }
+            foreach ($c->node->getMethod('__construct')->params ?? [] as $p) {
+                if ($p->isPromoted() && $p->var instanceof Expr\Variable && is_string($p->var->name)) {
+                    $declared[$p->var->name] = true;
                 }
             }
         }
+        $ownName = static fn (Node $n): ?string => $n instanceof Expr\PropertyFetch && $n->var instanceof Expr\Variable && $n->var->name === 'this' && $n->name instanceof Node\Identifier ? $n->name->toString() : null;
+        $finder = new NodeFinder();
+        $written = [];
+        foreach ($finder->findInstanceOf($class->getMethods(), Expr\Assign::class) as $a) {
+            $written[(string) $ownName($a->var)] = true;
+        }
+        foreach ($finder->findInstanceOf($class->getMethods(), Expr\PropertyFetch::class) as $n) {
+            $name = $ownName($n);
+            if ($name !== null && !isset($declared[$name])) {
+                $add('inherited-property', "$external::$name", U::Call, $file, $n, ['written' => isset($written[$name])]);
+            }
+        }
+    }
+
+    /**
+     * Calls on $this and on typed variables, and what the rule packs find, inside one class.
+     *
+     * @param array<int, true> $ignored calls whose result nothing uses
+     */
+    private function members(Stmt\ClassLike $class, string $file, callable $add, ClassIndex $index, ExtractionContext $ctx, array $ignored): void
+    {
+        $fqcn = $class->namespacedName->toString();
+        $external = $index->ancestors($fqcn)['external'];
+        $propTypes = $this->propertyTypes($class, $index, $ctx->service(PhpParseService::class));
         $names = new EventNames($index);
         $packs = \CodeSurface\Pack\Packs::active();
         $packClass = new \CodeSurface\Pack\PhpClass($class, $external, $file, static fn (Expr $e): ?string => $names->resolve($e, $index->get($fqcn)), $add(...));
@@ -157,6 +357,9 @@ final class PhpUsages
             foreach ($c?->node->getMethods() ?? [] as $dm) {
                 $declared[$dm->name->toLowerString()] = true;
             }
+        }
+        if ($external !== null) {
+            $this->inheritedProperties($class, $external, [$index->get($fqcn), ...$index->ancestors($fqcn)['chain']], $file, $add);
         }
         $php = $ctx->service(PhpParseService::class);
         foreach ($class->getMethods() as $m) {
@@ -225,6 +428,10 @@ final class PhpUsages
                         && array_filter($recv, static fn (string $r): bool => (bool) preg_match('~ObjectManager(Interface)?$~', $r)) !== []) {
                         return [$arg->class->toString()];
                     }
+                    if ($arg instanceof Expr\ClassConstFetch && $arg->class instanceof Node\Name && $arg->name instanceof Node\Identifier && $arg->name->toLowerString() === 'class'
+                        && array_filter($recv, fn (string $r): bool => strtolower($this->locators()[ltrim($r, '\\')] ?? '') === $name) !== []) {
+                        return [$arg->class->toString()];
+                    }
                     $out = [];
                     foreach ($recv as $r) {
                         if ($own($r)) {
@@ -269,9 +476,6 @@ final class PhpUsages
                 if ($p->var instanceof Expr\Variable && is_string($p->var->name)) {
                     $types = self::typeNames($p->type);
                     $varTypes[$p->var->name] = $types;
-                    if ($p->isPromoted()) {
-                        $propTypes[$p->var->name] = $types[0] ?? null;
-                    }
                 }
             }
             // an after-plugin's $result is what the intercepted method returns: after<Method>(Subject $subject, $result)
@@ -310,7 +514,7 @@ final class PhpUsages
                 return null;
             };
             $namespace = str_contains($fqcn, '\\') ? substr($fqcn, 0, (int) strrpos($fqcn, '\\')) : '';
-            $uses = self::usesOf($php, $file);
+            $uses = $this->usesOf($php, $file);
             $nodes = (new NodeFinder())->find($m->stmts ?? [], static fn (Node $n): bool => $n instanceof Expr\Assign || $n instanceof Expr\MethodCall
                 || $n instanceof Expr\NullsafeMethodCall || $n instanceof Stmt\Catch_ || $n instanceof Stmt\Foreach_ || $n instanceof Expr\Closure
                 || $n instanceof Expr\ArrowFunction || ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && isset(self::CALLBACK_ELEMENT[$n->name->toLowerString()]))
@@ -318,7 +522,8 @@ final class PhpUsages
             foreach ($nodes as $n) {
                 if ($n instanceof Stmt && !$n instanceof Stmt\Catch_ && !$n instanceof Stmt\Foreach_ || ($n instanceof Stmt\Foreach_ && $n->getDocComment() !== null)) {
                     // inline `/** @var X $name */`
-                    foreach (\CodeSurface\Parse\Php\DocTypes::varTags($n->getDocComment()?->getText()) as $var => $type) {
+                    $docs = implode("\n", array_map(static fn (\PhpParser\Comment $c): string => $c instanceof \PhpParser\Comment\Doc ? $c->getText() : '', $n->getComments()));
+                    foreach (\CodeSurface\Parse\Php\DocTypes::varTags($docs) as $var => $type) {
                         $resolved = \CodeSurface\Parse\Php\DocTypes::resolve($type, $namespace, $uses);
                         $varTypes[$var] = \CodeSurface\Parse\Php\DocTypes::classes($resolved);
                         $varElems[$var] = \CodeSurface\Parse\Php\DocTypes::elements($resolved);
@@ -418,14 +623,14 @@ final class PhpUsages
                         }
                     }
                     if ($external !== null && !isset($declared[strtolower($method)])) {
-                        $add('inherited-call', "$external::$method", U::Call, $file, $n);
+                        $add('inherited-call', "$external::$method", U::Call, $file, $n, self::call($n, $ignored));
                     }
                     continue;
                 }
                 $types = $exprType($recv);
                 if ($types !== null && $types !== []) {
                     foreach ($types as $type) {
-                        $add('instance-call', "$type::$method", U::Call, $file, $n);
+                        $add('instance-call', "$type::$method", U::Call, $file, $n, self::call($n, $ignored));
                     }
                     continue;
                 }
@@ -608,16 +813,16 @@ final class PhpUsages
     public array $untyped = [];
 
     /** @var array<string, array<string, string>> file => `use` imports */
-    private static array $usesCache = [];
+    private array $usesCache = [];
 
     /** @return array<string, string> */
-    private static function usesOf(PhpParseService $php, string $file): array
+    private function usesOf(PhpParseService $php, string $file): array
     {
-        if (!isset(self::$usesCache[$file])) {
+        if (!isset($this->usesCache[$file])) {
             $parsed = $php->parse($file);
-            self::$usesCache[$file] = $parsed->ok() ? \CodeSurface\Parse\Php\DocTypes::uses($parsed->stmts) : [];
+            $this->usesCache[$file] = $parsed->ok() ? \CodeSurface\Parse\Php\DocTypes::uses($parsed->stmts) : [];
         }
-        return self::$usesCache[$file];
+        return $this->usesCache[$file];
     }
 
     /**
@@ -652,7 +857,7 @@ final class PhpUsages
                 $elements = [];
                 $tag = \CodeSurface\Parse\Php\DocTypes::returnTag($dm->getDocComment()?->getText());
                 if ($tag !== null) {
-                    $resolved = \CodeSurface\Parse\Php\DocTypes::resolve($tag, $namespace, self::usesOf($php, $c->file));
+                    $resolved = \CodeSurface\Parse\Php\DocTypes::resolve($tag, $namespace, $this->usesOf($php, $c->file));
                     if ($classes === []) {
                         foreach (\CodeSurface\Parse\Php\DocTypes::classes($resolved) as $dc) {
                             $classes[] = in_array(strtolower($dc), ['self', 'static'], true) ? $declaring : $dc;

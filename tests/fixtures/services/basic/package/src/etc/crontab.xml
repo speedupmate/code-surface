@@ -1,0 +1,8 @@
+<config>
+    <group id="default">
+        <job name="acme_clean" instance="\Acme\Demo\Cron\Clean" method="execute"><schedule>0 3 * * *</schedule></job>
+        <job name="acme_send" instance="Acme\Demo\Cron\Send" method="run"><config_path>acme/send/schedule</config_path></job>
+        <job name="core_job" instance="Core\Sales\Cron\Clean" method="execute"/>
+        <job name="" instance="Acme\Demo\Cron\Nameless" method="execute"/>
+    </group>
+</config>

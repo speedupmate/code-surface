@@ -29,6 +29,12 @@ final class RuleBook implements Classifier
         'config' => ['call', 'reference'],
         'di' => ['override', 'reference'],
         'routes' => ['override', 'reference'],
+        'db-schema' => ['override', 'reference'],
+        'acl' => ['override', 'reference'],
+        'cron' => ['override', 'reference'],
+        'graphql' => ['override', 'reference'],
+        'queue' => ['override', 'reference'],
+        'webapi' => ['override', 'reference'],
     ];
 
     /** @var array<string, KindRules> */
@@ -57,6 +63,12 @@ final class RuleBook implements Classifier
             'config' => new ConfigRules(),
             'di' => new DiRules(),
             'routes' => new RoutesRules(),
+            'db-schema' => new DbSchemaRules(),
+            'acl' => new AclRules(),
+            'cron' => new CronRules(),
+            'graphql' => new GraphQlRules(),
+            'queue' => new QueueRules(),
+            'webapi' => new WebApiRules(),
         ] + Packs::merge(static fn (Pack $p): array => $p->rules()), new PackageRules());
     }
 

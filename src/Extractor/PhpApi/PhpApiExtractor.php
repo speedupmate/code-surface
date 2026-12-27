@@ -26,7 +26,7 @@ use PhpParser\NodeFinder;
  */
 final class PhpApiExtractor implements Extractor
 {
-    public const VERSION = 5; // 5: native types over 200 characters as the list of their union members (b9); 2: @method members (b5); 3: doc_return_type from @return (b6); 4: element types kept, doc type also for array/iterable returns (b8)
+    public const VERSION = 6; // 6: @deprecated only as a tag of its own, with its continuation lines and @see (b12); 5: native types over 200 characters as the list of their union members (b9); 2: @method members (b5); 3: doc_return_type from @return (b6); 4: element types kept, doc type also for array/iterable returns (b8)
 
     private CanonicalPrinter $printer;
     private ExtractorRef $ref;

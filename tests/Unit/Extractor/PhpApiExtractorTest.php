@@ -20,6 +20,7 @@ final class PhpApiExtractorTest extends GoldenTestCase
 
         $init = $items['method:Acme\\PhpApi\\Model\\AbstractThing::init']->attributes;
         self::assertSame('since 2.0, use start()', $init['deprecated']);
+        self::assertNull($items['method:Acme\\PhpApi\\Model\\AbstractThing::reference']->attributes['deprecated'], 'a deprecated parameter');
         self::assertSame('{"by_ref":false,"default":"null","name":"callback","promoted":null,"type":"?callable","variadic":false}', CanonicalJson::encodeCompact($init['params'][0]));
         $ref = $items['method:Acme\\PhpApi\\Model\\AbstractThing::reference']->attributes;
         self::assertTrue($ref['abstract']);

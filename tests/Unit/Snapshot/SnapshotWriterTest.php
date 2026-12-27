@@ -44,7 +44,7 @@ final class SnapshotWriterTest extends TestCase
             ['builder_version', 'counts', 'diagnostics', 'extractors', 'format_version', 'items', 'package', 'selection', 'source'],
             array_keys($decoded),
         );
-        self::assertCount(10, $decoded['counts']);
+        self::assertCount(16, $decoded['counts']);
         self::assertStringNotContainsString(sys_get_temp_dir(), $json);
         self::assertStringNotContainsString('/var/www', $json);
     }

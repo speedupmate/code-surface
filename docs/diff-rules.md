@@ -142,6 +142,8 @@ Each rule has an id `<kind>.<item type>.<what>`, impacts per usage, and the item
 | `js-events.api.removed` | path with role `defined` removed, or `defined` dropped from `roles` | breaking | additive | breaking |
 | `js-events.api.defined-added` | `defined` added to `roles` | additive | additive | additive |
 | `js-events.api.used-only-changed` | only `used` role changes, or a used-only path removed | additive | additive | additive |
+| `js-events.api.deprecated` | `deprecated` null → set, from a `@deprecated` comment directly above the member or on its line | possibly-breaking | additive | possibly-breaking |
+| `js-events.api.doc-changed` | `deprecated` removed or reworded | additive | additive | additive |
 | `js-events.api.root-unscanned` | key missing on one side whose root was not scanned there: the header diagnostic `js-events.api_root_unscanned:<root>`, or configured API bundles that define no path under the root (readable bundles); not an item, listed under `unscanned` | n/a | n/a | n/a |
 
 ### `magento-events`
@@ -194,6 +196,77 @@ Added in generation b7. A `reference` is a URL to the route (`setPath('checkout/
 | `routes.route.id-changed` | the route id behind a frontName changed | possibly-breaking | breaking |
 | `routes.route.router-changed` | the router (`standard`, `admin`) changed | possibly-breaking | possibly-breaking |
 | `routes.route.modules-changed` | the modules serving the route or their order changed | additive | possibly-breaking |
+
+### `db-schema`
+
+Added in generation b13. A `reference` is a table a class names (`getTable('quote')`) or a foreign key of the extension; an `override` is an extension that adds its own part to the table in its `db_schema.xml`.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `db-schema.table.added` / `column.added` / `index.added` | as named | additive | additive |
+| `db-schema.table.removed` / `column.removed` | the package no longer declares it | breaking | breaking |
+| `db-schema.table.changed` / `column.changed` / `constraint.changed` | an attribute changed: type, size, nullable, default, columns | possibly-breaking | possibly-breaking |
+| `db-schema.constraint.added` | a new key or foreign key can refuse rows | possibly-breaking | possibly-breaking |
+| `db-schema.constraint.removed` / `index.removed` | as named | possibly-breaking | additive |
+| `db-schema.index.changed` | as named | additive | additive |
+| `db-schema.comment-changed` | the comment of any of them | additive | additive |
+
+### `cron`
+
+Added in generation b14, like the four kinds below. An `override` is an extension that declares a job or group of the package again in its own `crontab.xml` or `cron_groups.xml`.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `cron.job.added` / `group.added` | as named | additive | additive |
+| `cron.job.removed` / `group.removed` | as named | possibly-breaking | possibly-breaking |
+| `cron.job.changed` | another class or method runs | possibly-breaking | possibly-breaking |
+| `cron.job.schedule-changed` | the schedule or the setting it is read from | additive | additive |
+| `cron.group.changed` | a setting of the group | additive | additive |
+
+### `webapi`
+
+REST endpoints of `webapi.xml`. An `override` is an extension that declares the same method and URL. Requests in templates and JavaScript are not found, so read removed endpoints in the comparison itself.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `webapi.rest.added` | as named | additive | additive |
+| `webapi.rest.removed` | as named | breaking | breaking |
+| `webapi.rest.service-changed` | another class or method serves it | possibly-breaking | possibly-breaking |
+| `webapi.rest.resources-changed` | another permission is needed | possibly-breaking | possibly-breaking |
+| `webapi.rest.changed` | forced parameters, `secure`, SOAP operation | possibly-breaking | possibly-breaking |
+
+### `graphql`
+
+`schema.graphqls`. A `reference` is a type an extension's schema uses; an `override` is an extension that adds to a type or declares a field again.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `graphql.type.added` / `field.added` / `value.added` | as named | additive | additive |
+| `graphql.type.removed` / `field.removed` / `value.removed` | as named | breaking | breaking |
+| `graphql.type.changed` / `field.changed` | type, arguments, default, interfaces, members | possibly-breaking | possibly-breaking |
+| `graphql.type.resolver-changed` / `field.resolver-changed` | another class resolves it | possibly-breaking | additive |
+| `graphql.type.deprecated-changed` / `field.deprecated-changed` / `value.deprecated-changed` | as named | additive | additive |
+
+### `acl`
+
+Permissions of `acl.xml`. A `reference` is a permission an extension asks for (`ADMIN_RESOURCE`, `isAllowed()`, `webapi.xml`, menu, settings, layout, UI components) or puts its own under.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `acl.resource.added` | as named | additive | additive |
+| `acl.resource.removed` | as named | breaking | breaking |
+| `acl.resource.changed` | another parent, or disabled | possibly-breaking | possibly-breaking |
+| `acl.resource.title-changed` | as named | additive | additive |
+
+### `queue`
+
+Message queues. A `reference` is a topic an extension publishes to or binds; an `override` is an entry of the package it declares again.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `queue.topic.added` / `consumer.added` / `publisher.added` / `binding.added` / `broker.added` | as named | additive | additive |
+| `queue.topic.removed` / `consumer.removed` / `publisher.removed` / `binding.removed` / `broker.removed` | as named | breaking | breaking |
+| `queue.topic.changed` / `consumer.changed` / `publisher.changed` / `binding.changed` / `broker.changed` | any attribute | possibly-breaking | possibly-breaking |
 
 ### Package block
 
