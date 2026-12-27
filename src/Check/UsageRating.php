@@ -39,7 +39,7 @@ final class UsageRating
      */
     public function rate(array $item, Usage $u): array
     {
-        [$severity, $reason] = $this->callers->rate($item, $u->usage);
+        [$severity, $reason] = $this->callers->rate($item, $u->usage, $u->call['args'] ?? null);
         foreach (\CodeSurface\Pack\Packs::active() as $pack) {
             $own = $pack->usageRating($item, $u, $this->new);
             if ($own !== null) {
@@ -58,10 +58,13 @@ final class UsageRating
             return $now !== null && $now !== $rest ? [$severity, "now named $now: only the case differs, but the class is loaded from a file of that name"] : [$severity, $reason];
         }
         $magic = ($item['before']['attributes']['magic'] ?? false) === true || ($item['after']['attributes']['magic'] ?? false) === true;
-        if ($u->receiver === null || $magic || !in_array($type, ['method', 'const', 'case'], true)) {
+        if ($u->receiver === null || $magic || !in_array($type, ['method', 'const', 'case', 'property'], true)) {
             return [$severity, $reason];
         }
         $name = substr($rest, (int) strrpos($rest, '::') + 2);
+        if ($type === 'property') {
+            return $item['change'] === 'removed' ? $this->property($u, ltrim($name, '$'), $severity, $reason) : [$severity, $reason];
+        }
         if ($type !== 'method') {
             return $item['change'] === 'removed' ? $this->movedConst($u->receiver, $name) ?? $this->unknownLine($u->receiver, $severity, $reason) : [$severity, $reason];
         }
@@ -80,6 +83,19 @@ final class UsageRating
     {
         $now = $this->new->member($class, $name, 'const');
         return $now === null ? null : ['additive', 'still there, now declared as ' . self::member($now)];
+    }
+
+    /** @return array{0: string, 1: ?string} */
+    private function property(Usage $u, string $name, string $severity, ?string $reason): array
+    {
+        $now = $this->new->member((string) $u->receiver, $name, 'property');
+        if ($now !== null) {
+            return ['additive', 'still there, now declared as ' . self::member($now)];
+        }
+        if ($severity === 'breaking' && ($u->call['written'] ?? false)) {
+            return ['possibly-breaking', 'the extension sets it itself: PHP then creates the property, which is deprecated since PHP 8.2'];
+        }
+        return $this->unknownLine((string) $u->receiver, $severity, $reason);
     }
 
     /** A removed member of a class whose line leads out of the checked packages may still be inherited. @return array{0: string, 1: ?string} */
@@ -104,12 +120,17 @@ final class UsageRating
         if (($u->call['args'] ?? null) !== null) {
             $before['params'] = array_slice($before['params'], 0, $u->call['args']);
         }
+        // the last arguments of a call may have no parameter any more: PHP ignores them
+        $left = CallerAwareRating::lastRemoved($before['params'], $now['attributes']['params'] ?? null);
+        if ($left !== null) {
+            $before['params'] = array_slice($before['params'], 0, $left);
+        }
         if (($u->call['result'] ?? true) === false) {
             $before['return_type'] = null;
         }
         [$fits, $why, $part] = $this->fit->fits(['final' => false] + $now['attributes'], $before);
         if ($fits === true || ($part === 'visibility' && $u->how === 'inherited-call')) {
-            return ['additive', $where];
+            return $left === null ? ['additive', $where] : ['possibly-breaking', "$where; PHP ignores the extra argument, the method no longer uses it"];
         }
         return [$fits === false && in_array($part, ['params', 'static', 'visibility'], true) ? 'breaking' : 'possibly-breaking', "$where; before, $why"];
     }

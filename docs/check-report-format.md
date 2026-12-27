@@ -80,7 +80,7 @@ Core reports are separate check.json files per module or framework part (`magent
 | Field | Panel use |
 |---|---|
 | `usage.file`, `usage.line` | Link into the repository: `src/view/frontend/layout/default.xml:15`. |
-| `usage.how`, `usage.usage`, `usage.kind`, `usage.key`, `usage.package` | What the extension does: `how` such as `extends`, `inherited-call`, `layout-reference`, `observer`, `overrides-method`, `template-override` (a theme's copy of a template; `item` is the original); `usage` one of `call`, `override`, `reference`, `listen`, `render`. Show as-is; new values can appear. |
+| `usage.how`, `usage.usage`, `usage.kind`, `usage.key`, `usage.package` | What the extension does: `how` such as `extends`, `inherited-call`, `inherited-property`, `layout-reference`, `observer`, `overrides-method`, `template-override` (a theme's copy of a template; `item` is the original); `usage` one of `call`, `override`, `reference`, `listen`, `render`. Show as-is; new values can appear. |
 | `item.kind`, `item.key` | What changed in the package, for example `layout` and `element:frontend/default/referenceContainer:magewire.plugin.scripts`. |
 | `change` | `added`, `removed` or `changed`. |
 | `severity` | `breaking`, `possibly-breaking` or `additive`. Sort rows by this first. |

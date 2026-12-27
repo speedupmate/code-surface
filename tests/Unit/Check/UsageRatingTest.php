@@ -64,12 +64,47 @@ final class UsageRatingTest extends TestCase
 
         $f = $this->check($ext, $old, $new, [$base]);
         self::assertSame(['additive', 'still there, now declared as Acme\\Base\\Model::save'], $f["method:$c::save src/Model/Own.php:4"]);
-        self::assertSame('breaking', $f["method:$c::load src/Model/Own.php:5"][0], 'passes the parameter that is gone');
-        self::assertStringEndsWith('before, it has a parameter $force', $f["method:$c::load src/Model/Own.php:5"][1]);
+        self::assertSame('possibly-breaking', $f["method:$c::load src/Model/Own.php:5"][0], 'passes the parameter that is gone');
+        self::assertStringEndsWith('PHP ignores the extra argument, the method no longer uses it', $f["method:$c::load src/Model/Own.php:5"][1]);
         self::assertSame('additive', $f["method:$c::load src/Model/Own.php:6"][0], 'does not pass it');
         self::assertSame('possibly-breaking', $f["method:$c::find src/Model/Own.php:7"][0], 'uses the result, which is another class now');
         self::assertSame('additive', $f["method:$c::find src/Model/Own.php:9"][0], 'ignores the result');
         self::assertSame(['breaking', null], $f["method:$c::gone src/Model/Own.php:9"]);
+    }
+
+    /** The last parameter of a method is gone: only an argument in the middle moves the others. */
+    public function testRemovedParameterOfACalledMethod(): void
+    {
+        $ext = $this->extension(['Model/Own.php' => 'class Own { public function run(\Acme\Pkg\Item $i) {
+            $i->last(1, 2);
+            $i->last(1);
+            $i->first(1, 2);
+        } }']);
+        $c = 'Acme\\Pkg\\Item';
+        $f = $this->check($ext, [['php-api', "class:$c", S::klass()], ['php-api', "method:$c::last", S::method([S::param('a'), S::param('b')])], ['php-api', "method:$c::first", S::method([S::param('a'), S::param('b')])]],
+            [['php-api', "class:$c", S::klass()], ['php-api', "method:$c::last", S::method([S::param('a')])], ['php-api', "method:$c::first", S::method([S::param('b')])]]);
+        self::assertSame(['possibly-breaking', 'additive', 'breaking'], [$f["method:$c::last src/Model/Own.php:3"][0], $f["method:$c::last src/Model/Own.php:4"][0], $f["method:$c::first src/Model/Own.php:5"][0]]);
+    }
+
+    public function testInheritedProperties(): void
+    {
+        $ext = $this->extension(['Model/Own.php' => 'class Own extends \Acme\Pkg\Item {
+            private $mine;
+            public function run() {
+                $this->session->get();
+                $this->mine = $this->kept;
+                $this->flag = true;
+                return $this->moved;
+            }
+        }']);
+        $c = 'Acme\\Pkg\\Item';
+        $p = ['api' => false, 'default' => null, 'deprecated' => null, 'has_default' => false, 'hooks' => [], 'readonly' => false, 'static' => false, 'type' => null, 'visibility' => 'protected'];
+        $old = [['php-api', "class:$c", S::klass(['Acme\\Pkg\\Base'])], ['php-api', 'class:Acme\\Pkg\\Base', S::klass()]];
+        $names = static fn (string $class, string ...$names): array => array_map(static fn (string $n): array => ['php-api', "property:$class::\$$n", $p], $names);
+        $f = $this->check($ext, [...$old, ...$names($c, 'session', 'mine', 'kept', 'flag', 'moved')], [...$old, ...$names($c, 'kept'), ...$names('Acme\\Pkg\\Base', 'moved')]);
+        ksort($f);
+        self::assertSame(["property:$c::\$flag src/Model/Own.php:7", "property:$c::\$moved src/Model/Own.php:8", "property:$c::\$session src/Model/Own.php:5"], array_keys($f));
+        self::assertSame(['possibly-breaking', 'additive', 'breaking'], array_column($f, 0));
     }
 
     /** The package a member may be inherited from is added to the check. */

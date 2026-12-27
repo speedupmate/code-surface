@@ -20,7 +20,7 @@ use CodeSurface\Pack\Packs;
  */
 final class UnmatchedClassifier
 {
-    public const CLASS_HOWS = ['extends', 'implements', 'plugin', 'inherited-call', 'static-call', 'instance-call', 'const', 'new', 'type-hint', 'class-ref', 'preference', 'di-type', 'di-object', 'virtual-type', 'layout-class', 'layout-argument', 'di-argument', 'chained-call'];
+    public const CLASS_HOWS = ['extends', 'implements', 'plugin', 'inherited-call', 'inherited-property', 'static-call', 'instance-call', 'const', 'new', 'type-hint', 'class-ref', 'preference', 'di-type', 'di-object', 'virtual-type', 'layout-class', 'layout-argument', 'di-argument', 'chained-call'];
     private const SPECIAL = ['self', 'static', 'parent', 'array', 'string', 'int', 'bool', 'float', 'mixed', 'void', 'null', 'callable', 'iterable', 'object', 'never', 'false', 'true'];
 
     /** @var array<string, true> */

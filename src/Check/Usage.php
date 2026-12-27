@@ -14,7 +14,7 @@ use CodeSurface\Snapshot\Obj;
 final class Usage
 {
     public const HOWS = ['extends', 'implements', 'overrides-method', 'plugin', 'preference', 'di-type', 'di-argument', 'di-object', 'virtual-type',
-        'new', 'static-call', 'const', 'class-ref', 'type-hint', 'instance-call', 'inherited-call', 'observer', 'layout-handle',
+        'new', 'static-call', 'const', 'class-ref', 'type-hint', 'instance-call', 'inherited-call', 'inherited-property', 'observer', 'layout-handle',
         'layout-reference', 'layout-template', 'template-override', 'layout-class', 'layout-argument', 'layout-update', 'template-id', 'browser-listen',
         'browser-dispatch', 'js-api', 'config-path', 'system-xml', 'chained-call', 'url-route', 'routes-xml'];
 
@@ -32,7 +32,7 @@ final class Usage
         public readonly ?array $own = null,
         /** @var array<string, array<string, mixed>> the plugin's methods for this one: beforeX, aroundX, afterX => attributes */
         public readonly array $plugin = [],
-        /** @var array{args: ?int, result: bool}|null for a call: the number of arguments, and whether the result is used */
+        /** @var array{args?: ?int, result?: bool, written?: bool}|null for a call: the number of arguments, and whether the result is used */
         public readonly ?array $call = null,
         /** @var array{area: string, handles: list<string>}|null for a layout reference: the area and handles of its file */
         public readonly ?array $layout = null,

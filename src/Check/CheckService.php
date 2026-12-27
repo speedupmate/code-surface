@@ -493,7 +493,7 @@ final class CheckService
 
     /** Usages that name a package's code; a layout handle or an event name can belong to any package. */
     private const NAMES_CODE = ['extends', 'implements', 'plugin', 'preference', 'di-type', 'di-argument', 'di-object', 'new', 'static-call', 'const', 'class-ref', 'type-hint', 'instance-call',
-        'inherited-call', 'chained-call', 'layout-class', 'layout-argument', 'layout-template', 'template-id', 'template-override'];
+        'inherited-call', 'inherited-property', 'chained-call', 'layout-class', 'layout-argument', 'layout-template', 'template-id', 'template-override'];
 
     /** Packages the extension uses without requiring them: checked when their versions are known, else named in the answer. */
     private function addUsed(CheckRun $run): void
@@ -847,6 +847,11 @@ final class CheckService
             } elseif (in_array($r->how, ['inherited-call', 'instance-call', 'static-call'], true)) {
                 [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
                 if ($chain->known($c) && $chain->member($c, $m, 'method') === [] && $chain->implementorMember($c, $m) === []) {
+                    $needs = $chain->missing($c);
+                }
+            } elseif ($r->how === 'inherited-property') {
+                [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
+                if ($chain->known($c) && $chain->member($c, $m, 'property') === []) {
                     $needs = $chain->missing($c);
                 }
             } elseif (in_array($r->how, ['extends', 'plugin'], true) && $chain->known($r->target)) {

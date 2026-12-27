@@ -171,7 +171,7 @@ final class Checker
             if (isset($this->keys["$kind|$key"])) {
                 $out[] = new Usage($package, $kind, $key, $usage ?? $r->usage, $r->file, $r->line, $how ?? $r->how, $receiver,
                     $method === null ? null : ($r->extra['signatures'][strtolower($method)] ?? null), $method === null ? [] : ($r->extra['listeners'][$method] ?? []),
-                    array_key_exists('args', $r->extra) ? ['args' => $r->extra['args'], 'result' => $r->extra['result']] : null,
+                    array_key_exists('args', $r->extra) ? ['args' => $r->extra['args'], 'result' => $r->extra['result']] : (isset($r->extra['written']) ? ['written' => $r->extra['written']] : null),
                     isset($r->extra['handles']) ? ['area' => $r->extra['area'], 'handles' => $r->extra['handles']] : null);
             }
         };
@@ -245,6 +245,13 @@ final class Checker
                 }
                 if (!$found && isset($this->keys["php-api|class:$c"])) {
                     $out[] = new Usage($package, 'php-api', "{$prefixes[0]}:$c::$m", $r->usage, $r->file, $r->line, $r->how);
+                }
+                break;
+            case 'inherited-property':
+                [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
+                $c = $class($c);
+                foreach ($this->member($c, $m, 'property') as $k) {
+                    $emit('php-api', $k, receiver: $c);
                 }
                 break;
             case 'chained-call':

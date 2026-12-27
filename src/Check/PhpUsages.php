@@ -259,6 +259,43 @@ final class PhpUsages
     }
 
     /**
+     * Properties of `$this` that neither the class nor a parent of its own declares.
+     *
+     * @param list<?\CodeSurface\Parse\Php\ClassInfo> $line the class and its own parents
+     */
+    private function inheritedProperties(Stmt\ClassLike $class, string $external, array $line, string $file, callable $add): void
+    {
+        $declared = [];
+        foreach ($line as $c) {
+            if ($c === null) {
+                continue;
+            }
+            foreach ($c->node->getProperties() as $p) {
+                foreach ($p->props as $one) {
+                    $declared[$one->name->toString()] = true;
+                }
+            }
+            foreach ($c->node->getMethod('__construct')->params ?? [] as $p) {
+                if ($p->isPromoted() && $p->var instanceof Expr\Variable && is_string($p->var->name)) {
+                    $declared[$p->var->name] = true;
+                }
+            }
+        }
+        $ownName = static fn (Node $n): ?string => $n instanceof Expr\PropertyFetch && $n->var instanceof Expr\Variable && $n->var->name === 'this' && $n->name instanceof Node\Identifier ? $n->name->toString() : null;
+        $finder = new NodeFinder();
+        $written = [];
+        foreach ($finder->findInstanceOf($class->getMethods(), Expr\Assign::class) as $a) {
+            $written[(string) $ownName($a->var)] = true;
+        }
+        foreach ($finder->findInstanceOf($class->getMethods(), Expr\PropertyFetch::class) as $n) {
+            $name = $ownName($n);
+            if ($name !== null && !isset($declared[$name])) {
+                $add('inherited-property', "$external::$name", U::Call, $file, $n, ['written' => isset($written[$name])]);
+            }
+        }
+    }
+
+    /**
      * Calls on $this and on typed variables, and what the rule packs find, inside one class.
      *
      * @param array<int, true> $ignored calls whose result nothing uses
@@ -279,6 +316,9 @@ final class PhpUsages
             foreach ($c?->node->getMethods() ?? [] as $dm) {
                 $declared[$dm->name->toLowerString()] = true;
             }
+        }
+        if ($external !== null) {
+            $this->inheritedProperties($class, $external, [$index->get($fqcn), ...$index->ancestors($fqcn)['chain']], $file, $add);
         }
         $php = $ctx->service(PhpParseService::class);
         foreach ($class->getMethods() as $m) {
