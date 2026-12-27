@@ -9,6 +9,7 @@ use CodeSurface\Build\BuildPipeline;
 use CodeSurface\Check\CheckService;
 use CodeSurface\App\AppContext;
 use CodeSurface\App\DiffServiceFactory;
+use CodeSurface\Core\CorePackages;
 use CodeSurface\Extractor\DefaultExtractors;
 use CodeSurface\Package\PackageConfig;
 use CodeSurface\Source\LocalCloneSource;
@@ -54,7 +55,7 @@ final class Tools
         $ver = ['type' => 'string', 'description' => 'A tag (3.0.2) or a short version (3.0, 1.3, 3): the newest stable tag of that line'];
         $query = ['type' => 'string', 'description' => 'Words that must all occur in the item key (case-insensitive), e.g. "place order"'];
         return [
-            ['name' => 'list_versions', 'description' => 'Packages, snapshot versions and diffs in the store (current generation); with_tags adds the versions the source has.',
+            ['name' => 'list_versions', 'description' => 'Packages, snapshot versions and diffs in the store (current generation); with_tags adds the versions the source has. Without a package, Magento core is summed up: its releases and the number of packages.',
                 'inputSchema' => ['type' => 'object', 'properties' => ['package' => $pkg, 'with_tags' => ['type' => 'boolean']]]],
             ['name' => 'get_surface', 'description' => 'Items of one package version surface (built if missing), filtered by kind and a key substring, paged.',
                 'inputSchema' => ['type' => 'object', 'required' => ['package', 'version'], 'properties' => ['package' => $pkg, 'version' => $ver, 'kind' => $kind, 'query' => $query] + $page]],
@@ -164,7 +165,13 @@ final class Tools
     private function listVersions(array $a): array
     {
         $out = [];
+        $core = [];
         foreach ($this->packagesOf($a) as $p) {
+            if (!isset($a['package']) && CorePackages::isCore($p)) {
+                // hundreds of packages with the same releases: named by release, not one by one
+                $core[$p] = $this->catalog->versions($p);
+                continue;
+            }
             $diffs = [];
             $dir = rtrim($this->store, '/') . '/b' . BuilderVersion::CURRENT . "/$p/diffs";
             foreach (is_dir($dir) ? (scandir($dir) ?: []) : [] as $d) {
@@ -183,7 +190,16 @@ final class Tools
         return ['generation' => BuilderVersion::CURRENT, 'runtime' => [
             'mode' => $rc->devClone ? 'dev-clone' : 'toolset', 'app_root' => $this->appRoot, 'data_dir' => $rc->dataDir, 'store' => $this->store, 'checks' => $this->checks,
             'notes' => $docsCommit !== null ? trim($docsCommit) : 'missing', 'clones' => $rc->clones,
-        ], 'packages' => $out];
+        ], 'packages' => $out] + ($core === [] ? [] : ['core' => ['packages' => count($core), 'releases' => self::releases($core),
+            'note' => 'Magento and Mage-OS packages are not listed one by one; give a package (magento/module-sales, or magento/framework.mail for a part of the framework) to see its snapshots and diffs.']]);
+    }
+
+    /** @param array<string, list<string>> $versions @return list<string> */
+    private static function releases(array $versions): array
+    {
+        $all = array_values(array_unique(array_merge(...array_values($versions))));
+        usort($all, strnatcmp(...));
+        return $all;
     }
 
     private function surface(array $a): array

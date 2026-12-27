@@ -20,6 +20,7 @@ final class McpProtocolTest extends TestCase
             ['jsonrpc' => '2.0', 'id' => 5, 'method' => 'tools/call', 'params' => ['name' => 'check_extension', 'arguments' => ['path' => '/etc']]],
             ['jsonrpc' => '2.0', 'id' => 6, 'method' => 'tools/call', 'params' => ['name' => 'list_versions', 'arguments' => ['package' => '../../x']]],
             ['jsonrpc' => '2.0', 'id' => 7, 'method' => 'tools/call', 'params' => ['name' => 'search_changes', 'arguments' => ['package' => '../../x', 'query' => 'a']]],
+            ['jsonrpc' => '2.0', 'id' => 8, 'method' => 'tools/call', 'params' => ['name' => 'list_versions', 'arguments' => new \stdClass()]],
         ];
         $p = new \Symfony\Component\Process\Process([PHP_BINARY, dirname(__DIR__, 3) . '/bin/code-surface', 'mcp']);
         $p->setInput(implode("\n", array_map('json_encode', $messages)) . "\n");
@@ -32,6 +33,8 @@ final class McpProtocolTest extends TestCase
         self::assertSame(-32601, $r[4]['error']['code']);
         self::assertTrue($r[5]['result']['isError']);
         self::assertStringContainsString("inside this instance's application root", $r[5]['result']['content'][0]['text']);
+        $all = json_decode($r[8]['result']['content'][0]['text'], true);
+        self::assertSame([], array_filter(array_column($all['packages'], 'package'), \CodeSurface\Core\CorePackages::isCore(...)), 'Magento core is summed up, not listed');
         foreach ([6, 7] as $id) {
             self::assertTrue($r[$id]['result']['isError']);
             self::assertSame('Not a composer package name: ../../x', $r[$id]['result']['content'][0]['text']);
