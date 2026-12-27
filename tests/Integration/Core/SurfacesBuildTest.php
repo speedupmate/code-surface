@@ -476,6 +476,14 @@ final class SurfacesBuildTest extends TestCase
         $c = (new \CodeSurface\Compare\ReleaseCompare($alone, $alone->appRoot, $alone->store(), true))->compare('2.4.8', '2.4.9');
         self::assertSame([['magento/module-quote'], ['magento/module-page-builder' => 'licence proprietary: local-only'], []], [array_column($c['packages'], 'package'), $c['unavailable'], $c['missing']]);
 
+        // which package of a release has something, without its code
+        $mcp = new \CodeSurface\Mcp\Tools("{$this->base}/app", $alone->store(), "{$this->base}/data/checks", $alone);
+        $found = $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'quote::GETPAYMENT']);
+        self::assertSame([1, 'magento/module-quote', ['magento/module-page-builder']], [$found['total'], $found['items'][0]['package'], $found['packages_without_data']]);
+        self::assertSame(['params' => [['name' => 'strict', 'type' => 'bool']], 'return_type' => 'object', 'visibility' => 'public'], $found['items'][0]['attributes'], 'without what is null, empty or off');
+        self::assertStringContainsString('not what a method does', $found['limits']);
+        self::assertSame(0, $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'no such thing'])['total']);
+
         $config = \CodeSurface\Package\PackageConfig::load();
         $surfaces = \CodeSurface\App\DiffServiceFactory::surfaces($alone);
         $repos = \CodeSurface\App\AppContext::sourcesRepos($alone);
