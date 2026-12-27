@@ -400,13 +400,14 @@ final class SurfacesBuildTest extends TestCase
         self::assertSame(['2.4.9', false, 3, ['mage-os/module-ai-base']], [$a['maps']['mageos-4.2.0']['base_release'], $a['maps']['mageos-4.2.0']['name_rule'], $a['maps']['mageos-4.2.0']['mapped'], $a['maps']['mageos-4.2.0']['additions']]);
 
         $one = $mcp->call('compare_releases', ['from' => '2.4.9', 'to' => 'mageos-4.2.0', 'package' => 'magento/module-quote']);
-        self::assertSame(['method:Magento\\Quote\\Model\\Quote::getPayment'], array_column($one['items'], 'key'));
-        self::assertSame(['php-api.method.param-added-optional'], $one['items'][0]['rules'], 'the core diff format');
+        self::assertCount(1, $one['items']);
+        self::assertMatchesRegularExpression('~^changed \S+ \(.*override: breaking.*\) php-api method:Magento\\\\Quote\\\\Model\\\\Quote::getPayment params\S* .*→.* \| \S+\.php:\d+$~', $one['items'][0], 'one line: change, rating by use, what changed, place');
+        self::assertSame(0, $mcp->call('compare_releases', ['from' => '2.4.9', 'to' => 'mageos-4.2.0', 'package' => 'magento/module-quote', 'change' => 'added'])['total']);
 
         // two Mage-OS releases, and Magento → Mage-OS where no diff is stored but both snapshots are: computed
         self::assertSame(1, $mcp->call('compare_releases', ['from' => 'mageos-4.1.0', 'to' => 'mageos-4.2.0'])['totals']['differ']);
         $computed = $mcp->call('compare_releases', ['from' => '2.4.8', 'to' => 'mageos-4.2.0', 'package' => 'magento/module-quote']);
-        self::assertSame('method:Magento\\Quote\\Model\\Quote::getPayment', $computed['items'][0]['key']);
+        self::assertStringContainsString(' php-api method:Magento\\Quote\\Model\\Quote::getPayment ', $computed['items'][0]);
 
         // the extension's touchpoints that differ
         $tp = $mcp->call('compare_releases', ['from' => '2.4.9', 'to' => 'mageos-4.2.0', 'extension' => 'local-packages/acme-pay']);
@@ -479,18 +480,19 @@ final class SurfacesBuildTest extends TestCase
         // which package of a release has something, without its code
         $mcp = new \CodeSurface\Mcp\Tools("{$this->base}/app", $alone->store(), "{$this->base}/data/checks", $alone);
         $found = $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'quote::GETPAYMENT']);
-        self::assertSame([1, ['magento/module-page-builder']], [$found['total'], $found['packages_without_data']]);
+        self::assertSame([1, 1], [$found['total'], $found['packages_without_data']]);
         self::assertStringStartsWith('magento/module-quote: php-api method:Magento\Quote\Model\Quote::getPayment public (bool $strict', $found['items'][0]);
         $none = $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'no such thing']);
-        self::assertSame(0, $none['total']);
+        self::assertSame([0, ['magento/module-page-builder']], [$none['total'], $none['packages_without_data']]);
         self::assertStringContainsString('not what a method does', $none['limits']);
         self::assertStringContainsString('most specific', $none['hint']);
+        self::assertStringContainsString('declares it', $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'Child::getPayment'])['inherited']);
         self::assertSame(['php-api' => 1], $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'quote::getpayment', 'kind' => 'layout'])['found_in_other_kinds']);
         self::assertSame('No name has all words; these lines have them in their details.', $mcp->call('get_surface', ['version' => '2.4.9', 'query' => 'getpayment strict'])['matched']);
         // several versions in one call: the same line once, with the versions that have it
         foreach ([['version' => '2.4.8,2.4.9'], ['version' => 'all', 'package' => 'magento/module-quote']] as $in) {
             $both = $mcp->call('get_surface', $in + ['query' => 'quote::getpayment']);
-            self::assertSame(['2.4.8..2.4.9', 2], [$both['versions'], $both['total']]);
+            self::assertSame([isset($in['package']) ? '2.4.8..2.4.9' : '2.4.8, 2.4.9', 2], [$both['versions'], $both['total']]);
             self::assertStringEndsWith('| in 2.4.8', $both['items'][0]);
             self::assertStringEndsWith('| in 2.4.9', $both['items'][1]);
         }

@@ -254,6 +254,7 @@ final class Tools
         $notes = [];
         $without = [];
         $found = ['key' => [], 'details' => []];
+        $other = [];
         if (isset($a['package'])) {
             $p = self::req($a, 'package');
             $versions = $asked === ['all'] ? $this->catalog->versions($p) : [];
@@ -296,45 +297,48 @@ final class Tools
                 $counts = isset($a['package']) ? array_filter($s['counts']) : [];
                 foreach ($s['items'] as $i) {
                     $inKey = self::matches($i['key'], $words);
+                    if ($kind !== null && $i['kind'] !== $kind) {
+                        if ($inKey) {
+                            $other[$i['kind']]["$p {$i['key']}"] = true;
+                        }
+                        continue;
+                    }
                     if (!$inKey && $found['key'] !== []) {
                         continue;
                     }
                     $text = ItemText::of($i['kind'], $i['key'], $i['attributes'], true);
                     if ($inKey || self::matches("{$i['kind']} {$i['key']} $text", $words)) {
                         $line = (isset($a['package']) ? '' : "$p: ") . "{$i['kind']} {$i['key']}" . ($text === '' ? '' : " $text");
-                        $found[$inKey ? 'key' : 'details'][$i['kind']][$line][$v] = "{$i['source'][0]['path']}:{$i['source'][0]['line']}";
+                        $found[$inKey ? 'key' : 'details'][$line][$v] = "{$i['source'][0]['path']}:{$i['source'][0]['line']}";
                     }
                 }
             }
         }
         // names first; what an item says about itself (the class of an endpoint, the type of a preference) only when no name matches
         $by = $found['key'] !== [] ? 'key' : 'details';
-        $hits = $kind === null ? $found[$by] : array_intersect_key($found[$by], [$kind => true]);
-        if ($hits === [] && $kind !== null && $by === 'key') {
-            $by = 'details';
-            $hits = array_intersect_key($found[$by], [$kind => true]);
-        }
         $versions = array_map(strval(...), array_keys($packages));
+        // only with "all" are neighbours in the list neighbours for real
+        $list = static fn (array $some): string => $asked === ['all'] ? self::spans($some, $versions) : implode(', ', $some);
         $lines = [];
         $seen = [];
-        foreach ($hits as $items) {
-            foreach ($items as $line => $places) {
-                $seen += $places;
-                $lines[] = "$line | " . $places[array_key_last($places)] . (count($versions) > 1 ? ' | in ' . self::spans(array_map(strval(...), array_keys($places)), $versions) : '');
-            }
+        foreach ($found[$by] as $line => $places) {
+            $seen += $places;
+            $lines[] = "$line | " . $places[array_key_last($places)] . (count($versions) > 1 ? ' | in ' . $list(array_map(strval(...), array_keys($places))) : '');
         }
         $missing = array_values(array_filter($versions, static fn (string $v): bool => !isset($seen[$v])));
-        $answer = (isset($a['package']) ? ['package' => $a['package']] : []) + (count($versions) === 1 ? ['version' => $versions[0]] : ['versions' => $versions === [] ? 'none' : self::spans($versions, $versions)])
+        $answer = (isset($a['package']) ? ['package' => $a['package']] : []) + (count($versions) === 1 ? ['version' => $versions[0]] : ['versions' => $versions === [] ? 'none' : $list($versions)])
             + ($notes === [] ? [] : ['resolved' => $notes]) + ($words === null && $counts !== [] ? ['counts' => $counts] : []) + self::page($lines, $a)
-            + ($lines !== [] && $missing !== [] ? ['nothing_in' => self::spans($missing, $versions)] : [])
+            + ($lines !== [] && $missing !== [] ? ['nothing_in' => $list($missing)] : [])
             + ($lines !== [] && $by === 'details' && $words !== null ? ['matched' => 'No name has all words; these lines have them in their details.'] : []);
+        if (($lines === [] || $missing !== []) && str_contains(implode(' ', $words ?? []), '::')) {
+            $answer += ['inherited' => 'A method is listed at the class or trait that declares it. Search the method name alone to find an inherited one.'];
+        }
         if ($lines === []) {
-            $other = array_map(count(...), $found['key'] !== [] ? $found['key'] : $found['details']);
-            $answer += ($other === [] ? [] : ['found_in_other_kinds' => $other])
+            $answer += ($other === [] ? [] : ['found_in_other_kinds' => array_map(count(...), $other)])
                 + ['hint' => $other !== [] ? 'Ask again without kind, or with one of these.' : (count($words ?? []) > 1 ? 'No item has all these words. Try again with only the most specific one.' : 'Not declared under this name' . (isset($a['package']) ? ' in this package. Without package, all packages of a Magento release are searched.' : '.'))]
                 + ['limits' => self::LIMITS];
         }
-        return $answer + ($without === [] ? [] : ['packages_without_data' => array_map(strval(...), array_keys($without))]);
+        return $answer + ($without === [] ? [] : ['packages_without_data' => $lines === [] ? array_map(strval(...), array_keys($without)) : count($without)]);
     }
 
     private function build(string $package, string $version): void
@@ -388,7 +392,7 @@ final class Tools
         $sharedNotes = !empty($a['shared_notes']);
         $dOnly = array_values(array_filter($d['docs']['documented_only'] ?? [], static fn (array $o): bool => $sharedNotes || !($o['shared'] ?? false)));
         return [
-            'package' => $p, 'from' => $f, 'to' => $t] + ($resolved !== [] ? ['resolved' => $resolved] : []) + ['counts' => $d['counts'], 'coverage' => $d['coverage'],
+            'package' => $p, 'from' => $f, 'to' => $t] + ($resolved !== [] ? ['resolved' => $resolved] : []) + ['counts' => $d['counts'], 'coverage' => $d['coverage']['verdicts'] ?? null,
             'requires' => array_map(static fn (array $r): array => array_intersect_key($r, array_flip(['package', 'before', 'after', 'severity', 'rule'])), $d['package']['requires']),
             'documented_only' => count($dOnly),
             'documented_only_shared_hidden' => $sharedNotes ? 0 : count($d['docs']['documented_only'] ?? []) - count($dOnly),
@@ -665,7 +669,7 @@ final class Tools
                     if (self::matches($i['key'], $q) && (!isset($a['kind']) || $i['kind'] === $a['kind']) && (!isset($a['severity']) || $i['severity'] === $a['severity'])) {
                         $total++;
                         if (count($hits) < $limit) {
-                            $hits[] = ['package' => $p, 'diff' => $range] + self::item($i);
+                            $hits[] = "$p $range: " . self::item($i);
                         }
                     }
                 }
@@ -696,17 +700,17 @@ final class Tools
         return true;
     }
 
-    /** A changed item: what changed with both values, what a new one is; without fields that say nothing. */
-    private static function item(array $i): array
+    /** A changed item in one line: change, rating, kind, key, then what changed with both values or what a new or removed one is, and its place. */
+    private static function item(array $i): string
     {
         $side = $i['after'] ?? $i['before'];
         $changes = array_map(static fn (array $c): string => ItemText::cut("{$c['path']}: " . ItemText::value($c['before'] ?? null) . ' → ' . ItemText::value($c['after'] ?? null)), $i['changes']);
-        $text = $i['changes'] === [] && isset($side['attributes']) ? ItemText::of($i['kind'], $i['key'], $side['attributes'], true) : '';
-        return ['kind' => $i['kind'], 'key' => $i['key'], 'change' => $i['change'], 'severity' => $i['severity']]
-            + (count(array_unique($i['impacts'])) > 1 ? ['impacts' => $i['impacts']] : []) + ['rules' => $i['rules']]
-            + ($i['coverage'] === null ? [] : ['coverage' => ['verdict' => $i['coverage']['verdict'], 'provider' => $i['coverage']['provider'], 'reason' => $i['coverage']['reason']]])
-            + ($i['docs'] === [] ? [] : ['docs' => array_map(static fn (array $d): string => "{$d['file']}#{$d['anchor']}:{$d['line']}", $i['docs'])])
-            + ($changes === [] ? [] : ['changes' => $changes]) + ($text === '' ? [] : ['is' => $text]) + ['at' => $side['source'][0]['path'] . ':' . $side['source'][0]['line']];
+        $text = $changes === [] && isset($side['attributes']) ? ItemText::of($i['kind'], $i['key'], $side['attributes'], true) : implode('; ', $changes);
+        // the rating is the worst of all uses; say so when it depends on the use
+        $by = count(array_unique($i['impacts'])) > 1 ? ' (' . implode(', ', array_map(static fn (string $use, string $s): string => "$use: $s", array_keys($i['impacts']), $i['impacts'])) . ')' : '';
+        return "{$i['change']} {$i['severity']}$by {$i['kind']} {$i['key']}" . ($text === '' ? '' : " $text") . " | {$side['source'][0]['path']}:{$side['source'][0]['line']}"
+            . ($i['coverage'] === null || $i['coverage']['reason'] === 'coverage.no-evidence' ? '' : " | compat layer: {$i['coverage']['verdict']} " . ItemText::value($i['coverage']['provider']))
+            . ($i['docs'] === [] ? '' : ' | upgrade notes: ' . implode(', ', array_map(static fn (array $d): string => "{$d['file']}#{$d['anchor']}:{$d['line']}", $i['docs'])));
     }
 
     /** @param list<mixed> $items */
