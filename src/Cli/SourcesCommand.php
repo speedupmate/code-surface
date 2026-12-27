@@ -8,6 +8,7 @@ use CodeSurface\Package\PackageConfig;
 use CodeSurface\Package\Sharing;
 use CodeSurface\Runtime\RuntimeConfig;
 use CodeSurface\Source\GitReader;
+use CodeSurface\Source\ReleaseHistory;
 use CodeSurface\Support\Paths;
 use CodeSurface\Support\ReproducibleCommit;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -19,19 +20,22 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
 /**
- * The sources repos. `sources add --package=<name> --from=<clone or URL>` writes one orphan branch
+ * The sources repos. `sources add --package=<name> --from=<clone or URL>` writes one branch
  * per stable tag, `<prefix>-<tag>` (config/packages.php `sources_branch`), holding `vendor/<package>/` exactly as
  * `git archive <tag>` gives it and a one-package composer.lock with its version and licence. Commits are reproducible
  * (Support\ReproducibleCommit). A clone is only read (`tag --list`, `archive`); a URL is cloned bare into a temp folder
  * and removed afterwards. The sharing guard keeps public packages in `magento-sources`, private ones (of a
  * rule pack) in `magento-sources-private`; local-only packages are refused.
+ *
+ * The branches of a package form one history (Source\ReleaseHistory): `add` joins them with the dates of the tags.
+ * `sources join --repo=<bare repo>` does it for every package of a repo that was written without it.
  */
-#[AsCommand(name: 'sources', description: 'The sources repos: `sources add --package=<name> --from=<clone or URL> [--repo=<bare repo>]` adds a branch per stable tag (public packages to magento-sources, private ones to magento-sources-private)')]
+#[AsCommand(name: 'sources', description: 'The sources repos: `sources add --package=<name> --from=<clone or URL> [--repo=<bare repo>]` adds a branch per stable tag (public packages to magento-sources, private ones to magento-sources-private); `sources join --repo=<bare repo>` joins the releases of each package into one Git history')]
 final class SourcesCommand extends Command
 {
     protected function configure(): void
     {
-        $this->addArgument('action', InputArgument::REQUIRED, 'add');
+        $this->addArgument('action', InputArgument::REQUIRED, 'add or join');
         $this->addOption('package', null, InputOption::VALUE_REQUIRED, 'Composer name, e.g. hyva-themes/magento2-theme-module');
         $this->addOption('from', null, InputOption::VALUE_REQUIRED, 'A clone of the package (read only) or its git URL');
         $this->addOption('repo', null, InputOption::VALUE_REQUIRED, 'Bare repo to write (default: setting core_repo, or core_repo_private for private packages)');
@@ -41,8 +45,11 @@ final class SourcesCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if ($input->getArgument('action') === 'join') {
+            return $this->join($input, $output);
+        }
         if ($input->getArgument('action') !== 'add') {
-            throw new \InvalidArgumentException('Unknown action ' . $input->getArgument('action') . ': use add');
+            throw new \InvalidArgumentException('Unknown action ' . $input->getArgument('action') . ': use add or join');
         }
         $rc = RuntimeConfig::fromInput($input);
         $config = PackageConfig::load();
@@ -80,9 +87,28 @@ final class SourcesCommand extends Command
                 $r = ReproducibleCommit::write($repo, "$prefix-$tag", $w, "$prefix-$tag ($package $tag)");
                 $changed += (int) $r['changed'];
             }
+            if ($tags !== []) {
+                ReleaseHistory::join($repo, $prefix, array_intersect_key(ReleaseHistory::tagDates($git), array_flip($tags)));
+            }
             $output->writeln(sprintf('%s: %d stable tags into %s (%s), %d branches written, %d unchanged', $package, count($tags), $repo, $class, $changed, count($tags) - $changed));
         } finally {
             Paths::removeDir($temp);
+        }
+        return Command::SUCCESS;
+    }
+
+    /** Only links releases: needs no package configuration, and no rule pack for the packages in the repo. */
+    private function join(InputInterface $input, OutputInterface $output): int
+    {
+        $repo = rtrim((string) ($input->getOption('repo') ?? throw new \InvalidArgumentException('--repo is required')), '/');
+        foreach (['package', 'from', 'tags'] as $option) {
+            if ($input->getOption($option) !== null) {
+                throw new \InvalidArgumentException("--$option is for `sources add`, which joins the package itself");
+            }
+        }
+        foreach (ReleaseHistory::prefixes($repo) as $prefix) {
+            $r = ReleaseHistory::join($repo, $prefix);
+            $output->writeln(sprintf('%s: %d releases, %d with a date, %d branches changed', $prefix, $r['releases'], $r['dated'], $r['changed']));
         }
         return Command::SUCCESS;
     }
