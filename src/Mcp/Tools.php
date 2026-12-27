@@ -118,10 +118,10 @@ final class Tools
     /** Releases searched in one call without package; each is a few hundred files. */
     private const MAX_RELEASES = 5;
 
-    /** The indexes of codebases in the private surfaces repo. */
+    /** The indexes of codebases in the private repositories. */
     private function codebases(array $a): array
     {
-        $repo = new \CodeSurface\Codebase\CodebaseRepo($this->rc->surfacesRepoPrivate);
+        $repo = \CodeSurface\Codebase\CodebaseRepo::of($this->rc);
         $names = $repo->names();
         if ($names === []) {
             throw new \InvalidArgumentException('No codebase is indexed here (`codebase index <Git repository>` adds one).');

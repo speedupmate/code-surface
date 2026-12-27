@@ -256,7 +256,7 @@ php {code-surface-path}/bin/code-surface codebase index {codebase-repository}
 php {code-surface-path}/bin/code-surface codebase find LockManagerInterface
 ```
 
-The index contains names, signatures and file positions, no source code. It still names private classes, so it is only written into a repository whose name ends in `private`. By default this is `surfaces_repo_private`. AI agents use the MCP tool `search_codebases`. See the [reference](docs/reference.md#indexes-of-codebases).
+The index contains names, signatures and file positions, no source code. It still names private classes, so it is only written into a repository whose name ends in `private`. By default this is `surfaces_repo_private`. Codebases of another owner can go into a repository of their own (`--repo`); a search reads all private repositories in the folder of `surfaces_repo_private`. AI agents use the MCP tool `search_codebases`. See the [reference](docs/reference.md#indexes-of-codebases).
 
 ## Limitations
 

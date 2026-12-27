@@ -29,14 +29,14 @@ use Symfony\Component\Process\Process;
  * - `codebase find <words>`: lines of all indexes that contain every word
  * - `codebase list`: the codebases with their commit
  */
-#[AsCommand(name: 'codebase', description: 'Indexes of codebases in one Git repository, a branch each: `codebase index <Git repository>`, `codebase find <words>`, `codebase list`')]
+#[AsCommand(name: 'codebase', description: 'Indexes of codebases in Git repositories, a branch each: `codebase index <Git repository>`, `codebase find <words>`, `codebase list`')]
 final class CodebaseCommand extends Command
 {
     protected function configure(): void
     {
         $this->addArgument('action', InputArgument::REQUIRED, 'index, find or list');
         $this->addArgument('what', InputArgument::OPTIONAL | InputArgument::IS_ARRAY, 'index: the Git repository of the codebase (a checkout or a bare repository, only read); find: words that a line must all contain');
-        $this->addOption('repo', null, InputOption::VALUE_REQUIRED, 'Bare repository with the indexes (default: setting surfaces_repo_private)');
+        $this->addOption('repo', null, InputOption::VALUE_REQUIRED, 'Bare repository with the indexes (default: setting surfaces_repo_private; find and list also read the other private ones in its folder)');
         $this->addOption('name', null, InputOption::VALUE_REQUIRED, 'index: name of the codebase (default: the folder name)');
         $this->addOption('ref', null, InputOption::VALUE_REQUIRED, 'index: branch, tag or commit to read', 'HEAD');
         $this->addOption('check', null, InputOption::VALUE_NEGATABLE, 'index: also store the findings of `check` (default: yes; --no-check to skip)', true);
@@ -53,21 +53,21 @@ final class CodebaseCommand extends Command
     {
         $rc = RuntimeConfig::fromInput($input);
         $repo = rtrim((string) ($input->getOption('repo') ?? $rc->surfacesRepoPrivate), '/');
+        $read = $input->getOption('repo') === null ? CodebaseRepo::of($rc) : new CodebaseRepo([$repo]);
         $what = array_values((array) $input->getArgument('what'));
         switch ($input->getArgument('action')) {
             case 'index':
                 $this->index($rc, $repo, count($what) === 1 ? (string) $what[0] : throw new \InvalidArgumentException('codebase index needs one Git repository'), $input, $output);
                 return 0;
             case 'list':
-                $r = new CodebaseRepo($repo);
-                foreach ($r->names() as $n) {
-                    $m = $r->manifest($n);
+                foreach ($read->names() as $n) {
+                    $m = $read->manifest($n);
                     $output->writeln("$n\t" . substr((string) $m['commit'], 0, 12) . "\t{$m['committed']}\t" . implode(', ', $m['packages']), OutputInterface::OUTPUT_RAW);
                 }
                 return 0;
             case 'find':
                 $words = Tools::words(implode(' ', $what)) ?? throw new \InvalidArgumentException('codebase find needs at least one word');
-                $found = (new CodebaseRepo($repo))->find($words, self::files((string) $input->getOption('in')), $input->getOption('codebase'), max(0, (int) $input->getOption('limit')));
+                $found = $read->find($words, self::files((string) $input->getOption('in')), $input->getOption('codebase'), max(0, (int) $input->getOption('limit')));
                 foreach ($found['codebases'] as $name => $c) {
                     $output->writeln("$name ({$c['total']})", OutputInterface::OUTPUT_RAW);
                     foreach ($c['lines'] as $line) {
@@ -95,7 +95,7 @@ final class CodebaseCommand extends Command
 
     private function index(RuntimeConfig $rc, string $repo, string $from, InputInterface $input, OutputInterface $output): void
     {
-        if (preg_match('~(^|-)private$~', basename($repo, '.git')) !== 1) {
+        if (!CodebaseRepo::isPrivate($repo)) {
             throw new \InvalidArgumentException("An index names the classes and files of a codebase: it only goes into a repository whose name ends in private, not $repo");
         }
         $path = realpath($from);

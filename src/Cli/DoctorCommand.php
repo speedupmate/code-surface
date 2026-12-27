@@ -432,6 +432,9 @@ final class DoctorCommand extends Command
                 . ($codebases === 0 ? '' : ", $codebases codebases")
                 . ($mine === [] ? ': nothing to read; fetch the branches `repos wanted` lists' : '')];
         }
+        foreach (array_slice(\CodeSurface\Codebase\CodebaseRepo::paths($rc->surfacesRepoPrivate), 1) as $repo) {
+            $out[] = ['surfaces repo', 'ok', sprintf('%s: %d codebases', $repo, count(\CodeSurface\Store\SurfacesBranch::all(new GitReader($repo), true)))];
+        }
         // The branches `repos wanted` lists that the instance's copies lack, with the attach step's fetch command
         $missing = [];
         foreach (\CodeSurface\Store\WantedBranches::compute($rc) as $w) {

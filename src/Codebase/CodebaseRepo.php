@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace CodeSurface\Codebase;
 
+use CodeSurface\Runtime\RuntimeConfig;
 use CodeSurface\Source\GitError;
 use CodeSurface\Source\GitReader;
 use CodeSurface\Store\SurfacesBranch;
 
 /**
- * The indexes of codebases in a bare Git repository, one branch each: `surface/<name>` with the files of CodebaseIndexer and a
- * `manifest.json`. By default this is the private surfaces repo, next to its releases.
+ * The indexes of codebases in one or more bare Git repositories, one branch each: `surface/<name>` with the files of CodebaseIndexer
+ * and a `manifest.json`. By default these are the private surfaces repo and the other private ones in its folder. When two of them
+ * have the same codebase, the first one counts.
  */
 final class CodebaseRepo
 {
@@ -25,11 +27,37 @@ final class CodebaseRepo
      */
     private const TYPES = ['acl', 'cron', 'extends', 'graphql', 'implements', 'observer', 'plugin', 'preference', 'queue', 'requires', 'webapi'];
 
-    private readonly GitReader $git;
+    /** @var array<string, GitReader>|null codebase => the repository that has it */
+    private ?array $where = null;
 
-    public function __construct(public readonly string $repo)
+    /** @param list<string> $repos */
+    public function __construct(private readonly array $repos)
     {
-        $this->git = new GitReader($repo);
+    }
+
+    /** All private repositories with indexes: the configured one first, then those beside it. */
+    public static function of(RuntimeConfig $rc): self
+    {
+        return new self(self::paths($rc->surfacesRepoPrivate));
+    }
+
+    /** @return list<string> $repo, and the other private repositories in its folder, by name */
+    public static function paths(string $repo): array
+    {
+        $dir = dirname($repo);
+        $beside = [];
+        foreach (is_dir($dir) ? (scandir($dir) ?: []) : [] as $f) {
+            if (str_ends_with($f, '.git') && self::isPrivate($f) && $f !== basename($repo) && is_dir("$dir/$f")) {
+                $beside[] = "$dir/$f";
+            }
+        }
+        return [$repo, ...$beside];
+    }
+
+    /** Only a repository whose name says so may hold the names of private code. */
+    public static function isPrivate(string $repo): bool
+    {
+        return preg_match('~(^|-)private$~', basename($repo, '.git')) === 1;
     }
 
     public static function isName(string $name): bool
@@ -60,18 +88,29 @@ final class CodebaseRepo
     /** @return list<string> codebases, by name */
     public function names(): array
     {
-        if (!is_dir($this->repo)) {
-            return [];
+        return array_map(strval(...), array_keys($this->where()));
+    }
+
+    /** @return array<string, GitReader> */
+    private function where(): array
+    {
+        if ($this->where === null) {
+            $this->where = [];
+            foreach ($this->repos as $repo) {
+                $git = new GitReader($repo);
+                foreach (is_dir($repo) ? array_keys(SurfacesBranch::all($git, true)) : [] as $branch) {
+                    $this->where[substr($branch, strlen(self::PREFIX))] ??= $git;
+                }
+            }
+            ksort($this->where, SORT_STRING);
         }
-        $names = array_map(static fn (string $b): string => substr($b, strlen(self::PREFIX)), array_keys(SurfacesBranch::all($this->git, true)));
-        sort($names, SORT_STRING);
-        return $names;
+        return $this->where;
     }
 
     /** @return array<string, mixed> */
     public function manifest(string $name): array
     {
-        return (array) json_decode($this->git->run('show', 'refs/heads/' . self::PREFIX . "$name:manifest.json"), true, 32, JSON_THROW_ON_ERROR);
+        return (array) json_decode(($this->where()[$name] ?? throw new \InvalidArgumentException("No index of a codebase $name"))->run('show', 'refs/heads/' . self::PREFIX . "$name:manifest.json"), true, 32, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -97,42 +136,54 @@ final class CodebaseRepo
         foreach ($words as $w) {
             array_push($pattern, ...($pattern === [] ? [] : ['--and']), ...['-e', $w]);
         }
-        foreach ($pattern === [] ? [] : array_chunk($names, 200) as $some) {
-            $refs = array_map(static fn (string $n): string => 'refs/heads/' . self::PREFIX . $n, $some);
-            try {
-                $found = $this->git->run('grep', '-z', '-I', '-i', '-F', ...$pattern, ...$refs, ...['--'], ...array_map(static fn (string $f): string => "$f.tsv", $files));
-            } catch (GitError $e) {
-                if ($e->getCode() === 1) {
-                    continue; // no line matches
-                }
-                throw $e;
-            }
-            $rows = explode("\n", rtrim($found, "\n"));
-            foreach ($typed || $types === [] ? [] : $rows as $line) {
-                $typed = $typed || self::isOf($line, $types);
-            }
-            // what a codebase declares is also listed as used, at the same place but without details: once is enough
-            $declared = [];
-            foreach ($typed ? $rows : [] as $line) {
-                [$what, $place] = self::whatAndPlace($line);
-                $declared += in_array($what, $types, true) ? [$place => true] : [];
-            }
-            foreach ($rows as $line) {
-                if ($typed) {
-                    [$what, $place] = self::whatAndPlace($line);
-                    if (!self::isOf($line, $types) || (isset($declared[$place]) && !in_array($what, $types, true) && str_contains($what, '-') && in_array(explode('-', $what)[0], $types, true))) {
-                        continue;
+        $rows = [];
+        $parts = [];
+        foreach ($pattern === [] ? [] : $names as $n) {
+            $git = $this->where()[$n];
+            $parts[spl_object_id($git)] ??= [$git, []];
+            $parts[spl_object_id($git)][1][] = $n;
+        }
+        foreach ($parts as [$git, $in]) {
+            foreach (array_chunk($in, 200) as $some) {
+                $refs = array_map(static fn (string $n): string => 'refs/heads/' . self::PREFIX . $n, $some);
+                try {
+                    $found = $git->run('grep', '-z', '-I', '-i', '-F', ...$pattern, ...$refs, ...['--'], ...array_map(static fn (string $f): string => "$f.tsv", $files));
+                } catch (GitError $e) {
+                    if ($e->getCode() === 1) {
+                        continue; // no line matches
                     }
+                    throw $e;
                 }
-                [$where, $text] = explode("\0", $line, 2) + [1 => ''];
-                [$ref, $file] = explode(':', $where, 2);
-                $name = substr($ref, strlen('refs/heads/' . self::PREFIX));
-                $total++;
-                $out[$name] ??= ['total' => 0, 'lines' => []];
-                $out[$name]['total']++;
-                if (count($lines[$name][$file] ?? []) < $limit) {
-                    $lines[$name][$file][] = (string) preg_replace('~ {2,}~', ' ', strtr($text, "\t", ' '));
+                array_push($rows, ...explode("\n", rtrim($found, "\n")));
+            }
+        }
+        foreach ($types === [] ? [] : $rows as $line) {
+            if (self::isOf($line, $types)) {
+                $typed = true;
+                break;
+            }
+        }
+        // what a codebase declares is also listed as used, at the same place but without details: once is enough
+        $declared = [];
+        foreach ($typed ? $rows : [] as $line) {
+            [$what, $place] = self::whatAndPlace($line);
+            $declared += in_array($what, $types, true) ? [$place => true] : [];
+        }
+        foreach ($rows as $line) {
+            if ($typed) {
+                [$what, $place] = self::whatAndPlace($line);
+                if (!self::isOf($line, $types) || (isset($declared[$place]) && !in_array($what, $types, true) && str_contains($what, '-') && in_array(explode('-', $what)[0], $types, true))) {
+                    continue;
                 }
+            }
+            [$where, $text] = explode("\0", $line, 2) + [1 => ''];
+            [$ref, $file] = explode(':', $where, 2);
+            $name = substr($ref, strlen('refs/heads/' . self::PREFIX));
+            $total++;
+            $out[$name] ??= ['total' => 0, 'lines' => []];
+            $out[$name]['total']++;
+            if (count($lines[$name][$file] ?? []) < $limit) {
+                $lines[$name][$file][] = (string) preg_replace('~ {2,}~', ' ', strtr($text, "\t", ' '));
             }
         }
         foreach ($lines as $name => $byFile) {

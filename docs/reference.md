@@ -60,7 +60,7 @@ and the proprietary packages. These repos are not published. They are also neede
 
 ## Indexes of codebases
 
-`codebase index {codebase-repository}` reads one commit of a Git repository (`--ref`, default `HEAD`; committed files only) and writes the branch `surface/<codebase>` of the repository with the indexes (`--repo`, default: setting `surfaces_repo_private`). The name is the folder name unless `--name` gives another. The codebase itself is not changed. The same commit and the same data give the same branch, so the command can run after every push.
+`codebase index {codebase-repository}` reads one commit of a Git repository (`--ref`, default `HEAD`; committed files only) and writes the branch `surface/<codebase>` of the repository with the indexes (`--repo`, default: setting `surfaces_repo_private`). The name is the folder name unless `--name` gives another. `codebase find`, `codebase list` and the MCP tool read that repository and every other one in its folder whose name ends in `private.git`, so indexes with different readers can be kept apart; if two have a codebase of the same name, `surfaces_repo_private` comes first, then the order of their names. The codebase itself is not changed. The same commit and the same data give the same branch, so the command can run after every push.
 
 Each branch has four files. The `.tsv` files have one fact per line with four columns: what it is, name, details, `file:line`.
 

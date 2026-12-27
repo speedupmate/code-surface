@@ -45,9 +45,9 @@ final class CodebaseIndexTest extends TestCase
         $this->run_('index', "$this->dir/acme-notes", '--no-check');
         self::assertStringContainsString('unchanged', $this->run_('index', "$this->dir/acme-notes", '--no-check'), 'the same commit gives the same branch');
 
-        $repo = new CodebaseRepo("$this->dir/x-private.git");
+        $repo = new CodebaseRepo(["$this->dir/x-private.git"]);
         self::assertSame(['acme-notes', 'acme-pay'], $repo->names());
-        self::assertSame([], SurfacesBranch::all(new GitReader($repo->repo)), 'no release');
+        self::assertSame([], SurfacesBranch::all(new GitReader("$this->dir/x-private.git")), 'no release');
         self::assertSame(['acme/pay'], $repo->manifest('acme-pay')['packages']);
 
         $lines = static fn (string ...$words): array => array_map(static fn (array $c): array => $c['lines'], $repo->find(array_values($words), ['uses', 'offers'])['codebases']);
@@ -74,6 +74,27 @@ final class CodebaseIndexTest extends TestCase
         self::assertStringContainsString('not what a method does', $none['limits'], 'what the index cannot say, when nothing is found');
         self::assertStringContainsString('0 lines', $none['hint']);
         self::assertSame(['acme-notes', 'acme-pay'], array_column($this->mcp([])['items'], 'codebase'));
+    }
+
+    /** Codebases of different owners can be in different repositories; the search reads all private ones in the folder. */
+    public function testSeveralRepositories(): void
+    {
+        $this->codebase('acme-pay', ['a.php' => "<?php\nnamespace Acme;\nclass Pay extends \\Magento\\Framework\\DataObject\n{\n}\n"]);
+        $this->codebase('other-pay', ['registration.php' => "<?php\n\\Magento\\Framework\\Component\\ComponentRegistrar::register(\\Magento\\Framework\\Component\\ComponentRegistrar::MODULE, 'Other_Pay', __DIR__);\n", 'etc/di.xml' => "<config>\n<type name=\"Magento\\Framework\\DataObject\"><plugin name=\"p\" type=\"Other\\Pay\"/></type>\n</config>\n", 'b.php' => "<?php\nnamespace Other;\nclass Pay\n{\n    public function afterGetData(\\Magento\\Framework\\DataObject \$s, \$r)\n    {\n        return \$r;\n    }\n}\n"]);
+        $this->run_('index', "$this->dir/acme-pay", '--no-check');
+        $this->run_('index', "$this->dir/other-pay", '--no-check', "--repo=$this->dir/other-private.git");
+        $this->run_('index', "$this->dir/other-pay", '--no-check', '--name=acme-pay', "--repo=$this->dir/other-private.git");
+        $this->run_('index', "$this->dir/other-pay", '--no-check', '--name=third', "--repo=$this->dir/not/this-private.git");
+
+        self::assertSame(["$this->dir/x-private.git", "$this->dir/other-private.git"], CodebaseRepo::paths("$this->dir/x-private.git"));
+        $rows = $this->mcp([])['items'];
+        self::assertSame(['acme-pay', 'other-pay'], array_column($rows, 'codebase'));
+        $all = $this->mcp(['query' => 'DataObject']);
+        self::assertSame([2, ['acme-pay', 'other-pay']], [$all['searched'], array_keys($all['codebases'])]);
+        self::assertStringContainsString('extends', implode("\n", $all['codebases']['acme-pay']['lines']), 'the first repository counts');
+        self::assertSame(['acme-pay'], array_keys($this->mcp(['query' => 'extends DataObject'])['codebases']), 'a type word counts over all repositories');
+        self::assertSame(['other-pay'], array_keys($this->mcp(['query' => 'plugin DataObject'])['codebases']));
+        self::assertStringNotContainsString('other-pay', $this->run_('list'), 'one repository, when it is named');
     }
 
     public function testRefusals(): void
