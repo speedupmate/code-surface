@@ -65,7 +65,8 @@ Other kinds: `routes`, `js-events`, `magewire`.
 | Plugins, preferences, observers | `plugin CartManagementInterface`, `preference Magento`, `observer sales_order_place_after` |
 | Subclasses, implementations | `extends AbstractMethod`, `implements ArgumentInterface` |
 | Tables, columns, foreign keys | `table: quote`, `column: quote`, `references=customer_entity` |
-| Cron jobs, endpoints, permissions | `cron-job`, `webapi-route`, `acl-resource Magento_Sales` |
+| Cron jobs with their times, REST endpoints, GraphQL fields, queues | `cron`, `webapi`, `graphql Query`, `queue consumer` |
+| Who asks for a permission | `acl Magento_Sales::actions_view` |
 | Composer requirements | `requires magento2-theme-module` |
 
 Before you answer "nobody" or "only these":

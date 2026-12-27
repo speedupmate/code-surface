@@ -73,7 +73,7 @@ Each branch has four files. The `.tsv` files have one fact per line with four co
 
 `check.tsv` uses the ranges of a normal `check`; `--range`, `--core-from` and `--core-to` choose others, `--no-check` leaves it out. A codebase without a `composer.json` in its root is not checked.
 
-`codebase find <words>` prints every codebase with a line that contains all words, in any case. `--in=uses,offers,check` chooses the files, `--codebase` limits the codebases by name, `--limit` the lines shown per codebase. Words that say what a line is (`plugin`, `preference`, `observer`, `extends`, `implements`, `requires`, `cron`, `webapi`, `graphql`, `acl`, `queue`) count only at its start, unless nothing is found that way. The MCP tool `search_codebases` gives the same answer.
+`codebase find <words>` prints every codebase with a line that contains all words, in any case. `--in=uses,offers,check` chooses the files, `--codebase` limits the codebases by name, `--limit` the lines shown per codebase. Words that say what a line is (`plugin`, `preference`, `observer`, `extends`, `implements`, `requires`, `cron`, `webapi`, `graphql`, `acl`, `queue`) count only at its start, unless nothing is found that way: `find cron` lists all cron jobs. The MCP tool `search_codebases` gives the same answer.
 
 Not in an index: what a method does inside, CSS, tests, committed `vendor/` and `generated/` folders, and names that are built at run time. A call on an object whose class is unknown is listed as `untyped-call` with the method name.
 

@@ -85,7 +85,7 @@ final class Tools
             $tool('search_changes', 'Search all diffs that were already built. Nothing found does not prove that nothing changed.',
                 ['query' => $query, 'package' => $pkg, 'kind' => $kind, 'severity' => $sev, 'limit' => $page['limit']], ['query']),
             $tool('search_codebases', 'Which of your indexed codebases use or declare something (class, method, plugin, event, template, table, setting, endpoint, cron job, permission, Composer package), without their code. Without query it lists the codebases.', [
-                'query' => $text('Words a line must all contain: "plugin CartManagementInterface", "column: quote"'),
+                'query' => $text('Words a line must all contain: "plugin CartManagementInterface", "column: quote", "cron", "webapi", "queue consumer"'),
                 'in' => $text('uses, offers (what it declares), check (what an upgrade breaks); default uses,offers'),
                 'codebase' => $text('Part of a codebase name'),
                 'limit' => $int(0, 'Lines shown per codebase, default 5; all are counted') + ['maximum' => self::MAX_LIMIT]]),

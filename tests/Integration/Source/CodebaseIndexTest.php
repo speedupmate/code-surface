@@ -35,6 +35,7 @@ final class CodebaseIndexTest extends TestCase
             'Model/Base.php' => "<?php\nnamespace Acme\\Pay\\Model;\nabstract class Base\n{\n}\n",
             'Model/Pay.php' => "<?php\nnamespace Acme\\Pay\\Model;\nclass Pay extends Base\n{\n    public function __construct(private \\Magento\\Checkout\\Model\\Session \$session, private \\Magento\\Framework\\Lock\\LockManagerInterface \$lock)\n    {\n    }\n"
                 . "    public function run(int \$id = 1): ?string\n    {\n        \$this->lock->lock('a');\n        \$this->session->getQuote()->collectTotals();\n        return null;\n    }\n}\n",
+            'etc/crontab.xml' => "<config>\n<group id=\"default\">\n<job name=\"acme_clean\" instance=\"Acme\\Pay\\Model\\Pay\" method=\"run\"><schedule>0 3 * * *</schedule></job>\n</group>\n</config>\n",
             'test/Stubs/LockManagerInterface.php' => "<?php\nnamespace Magento\\Framework\\Lock;\ninterface LockManagerInterface\n{\n    public function lock(\$n);\n}\n",
             'vendor/other/Thing.php' => "<?php\nnamespace Other;\nclass VendoredThing\n{\n}\n",
         ]);
@@ -56,6 +57,7 @@ final class CodebaseIndexTest extends TestCase
         self::assertContains('php-api method:Acme\Pay\Model\Pay::run public (int $id = 1): ?string Model/Pay.php:8', $lines('Pay::run')['acme-pay']);
         self::assertSame(['acme-notes'], array_keys($lines('extends', 'DataObject')));
         self::assertSame(['requires magento/module-quote * composer.json:1'], $lines('requires', 'quote')['acme-pay'], 'a word that says what a line is counts only there');
+        self::assertSame(['acme-pay' => ['cron job:default/acme_clean instance=Acme\Pay\Model\Pay method=run schedule=0 3 * * * etc/crontab.xml:3']], $lines('cron'), 'one word, and each declaration once');
         self::assertSame(['acme-pay'], array_keys($lines('plugin', 'x') + $lines('Acme', 'extends')));
         self::assertSame([], $lines('VendoredThing'), 'third-party code is not part of the codebase');
         self::assertSame(['searched' => 2, 'total' => 0, 'codebases' => []], $repo->find(['no-such-thing'], ['uses']));

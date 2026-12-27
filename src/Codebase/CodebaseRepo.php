@@ -37,6 +37,14 @@ final class CodebaseRepo
         return preg_match('~^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*$~', $name) === 1 && !str_ends_with($name, '.lock');
     }
 
+    /** What a found line is, and its codebase with file and line. @return array{0: string, 1: string} */
+    private static function whatAndPlace(string $line): array
+    {
+        [$where, $text] = explode("\0", $line, 2) + [1 => ''];
+        $columns = explode("\t", $text);
+        return [strtolower($columns[0]), substr($where, 0, (int) strrpos($where, ':')) . ' ' . end($columns)];
+    }
+
     /** Whether a found line (`<ref>:<file>\0<what>\t<name>\t…`) is of all these types. @param list<string> $types */
     private static function isOf(string $line, array $types): bool
     {
@@ -84,7 +92,7 @@ final class CodebaseRepo
         $total = 0;
         $pattern = [];
         // `plugin X` means plugins of X, not every line with the word plugin in a name, unless there are none
-        $types = count($words) > 1 ? array_values(array_intersect(array_map(strtolower(...), $words), self::TYPES)) : [];
+        $types = array_values(array_intersect(array_map(strtolower(...), $words), self::TYPES));
         $typed = false;
         foreach ($words as $w) {
             array_push($pattern, ...($pattern === [] ? [] : ['--and']), ...['-e', $w]);
@@ -103,9 +111,18 @@ final class CodebaseRepo
             foreach ($typed || $types === [] ? [] : $rows as $line) {
                 $typed = $typed || self::isOf($line, $types);
             }
+            // what a codebase declares is also listed as used, at the same place but without details: once is enough
+            $declared = [];
+            foreach ($typed ? $rows : [] as $line) {
+                [$what, $place] = self::whatAndPlace($line);
+                $declared += in_array($what, $types, true) ? [$place => true] : [];
+            }
             foreach ($rows as $line) {
-                if ($typed && !self::isOf($line, $types)) {
-                    continue;
+                if ($typed) {
+                    [$what, $place] = self::whatAndPlace($line);
+                    if (!self::isOf($line, $types) || (isset($declared[$place]) && !in_array($what, $types, true) && str_contains($what, '-') && in_array(explode('-', $what)[0], $types, true))) {
+                        continue;
+                    }
                 }
                 [$where, $text] = explode("\0", $line, 2) + [1 => ''];
                 [$ref, $file] = explode(':', $where, 2);
