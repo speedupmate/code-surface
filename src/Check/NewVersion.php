@@ -21,6 +21,8 @@ final class NewVersion
     private array $elements = [];
     /** @var array<string, array<string, list<string>>> area => handle => handles it includes */
     private array $updates = [];
+    /** @var array<string, true> `area/Module::path` */
+    private array $templates = [];
     /** @var array<string, string> `kind|key` of the kinds the rule packs fill => package */
     private array $packItems = [];
 
@@ -52,6 +54,8 @@ final class NewVersion
             } elseif ($i['kind'] === 'layout' && $type === 'handle' && str_contains($rest, '/')) {
                 [$area, $handle] = explode('/', $rest, 2);
                 $this->updates[$area][$handle] = array_merge($this->updates[$area][$handle] ?? [], array_values(array_filter($i['attributes']['updates'] ?? [], is_string(...))));
+            } elseif ($i['kind'] === 'templates' && $type === 'template') {
+                $this->templates[$rest] = true;
             } elseif (in_array($i['kind'], $this->packKinds, true)) {
                 $this->packItems["{$i['kind']}|{$i['key']}"] ??= $package;
             }
@@ -64,6 +68,12 @@ final class NewVersion
         foreach ($index->all() as $c) {
             $this->classes[strtolower($c->fqcn)] ??= ['name' => $c->fqcn, 'parents' => [...($c->parent === null ? [] : [$c->parent]), ...$c->traits], 'interfaces' => $c->interfaces, 'type' => $c->type];
         }
+    }
+
+    /** @param string $key `area/Module::path` */
+    public function hasTemplate(string $key): bool
+    {
+        return isset($this->templates[$key]);
     }
 
     /** The class's name as the new version writes it, null when no checked package has it. */

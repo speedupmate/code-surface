@@ -277,6 +277,24 @@ final class UsageRatingTest extends TestCase
         }
     }
 
+    /** A template that moved to view/base keeps its name; one that is gone, or is only left in another area, does not. */
+    public function testTemplateMovedToBase(): void
+    {
+        $ext = $this->extension(['view/frontend/layout/default.xml' => '<page><body>
+            <block name="a" template="Acme_Pkg::moved.phtml"/>
+            <block name="b" template="Acme_Pkg::gone.phtml"/>
+            <block name="c" template="Acme_Pkg::admin.phtml"/>
+        </body></page>']);
+        $a = ['calls' => [], 'child_html' => [], 'content_hash' => '0000000000000000', 'context_variables' => [], 'view_models' => [], 'wire' => []];
+        $t = static fn (string ...$names): array => array_map(static fn (string $n): array => ['templates', "template:$n", $a], $names);
+        $found = $this->check($ext, $t('frontend/Acme_Pkg::admin.phtml', 'frontend/Acme_Pkg::gone.phtml', 'frontend/Acme_Pkg::moved.phtml'),
+            $t('adminhtml/Acme_Pkg::admin.phtml', 'base/Acme_Pkg::moved.phtml'));
+        $file = 'src/view/frontend/layout/default.xml';
+        self::assertSame(['additive', 'still there, now in view/base'], $found["template:frontend/Acme_Pkg::moved.phtml $file:3"]);
+        self::assertSame('breaking', $found["template:frontend/Acme_Pkg::gone.phtml $file:4"][0]);
+        self::assertSame('breaking', $found["template:frontend/Acme_Pkg::admin.phtml $file:5"][0]);
+    }
+
     public function testImplicitlyNullableParameters(): void
     {
         $ext = $this->extension(['Model/Own.php' => 'class Own {

@@ -11,7 +11,8 @@ namespace CodeSurface\Check;
  * - a member that left its class is still there when the used class inherits it from elsewhere;
  * - an override breaks only when PHP refuses it next to the new method, whatever the change looks like;
  * - a plugin breaks when its method can no longer be intercepted, or takes parameters that are gone;
- * - a layout element that one package no longer declares may be declared by another.
+ * - a layout element that one package no longer declares may be declared by another;
+ * - a template that moved to view/base still has the same name.
  */
 final class UsageRating
 {
@@ -49,6 +50,9 @@ final class UsageRating
         [$type, $rest] = explode(':', (string) $item['key'], 2) + [1 => ''];
         if ($item['kind'] === 'layout' && $type === 'element' && $u->how === 'layout-reference') {
             return $this->element($rest, $u, $item['change'] === 'removed') ?? [$severity, $reason];
+        }
+        if ($item['kind'] === 'templates' && $type === 'template' && $item['change'] === 'removed') {
+            return $this->movedTemplate($rest, $u) ?? [$severity, $reason];
         }
         if ($item['kind'] !== 'php-api') {
             return [$severity, $reason];
@@ -211,6 +215,18 @@ final class UsageRating
             $worst = self::RANK[$impact] > self::RANK[$worst] ? $impact : $worst;
         }
         return $worst;
+    }
+
+    /** A template that left its area for view/base: Magento still finds it under the same name. @return array{0: string, 1: string}|null */
+    private function movedTemplate(string $key, Usage $u): ?array
+    {
+        [$area, $name] = explode('/', $key, 2) + [1 => ''];
+        if ($area === 'base' || !$this->new->hasTemplate("base/$name")) {
+            return null;
+        }
+        return $u->how === 'template-override'
+            ? ['possibly-breaking', 'the template is now in view/base: the override still applies, compare it with the template there']
+            : ['additive', 'still there, now in view/base'];
     }
 
     /** @return array{0: string, 1: ?string}|null */
