@@ -1,11 +1,11 @@
 ---
 name: code-surface
-description: Answers from indexed release data what changed between versions of Magento, Mage-OS, Hyvä Theme and Magewire, and which changes affect an extension or theme. Use when planning or doing a Magento, Mage-OS or Hyvä upgrade, checking or fixing extension or theme compatibility, comparing two releases, finding template overrides whose original changed, or verifying that a class, method signature, event, layout block, template or config path exists in a given version before writing code against it.
+description: Answers from indexed data what a version of Magento, Mage-OS, Hyvä Theme or Magewire contains, what changed between versions, which changes affect an extension or theme, and which of your own codebases use something, without having any of that code at hand. Use when planning or doing a Magento, Mage-OS or Hyvä upgrade, checking or fixing extension or theme compatibility, comparing two releases, finding template overrides whose original changed, finding which codebases use a class, event, table or setting, or verifying that a class, method signature, event, layout block, template, database column or config path exists in a given version before writing code against it.
 ---
 
 # code-surface
 
-code-surface holds an index of the public surface of every indexed release. Use it instead of memory for any statement about what a version contains or what changed.
+code-surface holds an index of the public surface of every indexed release and, where set up, of whole codebases. It answers without the code, so nothing has to be downloaded first. Use it instead of memory for any statement about what a version contains or what changed.
 
 ## Access
 
@@ -34,6 +34,8 @@ If neither is available, say so and point to the README. If a call fails or data
 | What changed in one core module? | `compare_releases` with `package` | `compare <from> <to> --package=<name>` |
 | What changed in a Hyvä or Magewire package? | `diff` | `diff <package> <from> <to> --shared-notes` |
 | Does this class, event, block or template exist in version X, and with which signature? | `get_surface` | none, use MCP |
+| Which module of a release has this class, event, block, table or column? | `get_surface` without `package` | none, use MCP |
+| Which of our codebases use or declare this? | `search_codebases` | `codebase find <words>` |
 | Which versions are available? | `list_versions` | `versions <package>` (needs a Git clone) |
 | Which reports exist already? | `list_checks` | `checks` |
 
@@ -127,17 +129,37 @@ Call `get_surface` with `package`, `version` and, to keep the answer small, `kin
 | `layout` | `element:frontend/catalog_product_view/block:product.info.media.image` |
 | `templates` | `template:frontend/Hyva_Theme::ui/loading.phtml` |
 | `config` | `field:catalog/frontend/default_sort_by_order` |
+| `db-schema` | `table:quote`, `column:quote/customer_email`, `constraint:quote/PRIMARY`, `index:quote/QUOTE_IS_ACTIVE` |
 
 Other kinds: `routes`, `js-events`, `magewire`.
 
-`get_surface` needs the package. If you do not know which one dispatches an event or declares a block, search `vendor/` for the name first, then confirm it with `get_surface` for each version. Do this for every observed event the check lists under `name:event`.
+If you do not know the package, leave it out: `get_surface` then searches all packages of the Magento or Mage-OS release, for example `version` `2.4.9` and `query` `dispatch: sales_order_place_after`. Do this for every observed event the check lists under `name:event`. Hyvä and Magewire packages have their own versions and are always named.
+
+Several modules can declare parts of one table. The item `table:<name>` with `creates: true` is in the module that creates it; the others add columns or keys. An extension that wants to change a table needs this, not a database: search `table:<name>` and `column:<name>/` in the release.
 
 - Magento modules are named `magento/module-<name>`. The framework is split by folder: `magento/framework.cache`, `magento/framework.app`, and `magento/framework.root` for classes directly in the framework folder, such as `DataObject`.
 - Versions: Magento `2.4.9` or `2.4.8-p5`, Mage-OS `mageos-4.2.0`. Short forms such as `1.5` mean the newest tag of that line.
 
+## Searching your own codebases
+
+`search_codebases` searches the indexes of whole codebases: extensions, themes and projects that were added with `codebase index`. It names every codebase with a match and counts all its lines; `limit` only sets how many lines are shown.
+
+- `query`: words a line must all contain. A line is what it is, the name, details, and file with line. Start with the shortest unique name, such as `LockManagerInterface`, and add a word of the kind only to narrow it down: `plugin`, `extends`, `implements`, `observer`, `preference`, `instance-call`, `chained-call`, `config-path`, `template-id`, `browser-listen`, `browser-dispatch`, `column:`, `table:`, `requires`.
+- `in`: `uses` is what the code uses, `offers` what it declares, `check` which changes of the checked version ranges affect it. The default is `uses,offers`.
+- Without `query` it lists the codebases with commit, packages and the ranges they were checked for.
+
+Before you answer "nobody" or "only these":
+
+1. `lines_per_word` in an empty answer says which word has no line. Search again without it.
+2. For a method, also search its name alone: calls in a chain are listed with the first class (`Session::getQuote->collectTotals`), calls on an object of unknown class as `untyped-call ?::method`. Those are possible uses; name them apart.
+3. A class can be used through its interface or a parent class. Search for these, too.
+
+The index says where something is, not what the code there does. When the question is about behavior, give the file and line, and read that file in the codebase if you have access. Otherwise say that it was not read.
+
 ## Limits
 
+- Cron jobs, REST and GraphQL definitions, permissions (ACL) and CSS are not in the index. An empty answer about them means nothing.
 - The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, apart from `code_to_read`, so "no findings" does not replace the deep dive or running the tests. Say this when you report a clean result, and say which hot spots you read.
 - Adobe Commerce, Page Builder and AWS S3 modules are not in the shared data.
-- Treat a package without data as unknown, not as unchanged.
+- Treat a package without data as unknown, not as unchanged. `packages_without_data` in a search over a release names them.
 - The answers contain names and locations only. `vendor/` holds the code of the installed version, which can be the old or the new side of the comparison. For the other side, use the sources repo or a clone (see the deep dive); if neither exists, say that body changes were not checked.

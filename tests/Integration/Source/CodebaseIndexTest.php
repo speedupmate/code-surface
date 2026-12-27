@@ -57,6 +57,8 @@ final class CodebaseIndexTest extends TestCase
         self::assertSame(['acme-notes'], array_keys($lines('extends', 'DataObject')));
         self::assertSame([], $lines('VendoredThing'), 'third-party code is not part of the codebase');
         self::assertSame(['searched' => 2, 'total' => 0, 'codebases' => []], $repo->find(['no-such-thing'], ['uses']));
+        self::assertSame(['uses' => 0, 'collecttotals' => 1], $repo->find(['uses', 'collecttotals'], ['uses'])['words'], 'which word has no line');
+        self::assertStringStartsWith('extends ', $lines('Acme\\Pay\\Model\\Base')['acme-pay'][0], 'uses before declarations');
         $limited = $repo->find(['Acme'], ['offers'], null, 1);
         self::assertGreaterThan(1, $limited['codebases']['acme-pay']['total']);
         self::assertCount(1, $limited['codebases']['acme-pay']['lines'], 'all are counted, one is shown');

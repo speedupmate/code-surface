@@ -116,7 +116,7 @@ final class Tools
     }
 
     /** Said with every surface: what an empty answer does not mean, and what has to be read in the code */
-    private const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in that version. Tests are not in it.';
+    private const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in that version. Not in it: cron jobs, REST and GraphQL definitions, permissions (ACL), CSS, tests.';
 
     /** The indexes of codebases in the private surfaces repo. */
     private function codebases(array $a): array
@@ -143,7 +143,7 @@ final class Tools
         $limit = min(self::MAX_LIMIT, max(0, (int) ($a['limit'] ?? 5)));
         for (;; $limit = intdiv($limit, 2)) {
             $r = $repo->find($words, $files, $only, $limit);
-            $answer = ['searched' => $r['searched'], 'with_match' => count($r['codebases']), 'lines' => $r['total'], 'codebases' => $r['codebases'], 'limits' => \CodeSurface\Codebase\CodebaseRepo::LIMITS];
+            $answer = ['searched' => $r['searched'], 'with_match' => count($r['codebases']), 'lines' => $r['total'], 'codebases' => $r['codebases']] + (isset($r['words']) ? ['lines_per_word' => $r['words']] : []) + ['limits' => \CodeSurface\Codebase\CodebaseRepo::LIMITS];
             // every codebase stays named; only the lines shown get fewer
             if ($limit === 0 || strlen((string) json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)) <= $this->answerBudget) {
                 return $answer;

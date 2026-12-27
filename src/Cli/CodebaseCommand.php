@@ -74,6 +74,9 @@ final class CodebaseCommand extends Command
                         $output->writeln("  $line", OutputInterface::OUTPUT_RAW);
                     }
                 }
+                if (isset($found['words'])) {
+                    $output->writeln('No line has all words. Lines per word: ' . implode(', ', array_map(static fn (string $w, int $n): string => "$w $n", array_keys($found['words']), $found['words'])), OutputInterface::OUTPUT_RAW);
+                }
                 $output->writeln(sprintf('%d of %d codebases, %d lines. %s', count($found['codebases']), $found['searched'], $found['total'], CodebaseRepo::LIMITS), OutputInterface::OUTPUT_RAW);
                 return 0;
         }

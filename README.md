@@ -35,7 +35,9 @@ Findings link the affected line to the upstream change:
 - Gives AI agents exact knowledge of release changes through an MCP server.
 - Checks extensions and themes against the changes across releases and reports affected usages.
 - Rates each change as breaking, possibly breaking or additive, based on how your code uses it: call, override or reference.
-- Covers PHP APIs, `di.xml`, events, layout XML, templates, system configuration, routes, JavaScript events and Magewire components.
+- Answers what a version contains without downloading it: class, signature, event, layout block, template, database table or column, with file and line.
+- Finds which of your own codebases use something, from one index with a branch per codebase.
+- Covers PHP APIs, `di.xml`, events, layout XML, templates, database schema, system configuration, routes, JavaScript events and Magewire components.
 - Detects template overrides and changes.
 - Shows what your extensions need to update to be compatible.
 
@@ -241,6 +243,20 @@ To update, pull the rule pack and repeat the `fetch` command.
 ### Index your codebase or your extensions
 
 A minimal rule pack is a single PHP file that names your packages. With it, code-surface reads the tagged releases from a Git clone, and can export them as an index to share with your team or your customers. See [creating a rule pack](docs/rule-packs.md#create-a-rule-pack) for the complete steps.
+
+### Index whole codebases
+
+With many private extensions, themes or projects, one question is often "which of them use this?". For that, code-surface can index each codebase into one private Git repository, on the branch `surface/<codebase>`. Whoever has that repository can search all of them without having any of the code:
+
+```bash
+# once per codebase, and again after changes; {codebase-repository} is a Git checkout or bare repository
+php {code-surface-path}/bin/code-surface codebase index {codebase-repository}
+
+# all codebases that use or declare something
+php {code-surface-path}/bin/code-surface codebase find LockManagerInterface
+```
+
+The index contains names, signatures and file positions, no source code. It still names private classes, so it is only written into a repository whose name ends in `private`. By default this is `surfaces_repo_private`. AI agents use the MCP tool `search_codebases`. See the [reference](docs/reference.md#indexes-of-codebases).
 
 ## Limitations
 
