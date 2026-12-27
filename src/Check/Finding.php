@@ -21,7 +21,16 @@ final class Finding
         /** caller-aware severity when lower than the diff's impact for this usage */
         public readonly ?string $rated = null,
         public readonly ?string $ratedReason = null,
+        /** @var array{package: string, version: string, path: string, line: int}|null where a compat module takes care of the method itself */
+        public readonly ?array $handledBy = null,
     ) {
+    }
+
+    /** @param array{package: string, version: string, path: string, line: int} $by */
+    public function handledBy(array $by): self
+    {
+        $why = "handled by the module {$by['package']} {$by['version']} where it is installed: read {$by['path']}:{$by['line']}";
+        return new self($this->usage, $this->item, $this->via, 'possibly-breaking', $this->ratedReason === null ? $why : "$why; without it: {$this->ratedReason}", $by);
     }
 
     public function severity(): string
@@ -31,7 +40,7 @@ final class Finding
 
     public function toObj(): Obj
     {
-        $cov = $this->item['coverage'];
+        $cov = $this->handledBy === null ? $this->item['coverage'] : ['provider' => $this->handledBy['package'], 'reason' => 'coverage.module-code', 'verdict' => 'unknown'];
         return new Obj([
             'change' => $this->item['change'],
             'coverage' => $cov === null ? null : new Obj(['provider' => $cov['provider'], 'reason' => $cov['reason'], 'verdict' => $cov['verdict']]),
@@ -42,7 +51,7 @@ final class Finding
             'severity_reason' => $this->ratedReason,
             'usage' => $this->usage->toObj(),
             'via' => $this->via,
-        ]);
+        ] + ($this->handledBy === null ? [] : ['handled_by' => new Obj($this->handledBy)]));
     }
 
     public static function compare(self $a, self $b): int

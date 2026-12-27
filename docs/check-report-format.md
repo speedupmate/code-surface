@@ -90,6 +90,7 @@ Core reports are separate check.json files per module or framework part (`magent
 | `coverage_unresolved` (report level, optional) | Why no compat layer could be resolved, e.g. "No magewirephp/magewire version satisfies ~3.8.0 together with acme/compat 1.0.2" (a clone missing tags). All verdicts of that report are then `unknown` (`coverage.compat-unresolved`). Show it as a warning. |
 | `coverage` (object or null) with `verdict`, `provider`, `reason` | Whether the compat layer (the compat module a rule pack knows, plus Magewire's own compat code) covers the change: `covered`, `not-covered` or `unknown`. `provider` is the package that covers it; `reason` is a short id. `null` when the range has no compat layer (counted as `none`). |
 | `docs[]` | Vendor note references, each with `file`, `anchor` and `line`. Link to the published Hyvä docs page and anchor. |
+| `handled_by` (optional) | `package`, `version`, `path`, `line`: a compat module takes care of this method in its own code. The finding is then `possibly-breaking` and `coverage` is `unknown` (`coverage.module-code`): it depends on whether the module is installed, and reading that code tells whether it is enough. |
 | `via` | How the usage was matched: `key` (direct), or `class-removed` (the usage's class is gone, so the finding is the removed class). Shown as a detail. |
 
 `extension_findings[]` entries are problems a version brings that no changed item of a package shows. Sort them by `severity` as well, and show them above `findings[]`:
@@ -117,6 +118,18 @@ Each is in one report of the check run only. The rules:
 | `magewire.hook.return-ignored` | possibly-breaking | From Magewire 1 to 3: an `updating` or `updated` hook, or an around or after plugin on one, can return another value than it was given and does not assign it to the property. Magewire 1 assigns the returned value, Magewire 3 ignores it. |
 
 Constraints in `require-dev`, constraints on a branch (`dev-main`) and packages the release does not contain are not compared.
+
+`code[]` and `code_to_read[]` are there when the sources of both versions can be read (the sources repository or a Git clone). `code[]` has one entry for each function or template of a `breaking` or `possibly-breaking` finding. `code_to_read[]` has the functions that the extension overrides, intercepts or calls on its parent class and whose code changed while the signature did not; for an interface the extension implements, the functions that call the implementation. They have no severity: show them as a reading list below `findings[]`. A change of comments or white space only is left out.
+
+| Field | Panel use |
+|---|---|
+| `key` | The function or template, as in `findings[].item`. |
+| `from`, `to` | `package`, `version`, `path` and `line` on each side; null when that side does not have it. |
+| `diff` | The change as a unified diff without file names, at most 60 lines. `cut` is true when there is more. |
+| `uses` | Only in `code_to_read[]`: places in the extension, as `file:line`. |
+| `calls` | Only in `code_to_read[]`, optional: the method of the extension's implementation that this function calls. |
+
+`code_missing` (report level, optional) says which sources could not be read. Nothing is known about changed code then.
 
 `deprecated_uses[]` entries are items of the package that the to-version marks as deprecated and that the extension uses. They still work, also when the package deprecated them long before the range. Show them below `findings[]`:
 

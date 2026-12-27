@@ -63,7 +63,7 @@ final class CheckReport
         $byVerdict = ['covered' => 0, 'none' => 0, 'not-covered' => 0, 'unknown' => 0];
         foreach ($f as $x) {
             $bySev[$x->severity()]++;
-            $byVerdict[$x->item['coverage']['verdict'] ?? 'none']++;
+            $byVerdict[$x->handledBy === null ? $x->item['coverage']['verdict'] ?? 'none' : 'unknown']++;
         }
         $notes = $this->notes;
         usort($notes, static fn (array $a, array $b): int => strcmp($a['file'] . sprintf('%08d', $a['line']), $b['file'] . sprintf('%08d', $b['line'])));

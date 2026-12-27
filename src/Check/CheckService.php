@@ -720,8 +720,12 @@ final class CheckService
         $own = (new ExtensionFindings(($this->coreSource)(...)))->of($run);
         $vendorLog = \CodeSurface\Core\CoreVerificationLog::read($this->rc->dataDir);
         $code = new ChangedCode($run->resolver->for(...));
+        $compat = new CompatModules($run->resolver->for(...));
         $new = self::newVersion($run);
         foreach ($run->runs as $n => [$range, $diff, $result]) {
+            $layer = (array) (json_decode($diff, true)['coverage']['layer'] ?? []);
+            $modules = $layer === [] ? [] : \CodeSurface\Pack\Packs::merge(static fn (\CodeSurface\Pack\Pack $p): array => $p->compatModules($layer));
+            $result['findings'] = array_map(static fn (Finding $f): Finding => $modules !== [] && ($by = $compat->handles($f, $modules, $new)) !== null ? $f->handledBy($by) : $f, $result['findings']);
             $report = new CheckReport($run->name, $run->relPath, $run->commit, $range->package, $range->from, $range->to, hash('sha256', $diff));
             $report->findings = $result['findings'];
             $report->extensionFindings = $own[$n] ?? [];

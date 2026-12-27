@@ -309,7 +309,7 @@ final class Tools
         // unmatched usages are counted once for the whole run (the same in every report): one summary
         $first = $results[0];
         $unmatched = isset($first['report']['unmatched']) ? self::unmatchedSummary($first['report']['unmatched'], ['unmatched_limit' => $limits['actionable']] + $a, $first['dir'] . '/check.json') : null;
-        return ['extension' => $path, 'summary' => $summary, 'unmatched' => $unmatched, 'checks' => $out] + self::deprecatedUses($results)
+        return ['extension' => $path, 'summary' => $summary, 'unmatched' => $unmatched, 'checks' => $out] + self::codeToRead($results) + self::deprecatedUses($results)
             // always say whether core was checked
             + ['core' => $coreStatus['ran'] ? ['ran' => true, 'direction' => $coreStatus['direction'] ?? null, 'source' => $coreStatus['source'] ?? 'local']
                 + (isset($coreStatus['commerce_skipped']) ? ['commerce_skipped' => $coreStatus['commerce_skipped'], 'commerce_note' => 'Adobe Commerce: core checks cover open-source packages only; these Commerce packages were not checked'] : []) + self::coreSummary($core, ['core_limit' => $limits['core']] + $a) : ['ran' => false, 'reason' => $coreStatus['reason']] + (isset($coreStatus['warm']) ? ['warm' => $coreStatus['warm']] : [])];
@@ -345,6 +345,24 @@ final class Tools
         }
         usort($all, static fn (array $a, array $b): int => (isset($b['new']) <=> isset($a['new'])) ?: ($b['count'] <=> $a['count']) ?: strcmp($a['key'], $b['key']));
         return $all === [] ? [] : ['deprecated_uses' => ['total' => count($all), 'items' => array_slice($all, 0, 20)]];
+    }
+
+    /**
+     * Functions the extension builds on whose code changed behind the same signature, over all packages of the run. How they
+     * changed is in the reports.
+     *
+     * @param list<array{range: \CodeSurface\Check\Range, dir: string, report: array<string, mixed>}> $results
+     * @return array{code_to_read?: array<string, mixed>}
+     */
+    private static function codeToRead(array $results): array
+    {
+        $all = [];
+        foreach ($results as $r) {
+            foreach ($r['report']['code_to_read'] ?? [] as $c) {
+                $all[] = array_filter(['key' => $c['key'], 'calls' => $c['calls'] ?? null, 'at' => array_slice($c['uses'], 0, 3), 'report' => $r['dir'] . '/check.md']);
+            }
+        }
+        return $all === [] ? [] : ['code_to_read' => ['total' => count($all), 'items' => array_slice($all, 0, 20)]];
     }
 
     /** A finding in an answer, without empty fields. @param array<string, mixed> $x @return array<string, mixed> */

@@ -9,9 +9,8 @@ use CodeSurface\Check\NewVersion;
 use CodeSurface\Check\Range;
 use CodeSurface\Check\Usage;
 use CodeSurface\Diff\Usage as UsageType;
-use CodeSurface\Source\CodeSearch;
-use CodeSurface\Source\MaterialisedVersion;
 use CodeSurface\Source\VersionSource;
+use CodeSurface\Tests\Support\MemorySource;
 use CodeSurface\Tests\Support\SnapshotJson as S;
 use PHPUnit\Framework\TestCase;
 
@@ -102,37 +101,7 @@ final class ChangedCodeTest extends TestCase
      */
     private function read(array $files, array $usages, ?array &$without = null): array
     {
-        $source = new class (['1.0.0' => $files[0], '2.0.0' => $files[1]]) implements VersionSource, CodeSearch {
-            /** @param array<string, array<string, string>> $files */
-            public function __construct(private readonly array $files)
-            {
-            }
-
-            public function code(string $package, string $version, string $path): ?string
-            {
-                return $this->files[$version][$path] ?? null;
-            }
-
-            public function filesWith(string $package, string $version, string $word): array
-            {
-                return array_keys(array_filter($this->files[$version], static fn (string $c): bool => str_contains($c, $word)));
-            }
-
-            public function materialise(string $package, string $version): MaterialisedVersion
-            {
-                throw new \LogicException('nothing is unpacked');
-            }
-
-            public function tags(): array
-            {
-                return array_keys($this->files);
-            }
-
-            public function file(string $tag, string $path): ?string
-            {
-                return null;
-            }
-        };
+        $source = new MemorySource(['1.0.0' => $files[0], '2.0.0' => $files[1]]);
         $places = ['method:Acme\Pkg\Item::name' => ['path' => 'Item.php', 'line' => 5, 'end_line' => 8], 'method:Acme\Pkg\Item::same' => ['path' => 'Item.php', 'line' => 9, 'end_line' => 12],
             'method:Acme\Pkg\Walks::walk' => ['path' => 'Walks.php', 'line' => 5, 'end_line' => 5]];
         $doc = json_decode(S::make('2.0.0', [['php-api', 'class:Acme\Pkg\Item', S::klass()], ['php-api', 'class:Acme\Pkg\Walks', S::klass([], 'interface')], ...array_map(static fn (string $k): array => ['php-api', $k, S::method()], array_keys($places))]), true);

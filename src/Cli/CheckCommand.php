@@ -60,7 +60,7 @@ final class CheckCommand extends Command
         }
         foreach ($results as $r) {
             $c = $r['report']['counts'];
-            $output->writeln(sprintf('%s %s..%s: %d findings (breaking %d, possibly-breaking %d)%s%s — %s/check.md', $r['range']->package, $r['range']->from, $r['range']->to, $c['findings'], $c['by_severity']['breaking'], $c['by_severity']['possibly-breaking'], isset($c['extension_findings']) ? ", {$c['extension_findings']} in the extension itself" : '', isset($c['deprecated_uses']) ? ", {$c['deprecated_uses']} deprecated items used" : '', $r['dir']));
+            $output->writeln(sprintf('%s %s..%s: %d findings (breaking %d, possibly-breaking %d)%s%s%s — %s/check.md', $r['range']->package, $r['range']->from, $r['range']->to, $c['findings'], $c['by_severity']['breaking'], $c['by_severity']['possibly-breaking'], isset($c['extension_findings']) ? ", {$c['extension_findings']} in the extension itself" : '', isset($c['code_to_read']) ? ", {$c['code_to_read']} changed functions to read" : '', isset($c['deprecated_uses']) ? ", {$c['deprecated_uses']} deprecated items used" : '', $r['dir']));
         }
         return 0;
     }

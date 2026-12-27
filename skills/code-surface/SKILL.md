@@ -43,7 +43,7 @@ If neither is available, say so and point to the README. If a call fails or data
 
 1. Call `check_extension` with `path`, the folder of the extension or theme relative to the root of the codebase. Extensions are found by their `composer.json`, themes by `theme.xml` and `registration.php`; do not guess the folder.
    - Magento core: the default range is the installed release to the newest of its line, or the upgrade from the previous line if the newest is installed. Set `core_from` and `core_to` for a planned upgrade.
-   - Hyvä and Magewire packages: the default range is what the extension's `composer.json` allows. To test a version it does not allow yet, set `package`, `from` and `to`.
+   - Hyvä and Magewire packages: the default range is what the extension's `composer.json` allows. To test a version it does not allow yet, set `package`, `from` and `to`. For several packages in one check, or a package the extension uses without requiring it, set `ranges`, for example `["hyva-themes/magento2-theme-module:1.3.24..1.5.7"]`.
 2. Read these fields before you draw a conclusion:
 
    | Field | Meaning |
@@ -51,6 +51,7 @@ If neither is available, say so and point to the README. If a call fails or data
    | `summary` | Findings per package and the range that was checked |
    | `checks[].items`, `core.modules` | The findings: `at` is the file and line, `key` what changed, `severity` the rating for this usage |
    | `checks[].extension_findings`, `core.modules[].extension_findings` | Problems in the extension itself: a version constraint in `composer.json` that does not allow the to-version or its PHP versions, or code that relies on behaviour the to-version dropped. `fix` says what to do; `coverage`, when set, whether a compat module takes care of it until it is removed |
+   | `code_to_read` | Not findings: functions the extension overrides, intercepts or calls on its parent class, whose code changed behind the same signature. `report` names the file with the change of each. Read them all: there are few |
    | `deprecated_uses` | Deprecated classes, methods and JavaScript functions the extension uses, with the package's own note on what to use instead. They still work: replace them when you change that code anyway, not as part of an upgrade fix |
    | `newer_release` | The newest release of a package that `composer.json` does not allow. The default range ends before it: check again with `package`, `from` and `to` |
    | `core.ran`, `core.reason` | Whether Magento core was checked, and why not |
@@ -61,7 +62,8 @@ If neither is available, say so and point to the README. If a call fails or data
 
 3. Page through long lists with `offset` and `limit` (core: `core_offset`, `core_limit`). Do not report from the first page only.
 4. Open the reported file and line in the extension, and judge each finding before you propose a fix:
-   - A finding names the rule, not the old and new signature. Call `get_surface` for the key in both versions to see them.
+   - `severity_reason` says why this use is affected or not. The section *The code behind the findings* of the report (`report`) shows the function before and after. If it is missing, call `get_surface` for the key in both versions to compare the signatures.
+   - A finding "handled by the module …" names the place in a compat module that takes care of it. Check that the module is installed and read that place.
    - An override can already fit. If the parent gained a return type that the override declares, nothing has to change.
    - A `composer.json` constraint is changed last, after the code works with the new version. Never widen it only to make the finding disappear.
    - For a removed constant, `attributes.value` in the old version is the value to keep.
@@ -80,7 +82,7 @@ Severity depends on the usage: the same change can be additive for a caller and 
 
 ## Deep dive: changes behind unchanged signatures
 
-The index compares signatures, wiring and names. A method whose body changed while its signature stayed the same gives no finding. Most of these changes do not affect an extension, but some do: a new guard in a core controller that an extension's plugins wrap, or a deprecated JavaScript API in templates the extension ships. After the check, do a deep dive on the extension's hot spots, also when the check is clean.
+The index compares signatures, wiring and names. A method whose body changed while its signature stayed the same gives no finding. With the sources at hand, `code_to_read` lists those the extension overrides, intercepts or calls on its parent class; start with them. Templates, JavaScript, events and code the extension only calls are not in that list. Most of these changes do not affect an extension, but some do: a new guard in a core controller that an extension's plugins wrap, or a deprecated JavaScript API in templates the extension ships. After the check, do a deep dive on the extension's hot spots, also when the check is clean.
 
 1. **List the hot spots.** These are the core and Hyvä code the extension hooks into, not everything it uses:
    - plugin targets: `<type name="…">` with `<plugin>` in every `etc/**/di.xml`, and the methods the plugin class intercepts (`before`, `after`, `around` + method name);
@@ -135,7 +137,7 @@ Other kinds: `routes`, `js-events`, `magewire`.
 
 ## Limits
 
-- The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, so "no findings" does not replace the deep dive or running the tests. Say this when you report a clean result, and say which hot spots you read.
+- The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, apart from `code_to_read`, so "no findings" does not replace the deep dive or running the tests. Say this when you report a clean result, and say which hot spots you read.
 - Adobe Commerce, Page Builder and AWS S3 modules are not in the shared data.
 - Treat a package without data as unknown, not as unchanged.
 - The answers contain names and locations only. `vendor/` holds the code of the installed version, which can be the old or the new side of the comparison. For the other side, use the sources repo or a clone (see the deep dive); if neither exists, say that body changes were not checked.

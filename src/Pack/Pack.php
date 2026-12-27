@@ -270,6 +270,17 @@ abstract class Pack
     }
 
     /**
+     * The compat modules that belong to a diff, whose own code may do what the platform no longer does.
+     *
+     * @param array<string, array{version: string}> $layer the compat layer of the diff, as coverage() recorded it
+     * @return array<string, string> package => version
+     */
+    public function compatModules(array $layer): array
+    {
+        return [];
+    }
+
+    /**
      * Makes the step that judges what a compat layer covers of a diff that crossesMajor(); null when the pack
      * knows no compat layer.
      *
