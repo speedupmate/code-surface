@@ -82,6 +82,7 @@ return new class extends Pack {
 
 This is enough for PHP APIs, `di.xml`, events, layout, templates and everything else the tool reads by itself. Override more
 methods of `Pack` for own configuration files or severity rules, or for problems in the extension itself (`extensionFindings()`, and `extensionFindingCoverage()` for what a compat module takes care of).
+`compatModules()` names the compat module of a diff: with its sources at hand, a check then reads which methods that module handles in its own code.
 
 **2. Enable it** as described above. Name the folder that holds the Git clone of `acme/feed`, and its releases can be compared
 right away:
