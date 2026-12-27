@@ -58,6 +58,34 @@ final class CheckMarkdown
                     . (($f['severity_reason'] ?? null) !== null ? " — {$f['severity_reason']}" : '');
             }
         }
+        foreach (['code' => 'The code behind the findings', 'code_to_read' => 'Changed code to read'] as $part => $title) {
+            if (($r[$part] ?? []) === []) {
+                continue;
+            }
+            $o[] = '';
+            $o[] = "## $title (" . count($r[$part]) . ')';
+            $o[] = '';
+            $o[] = $part === 'code' ? 'Each function or template once, before and after.'
+                : 'Not findings: the signature is the same, the code is not. The extension overrides these functions, intercepts them, calls them on its parent class, or implements the interface they call.';
+            foreach ($r[$part] as $c) {
+                $o[] = '';
+                $o[] = '### ' . self::code($c['key']);
+                $o[] = '';
+                $place = static fn (?array $p): string => $p === null ? 'none' : self::code("{$p['package']} {$p['version']} {$p['path']}:{$p['line']}");
+                $o[] = $place($c['from']) . ' → ' . $place($c['to']) . (isset($c['calls']) ? ', calls ' . self::code("{$c['calls']}()") : '') . (isset($c['uses']) ? ' — used in ' . implode(', ', array_map(self::code(...), $c['uses'])) : '');
+                $o[] = '';
+                preg_match_all('~`+~', $c['diff'], $ticks);
+                $fence = str_repeat('`', max(3, 1 + max([0, ...array_map('strlen', $ticks[0])])));
+                array_push($o, "{$fence}diff", $c['diff'], $fence);
+                if ($c['cut']) {
+                    $o[] = 'Cut: read the rest in the files.';
+                }
+            }
+        }
+        if (isset($r['code_missing'])) {
+            $o[] = '';
+            $o[] = 'Code: ' . self::text($r['code_missing']) . '.';
+        }
         if (($r['deprecated_uses'] ?? []) !== []) {
             $o[] = '';
             $o[] = '## Deprecated code the extension uses (' . count($r['deprecated_uses']) . ')';

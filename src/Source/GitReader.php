@@ -16,7 +16,7 @@ use Symfony\Component\Process\Process;
  */
 final class GitReader
 {
-    public const ALLOWED = ['archive', 'rev-parse', 'show', 'tag', 'ls-tree', 'cat-file', 'for-each-ref', 'ls-remote', 'config'];
+    public const ALLOWED = ['archive', 'rev-parse', 'show', 'tag', 'ls-tree', 'cat-file', 'for-each-ref', 'ls-remote', 'config', 'grep'];
 
     /** @param bool $own a clone this process made itself in its temp folder: opened directly, with its config */
     public function __construct(public readonly string $repository, private readonly bool $own = false)
@@ -83,6 +83,18 @@ final class GitReader
         }
     }
 
+    /** PHP files of a commit that contain the word, below a folder. @return list<string> paths below it */
+    public function filesWith(string $ref, string $word, string $folder = ''): array
+    {
+        $out = [];
+        foreach (explode("\n", trim((string) $this->tryRun('grep', '-l', '-I', '-F', '-w', '-e', $word, $ref, '--', $folder === '' ? '*.php' : "$folder/*.php"))) as $line) {
+            if (str_starts_with($line, "$ref:" . ($folder === '' ? '' : "$folder/"))) {
+                $out[] = substr($line, strlen("$ref:" . ($folder === '' ? '' : "$folder/")));
+            }
+        }
+        return $out;
+    }
+
     /** @param list<string> $args */
     private function assertAllowed(string $subcommand, array $args): void
     {
@@ -91,6 +103,9 @@ final class GitReader
         }
         if ($subcommand === 'config' && ($args[0] ?? null) !== '--get') {
             throw new \LogicException('git config is only allowed as config --get');
+        }
+        if ($subcommand === 'grep' && array_filter($args, static fn (string $a): bool => str_starts_with($a, '-O') || str_starts_with($a, '--open')) !== []) {
+            throw new \LogicException('git grep is only allowed for listing');
         }
         if ($subcommand === 'tag') {
             foreach ($args as $a) {

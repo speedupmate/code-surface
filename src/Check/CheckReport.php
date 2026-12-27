@@ -37,6 +37,13 @@ final class CheckReport
     /** @var array<string, mixed>|null rounds, caps, and the classes left unresolved when a cap was hit */
     public ?array $chainExpansion = null;
 
+    /** @var list<array<string, mixed>> the change of each function and template a finding is about, when the sources are here */
+    public array $code = [];
+    /** @var list<array<string, mixed>> functions the extension builds on whose code changed while their signature did not */
+    public array $codeToRead = [];
+    /** Why the code was not compared, or not all of it */
+    public ?string $codeMissing = null;
+
     public function __construct(
         public readonly string $extension,
         public readonly string $extensionPath,
@@ -63,7 +70,7 @@ final class CheckReport
         $own = $this->extensionFindings;
         usort($own, ExtensionFinding::compare(...));
         return CanonicalJson::encode(new Obj([
-            'counts' => new Obj(['by_severity' => new Obj($bySev), 'by_verdict' => new Obj($byVerdict), 'findings' => count($f), 'unmatched_usages' => $this->unmatchedUsages, 'usages' => $this->usages] + ($own === [] ? [] : ['extension_findings' => count($own)]) + ($this->deprecatedUses === [] ? [] : ['deprecated_uses' => count($this->deprecatedUses)])),
+            'counts' => new Obj(['by_severity' => new Obj($bySev), 'by_verdict' => new Obj($byVerdict), 'findings' => count($f), 'unmatched_usages' => $this->unmatchedUsages, 'usages' => $this->usages] + ($this->codeToRead === [] ? [] : ['code_to_read' => count($this->codeToRead)]) + ($own === [] ? [] : ['extension_findings' => count($own)]) + ($this->deprecatedUses === [] ? [] : ['deprecated_uses' => count($this->deprecatedUses)])),
             'diff_sha256' => $this->diffSha256,
             'extension' => new Obj(['commit' => $this->extensionCommit, 'name' => $this->extension, 'path' => $this->extensionPath]),
             'findings' => array_map(static fn (Finding $x): Obj => $x->toObj(), $f),
@@ -74,6 +81,9 @@ final class CheckReport
             'to' => $this->to,
         ] + ($own === [] ? [] : ['extension_findings' => array_map(static fn (ExtensionFinding $x): Obj => $x->toObj(), $own)])
           + ($this->deprecatedUses === [] ? [] : ['deprecated_uses' => array_map(static fn (DeprecatedUse $x): Obj => $x->toObj(), $this->deprecatedUses)])
+          + ($this->code === [] ? [] : ['code' => self::code($this->code)])
+          + ($this->codeToRead === [] ? [] : ['code_to_read' => self::code($this->codeToRead)])
+          + ($this->codeMissing === null ? [] : ['code_missing' => $this->codeMissing])
           + ($this->addedForChains === null ? [] : ['added_for_chains' => array_map(static fn (array $a): Obj => new Obj($a), $this->addedForChains)])
           + ($this->chainExpansion === null ? [] : ['chain_expansion' => new Obj($this->chainExpansion)])
           + ($this->core === null ? [] : ['core' => new Obj($this->core)])
@@ -87,5 +97,11 @@ final class CheckReport
             'untyped_calls' => $this->unmatched['untyped_calls'],
             'untyped_list' => array_map(static fn (array $u): Obj => new Obj($u), $this->unmatched['untyped_list'] ?? []),
         ])])));
+    }
+
+    /** @param list<array<string, mixed>> $entries @return list<Obj> */
+    private static function code(array $entries): array
+    {
+        return array_map(static fn (array $e): Obj => new Obj(array_map(static fn (mixed $v): mixed => is_array($v) && !array_is_list($v) ? new Obj($v) : $v, $e)), $entries);
     }
 }

@@ -271,7 +271,7 @@ final class CheckService
         $diff = (string) file_get_contents($diffFile);
         $fromJson = (string) file_get_contents($catalog->snapshotPath($range->package, $range->from));
         $toJson = (string) file_get_contents($catalog->snapshotPath($range->package, $range->to));
-        return [$diff, (new Checker())->check($range->package, $run->rawsFor($range->package), $fromJson, $toJson, $diff, null, self::newVersion($run, [$toJson])), [$fromJson, $toJson]];
+        return [$diff, (new Checker())->check($range->package, $run->rawsFor($range->package), $fromJson, $toJson, $diff, null, self::newVersion($run, [$range->package => $toJson])), [$fromJson, $toJson]];
     }
 
     /**
@@ -590,12 +590,15 @@ final class CheckService
         return $coreRange;
     }
 
-    /** The to-versions of the run's packages, or the given snapshots, with the extension's own classes. @param list<string>|null $snapshots */
+    /** The to-versions of the run's packages, or the given snapshots, with the extension's own classes. @param array<string, string>|null $snapshots package => snapshot */
     private static function newVersion(CheckRun $run, ?array $snapshots = null): NewVersion
     {
         $new = new NewVersion();
-        foreach ($snapshots ?? array_map(static fn (array $r): string => (string) file_get_contents($run->catalog->snapshotPath($r[0]->package, $r[0]->to)), $run->runs) as $json) {
-            $new->add($json);
+        foreach ($snapshots ?? [] as $package => $json) {
+            $new->add($json, $package);
+        }
+        foreach ($snapshots === null ? $run->runs : [] as [$range]) {
+            $new->add((string) file_get_contents($run->catalog->snapshotPath($range->package, $range->to)), $range->package);
         }
         $new->addOwn(($run->ctx ?? throw new \LogicException('usages not extracted'))->service(\CodeSurface\Parse\Php\ClassIndex::class));
         return $new;
@@ -716,6 +719,8 @@ final class CheckService
         $out = [];
         $own = (new ExtensionFindings(($this->coreSource)(...)))->of($run);
         $vendorLog = \CodeSurface\Core\CoreVerificationLog::read($this->rc->dataDir);
+        $code = new ChangedCode($run->resolver->for(...));
+        $new = self::newVersion($run);
         foreach ($run->runs as $n => [$range, $diff, $result]) {
             $report = new CheckReport($run->name, $run->relPath, $run->commit, $range->package, $range->from, $range->to, hash('sha256', $diff));
             $report->findings = $result['findings'];
@@ -727,6 +732,10 @@ final class CheckService
             $report->coverageUnresolved = json_decode($diff, true)['coverage']['unresolved'] ?? null;
             $report->coverageHint = $report->coverageUnresolved === null ? null : $this->compatHint($run, $report->coverageUnresolved);
             $report->unmatched = $unmatched;
+            $report->code = $code->ofFindings($range, $result['findings'], $new);
+            $report->codeToRead = $code->toRead($range, $result['resolved'], $result['findings'], self::places((string) file_get_contents($catalog->snapshotPath($range->package, $range->from))), $new);
+            $without = $code->takeWithout();
+            $report->codeMissing = $without === [] ? null : 'the sources of ' . implode(', ', $without) . ' are not here: the code was not compared';
             $report->addedForChains = $this->chainExpansion === null ? null : $this->addedForChains;
             $report->chainExpansion = $this->chainExpansion;
             $report->source = self::source($run->resolver, $range, $this->rc->dataDir);
@@ -758,6 +767,18 @@ final class CheckService
             file_put_contents("$dir/check.json", $json);
             file_put_contents("$dir/check.md", (new CheckMarkdown())->render($decoded));
             $out[] = ['range' => $range, 'dir' => $dir, 'report' => $decoded];
+        }
+        return $out;
+    }
+
+    /** @return array<string, array<string, mixed>> method key => where it is */
+    private static function places(string $snapshot): array
+    {
+        $out = [];
+        foreach (json_decode($snapshot, true)['items'] as $i) {
+            if ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'method:') && ($i['attributes']['magic'] ?? false) !== true && isset($i['source'][0])) {
+                $out[$i['key']] = $i['source'][0];
+            }
         }
         return $out;
     }

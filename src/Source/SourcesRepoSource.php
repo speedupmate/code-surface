@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
  * holding `vendor/<package>/` exactly as `git archive <tag>` gave it (so its tree hash is the tag's) and a one-package
  * composer.lock. Read only: `for-each-ref`, `show`, `archive`; the repo may be root-owned (trusted explicitly).
  */
-final class SourcesRepoSource implements VersionSource
+final class SourcesRepoSource implements VersionSource, CodeSearch
 {
     private ?array $tags = null;
 
@@ -49,6 +49,16 @@ final class SourcesRepoSource implements VersionSource
     public function file(string $tag, string $path): ?string
     {
         return (new GitReader($this->repo))->tryRun('show', "refs/heads/{$this->prefix}-$tag:vendor/{$this->package}/$path");
+    }
+
+    public function code(string $package, string $version, string $path): ?string
+    {
+        return $this->file($version, $path);
+    }
+
+    public function filesWith(string $package, string $version, string $word): array
+    {
+        return (new GitReader($this->repo))->filesWith("refs/heads/{$this->prefix}-$version", $word, "vendor/{$this->package}");
     }
 
     public function materialise(string $package, string $version): MaterialisedVersion

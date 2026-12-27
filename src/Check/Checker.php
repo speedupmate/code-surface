@@ -51,7 +51,7 @@ final class Checker
     {
         if ($new === null) {
             $new = new NewVersion();
-            $new->add($toSnapshot);
+            $new->add($toSnapshot, $package);
         }
         if ($chain === null) {
             $chain = new ChainIndex();

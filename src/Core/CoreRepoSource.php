@@ -21,7 +21,7 @@ use Symfony\Component\Process\Process;
  * Store packages keep their magento/* names (`magento/module-quote`, framework parts). On Mage-OS releases they are
  * served by the mage-os/* package that replaces them; the snapshot header records the distribution and package.
  */
-final class CoreRepoSource implements CoreSource, CoreReleases
+final class CoreRepoSource implements CoreSource, CoreReleases, \CodeSurface\Source\CodeSearch
 {
     /** @var array<string, string>|null release label => branch */
     private ?array $branches = null;
@@ -99,6 +99,38 @@ final class CoreRepoSource implements CoreSource, CoreReleases
     {
         return null;
     }
+
+    public function code(string $package, string $version, string $path): ?string
+    {
+        $folder = $this->folder($package, $version);
+        return $folder === null ? null : $this->git->tryRun('show', "refs/heads/{$this->branches()[$version]}:$folder/$path");
+    }
+
+    public function filesWith(string $package, string $version, string $word): array
+    {
+        $folder = $this->folder($package, $version);
+        $files = $folder === null ? [] : $this->git->filesWith("refs/heads/{$this->branches()[$version]}", $word, $folder);
+        return $package === CorePackages::ROOT_PART ? array_values(array_filter($files, static fn (string $f): bool => !str_contains($f, '/'))) : $files;
+    }
+
+    /** Where a release's branch has the code of a store package; null when the release is not here or lacks it. */
+    private function folder(string $package, string $release): ?string
+    {
+        if (!isset($this->folders["$package $release"])) {
+            $name = $this->available() && isset($this->branches()[$release]) ? ($this->lockEntry($release, CorePackages::composerName($package))['name'] ?? null) : null;
+            $folder = $name === null ? null : "vendor/$name";
+            if ($folder !== null && CorePackages::isPart($package) && $package !== CorePackages::ROOT_PART) {
+                // the part's name is that of its folder in lower case
+                $folders = explode("\n", trim((string) $this->git->tryRun('ls-tree', '-d', '--name-only', "refs/heads/{$this->branches()[$release]}", "$folder/")));
+                $folder = array_values(array_filter($folders, static fn (string $f): bool => strtolower(basename($f)) === substr($package, strlen(CorePackages::PART_PREFIX))))[0] ?? null;
+            }
+            $this->folders["$package $release"] = (string) $folder;
+        }
+        return $this->folders["$package $release"] === '' ? null : $this->folders["$package $release"];
+    }
+
+    /** @var array<string, string> `package release` => folder, empty without one */
+    private array $folders = [];
 
     public function commit(string $release): string
     {

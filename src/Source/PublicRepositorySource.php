@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
  * folder outside the application; versions are archived from it like from a local clone. close() (or process
  * shutdown) removes the clone. No credentials are used.
  */
-final class PublicRepositorySource implements VersionSource
+final class PublicRepositorySource implements VersionSource, CodeSearch
 {
     private ?string $bare = null;
     private string $tempRoot;
@@ -53,6 +53,16 @@ final class PublicRepositorySource implements VersionSource
     public function file(string $tag, string $path): ?string
     {
         return (new GitReader($this->bare(), true))->tryRun('show', "refs/tags/$tag:$path");
+    }
+
+    public function code(string $package, string $version, string $path): ?string
+    {
+        return $this->file($version, $path);
+    }
+
+    public function filesWith(string $package, string $version, string $word): array
+    {
+        return (new GitReader($this->bare(), true))->filesWith("refs/tags/$version", $word);
     }
 
     public function tags(): array

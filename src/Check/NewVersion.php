@@ -15,7 +15,7 @@ final class NewVersion
 {
     /** @var array<string, array{name: string, parents: list<string>, interfaces: list<string>, type: string}> lower FQCN => class */
     private array $classes = [];
-    /** @var array<string, array{key: string, attributes: array<string, mixed>, package: string}> `method|class::name`, names of classes and methods in lower case */
+    /** @var array<string, array{key: string, attributes: array<string, mixed>, package: string, place: ?array<string, mixed>}> `method|class::name`, names of classes and methods in lower case */
     private array $members = [];
     /** @var array<string, list<array{area: string, handle: string, package: string}>> layout element => where it is declared */
     private array $elements = [];
@@ -32,10 +32,11 @@ final class NewVersion
         $this->packKinds = array_keys(\CodeSurface\Pack\Packs::merge(static fn (\CodeSurface\Pack\Pack $p): array => $p->kinds()));
     }
 
-    public function add(string $snapshotJson): void
+    /** @param string|null $package the package's name in the store; a framework part has none in its snapshot */
+    public function add(string $snapshotJson, ?string $package = null): void
     {
         $doc = json_decode($snapshotJson, true, 512, JSON_THROW_ON_ERROR);
-        $package = (string) ($doc['package']['name'] ?? '');
+        $package ??= (string) ($doc['package']['name'] ?? '');
         foreach ($doc['items'] as $i) {
             [$type, $rest] = explode(':', (string) $i['key'], 2) + [1 => ''];
             if ($i['kind'] === 'php-api') {
@@ -43,7 +44,8 @@ final class NewVersion
                     $a = $i['attributes'];
                     $this->classes[strtolower($rest)] ??= ['name' => $rest, 'parents' => [...$a['extends'], ...$a['traits']], 'interfaces' => $a['implements'] ?? [], 'type' => $a['type']];
                 } elseif (in_array($type, ['method', 'const', 'case', 'property'], true)) {
-                    $this->members[$type . '|' . self::memberId($type, $rest)] ??= ['key' => $i['key'], 'attributes' => $i['attributes'], 'package' => $package];
+                    $this->members[$type . '|' . self::memberId($type, $rest)] ??= ['key' => $i['key'], 'attributes' => $i['attributes'], 'package' => $package,
+                        'place' => ChangedCode::place($package, (string) ($doc['package']['version'] ?? ''), $i['source'][0] ?? null)];
                 }
             } elseif ($i['kind'] === 'layout' && $type === 'element' && preg_match('~^([^/]+)/([^/]+)/(block|container):(.+?)(?:\~\d+)?$~', $rest, $m) === 1) {
                 $this->elements[$m[4]][] = ['area' => $m[1], 'handle' => $m[2], 'package' => $package];
@@ -73,7 +75,7 @@ final class NewVersion
     /**
      * The member a class has in the new version: its own, or the one of a parent, a trait or an interface.
      *
-     * @return array{key: string, attributes: array<string, mixed>, package: string}|null
+     * @return array{key: string, attributes: array<string, mixed>, package: string, place: ?array<string, mixed>}|null
      */
     public function member(string $class, string $member, string $type = 'method'): ?array
     {
@@ -105,6 +107,11 @@ final class NewVersion
     public function missing(string $class): array
     {
         return array_values(array_filter($this->line($class)['unknown'], static fn (string $c): bool => ChainIndex::generatedBase($c) === null && !self::builtin($c)));
+    }
+
+    public function isInterface(string $class): bool
+    {
+        return ($this->classes[strtolower(ltrim($class, '\\'))]['type'] ?? null) === 'interface';
     }
 
     /** Whether $class is $ancestor or a sub-type of it; null when a part of its line is not known. */

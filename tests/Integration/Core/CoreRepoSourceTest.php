@@ -75,6 +75,25 @@ final class CoreRepoSourceTest extends TestCase
         $this->git('commit', '-qm', "$name source snapshot");
     }
 
+    /** Single files and a word search, without unpacking; a framework part is a folder of magento/framework. */
+    public function testReadsCodeWithoutUnpacking(): void
+    {
+        $lock = [['name' => 'magento/framework', 'version' => '103.0.9']];
+        $this->branch('magento-2.4.10', $lock, ['magento/framework' => ['composer.json' => '{}', 'DataObject.php' => "<?php\n// Walker\n", 'Mview/View.php' => "<?php\n// Walker\n", 'Mview/Other.php' => "<?php\n// Walkers\n"]]);
+        (new Process(['git', '-C', $this->bare, 'fetch', '-q', $this->base . '/work', 'magento-2.4.10:magento-2.4.10']))->mustRun();
+        $source = $this->source();
+        self::assertStringContainsString('getPayment(bool $strict)', (string) $source->code('magento/module-quote', '2.4.9', 'Model/Quote.php'));
+        self::assertStringContainsString('getPayment(bool $strict)', (string) $source->code('magento/module-quote', 'mageos-4.2.0', 'Model/Quote.php'));
+        self::assertSame("<?php\n// Walker\n", $source->code('magento/framework.mview', '2.4.10', 'View.php'));
+        self::assertSame("<?php\n// Walker\n", $source->code('magento/framework.root', '2.4.10', 'DataObject.php'));
+        self::assertSame(['View.php'], $source->filesWith('magento/framework.mview', '2.4.10', 'Walker'));
+        self::assertSame(['DataObject.php'], $source->filesWith('magento/framework.root', '2.4.10', 'Walker'));
+        foreach ([['magento/module-quote', '2.4.9', 'No.php'], ['magento/module-none', '2.4.9', 'a.php'], ['magento/module-quote', '9.9.9', 'Model/Quote.php'], ['magento/framework.none', '2.4.10', 'View.php']] as $absent) {
+            self::assertNull($source->code(...$absent));
+            self::assertSame([], $source->filesWith($absent[0], $absent[1], 'Nothing'));
+        }
+    }
+
     private function source(?InstalledCore $installed = null): CoreRepoSource
     {
         return new CoreRepoSource($this->bare, $installed, $this->base . '/tmp', $this->base . '/app', PackageConfig::load());
