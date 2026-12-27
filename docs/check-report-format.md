@@ -84,7 +84,7 @@ Core reports are separate check.json files per module or framework part (`magent
 | `item.kind`, `item.key` | What changed in the package, for example `layout` and `element:frontend/default/referenceContainer:magewire.plugin.scripts`. |
 | `change` | `added`, `removed` or `changed`. |
 | `severity` | `breaking`, `possibly-breaking` or `additive`. Sort rows by this first. |
-| `severity_reason` | string or null | Set when the severity is lower than the diff's impact for this usage kind, because the change can't break a caller (a widened parameter type, a narrowed return type, a new optional parameter). Show it as a tooltip. Overrides and implementations keep the diff's impact. |
+| `severity_reason` | string or null | Why this use is rated differently from the diff, or which part of the change causes the problem. A diff knows one package; the check also knows the extension's own code and the new versions of all checked packages. Examples: a removed method the class still inherits, an override that PHP accepts or refuses next to the new signature, a plugin on a method that is no longer public, a layout element another package declares. Show it next to the finding. |
 | `rules[]` | Rule ids, for example `layout.element.removed`. Tooltip. |
 | `coverage_unresolved_hint` (report level, optional) | What would resolve it: fetch the missing tags, or, when the clone already has every tag of its own remote (a fork), point it at the named upstream. Show it with the warning. |
 | `coverage_unresolved` (report level, optional) | Why no compat layer could be resolved, e.g. "No magewirephp/magewire version satisfies ~3.8.0 together with acme/compat 1.0.2" (a clone missing tags). All verdicts of that report are then `unknown` (`coverage.compat-unresolved`). Show it as a warning. |
@@ -113,6 +113,7 @@ Each is in one report of the check run only. The rules:
 | `extension.require.php-excluded` | breaking | No PHP version fits both the extension and the to-version. |
 | `extension.require.php-partly` | possibly-breaking | The to-version runs on a PHP version the extension does not allow. |
 | `extension.require.unreadable` | possibly-breaking | The constraint is not a valid Composer constraint, so it was not compared. |
+| `extension.php.implicitly-nullable` | breaking or possibly-breaking | A parameter has `= null` and a type without null. PHP 8.4 reports that as deprecated and Magento turns the report into an exception. Breaking when the to-version runs on PHP 8.4 and later only. |
 | `magewire.hook.return-ignored` | possibly-breaking | From Magewire 1 to 3: an `updating` or `updated` hook, or an around or after plugin on one, can return another value than it was given and does not assign it to the property. Magewire 1 assigns the returned value, Magewire 3 ignores it. |
 
 Constraints in `require-dev`, constraints on a branch (`dev-main`) and packages the release does not contain are not compared.

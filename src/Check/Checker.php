@@ -44,10 +44,15 @@ final class Checker
     /**
      * @param array<int, RawUsage> $raws
      * @param ChainIndex|null $chain merged index of every package of the run; default: this package's snapshots
+     * @param NewVersion|null $new to-versions of every package of the run; default: this package's
      * @return array{findings: list<Finding>, usages: int, unmatched: int, notes: list<array<string, mixed>>, resolved: list<Usage>, matched: array<int, true>, deprecated: list<DeprecatedUse>}
      */
-    public function check(string $package, array $raws, string $fromSnapshot, string $toSnapshot, string $diffJson, ?ChainIndex $chain = null): array
+    public function check(string $package, array $raws, string $fromSnapshot, string $toSnapshot, string $diffJson, ?ChainIndex $chain = null, ?NewVersion $new = null): array
     {
+        if ($new === null) {
+            $new = new NewVersion();
+            $new->add($toSnapshot);
+        }
         if ($chain === null) {
             $chain = new ChainIndex();
             $chain->add($fromSnapshot);
@@ -93,7 +98,7 @@ final class Checker
                 }
                 if ($i['kind'] === 'php-api' && str_starts_with($i['key'], 'class:')) {
                     $fq = substr($i['key'], 6);
-                    $this->names[strtolower($fq)] = $fq;
+                    $this->names[strtolower($fq)] ??= $fq; // a class renamed in case only: the name the extension uses
                     $this->classes[strtolower($fq)] ??= ['extends' => $i['attributes']['extends'], 'traits' => $i['attributes']['traits'], 'type' => $i['attributes']['type'], 'implements' => $i['attributes']['implements'] ?? []];
                 }
             }
@@ -119,14 +124,14 @@ final class Checker
             }
         }
         $findings = [];
-        $rating = new CallerAwareRating(fn (string $class, string $ancestor): ?bool => $this->isA($class, $ancestor));
+        $rating = new UsageRating(new CallerAwareRating(fn (string $class, string $ancestor): ?bool => $this->isA($class, $ancestor)), $new);
         foreach ($usages as $u) {
             $id = "{$u->kind}|{$u->key}";
             if ($u->how === 'template-override' && isset($this->upToDate[$u->key])) {
                 continue;
             }
             if (isset($items[$id])) {
-                [$severity, $reason] = $rating->rate($items[$id], $u->usage);
+                [$severity, $reason] = $rating->rate($items[$id], $u);
                 $findings[$id . "\0" . $u->id()] = new Finding($u, $items[$id], 'key', $reason === null ? null : $severity, $reason);
                 continue;
             }
@@ -159,9 +164,12 @@ final class Checker
     private function resolve(string $package, RawUsage $r): array
     {
         $out = [];
-        $emit = function (string $kind, string $key, ?U $usage = null, ?string $how = null) use (&$out, $package, $r): void {
+        $emit = function (string $kind, string $key, ?U $usage = null, ?string $how = null, ?string $receiver = null, ?string $method = null) use (&$out, $package, $r): void {
             if (isset($this->keys["$kind|$key"])) {
-                $out[] = new Usage($package, $kind, $key, $usage ?? $r->usage, $r->file, $r->line, $how ?? $r->how);
+                $out[] = new Usage($package, $kind, $key, $usage ?? $r->usage, $r->file, $r->line, $how ?? $r->how, $receiver,
+                    $method === null ? null : ($r->extra['signatures'][strtolower($method)] ?? null), $method === null ? [] : ($r->extra['listeners'][$method] ?? []),
+                    array_key_exists('args', $r->extra) ? ['args' => $r->extra['args'], 'result' => $r->extra['result']] : null,
+                    isset($r->extra['handles']) ? ['area' => $r->extra['area'], 'handles' => $r->extra['handles']] : null);
             }
         };
         $class = fn (string $c): string => $this->names[strtolower(ltrim($c, '\\'))] ?? ltrim($c, '\\');
@@ -191,7 +199,7 @@ final class Checker
                 }
                 foreach ($r->extra['methods'] ?? [] as $m) {
                     foreach ($this->member($c, $m, 'method') as $k) {
-                        $emit('php-api', $k, U::Override, 'overrides-method');
+                        $emit('php-api', $k, U::Override, 'overrides-method', $c, $m);
                         foreach ($this->classKinds as $kind => $_) {
                             $emit($kind, $k, U::Override, 'overrides-method');
                         }
@@ -200,7 +208,7 @@ final class Checker
                 if ($r->how === 'implements') {
                     foreach (array_keys($this->keys) as $id) {
                         if (str_starts_with($id, "php-api|method:$c::")) {
-                            $emit('php-api', substr($id, 8), U::Override, 'implements');
+                            $emit('php-api', substr($id, 8), U::Override, 'implements', $c, substr($id, (int) strrpos($id, '::') + 2));
                         }
                     }
                 }
@@ -225,7 +233,7 @@ final class Checker
                 $found = false;
                 foreach ($prefixes as $p) {
                     foreach ($this->member($c, $m, $p) ?: ($p === 'method' ? $this->implementorMember($c, $m) : []) as $k) {
-                        $emit('php-api', $k);
+                        $emit('php-api', $k, receiver: $c);
                         foreach ($this->classKinds as $kind => $_) {
                             $emit($kind, $k);
                         }

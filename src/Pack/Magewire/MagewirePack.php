@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CodeSurface\Pack\Magewire;
 
+use CodeSurface\Check\NewVersion;
 use CodeSurface\Check\RawUsage;
 use CodeSurface\Diff\DiffDocument;
 use CodeSurface\Diff\Usage;
@@ -185,6 +186,30 @@ final class MagewirePack extends Pack
             $out[] = ['js-events', 'listen:' . $ev];
         }
         return $out;
+    }
+
+    /**
+     * Magewire 3 sends with dispatch() what Magewire 1 sent with emit() or dispatchBrowserEvent(): the event is the same. That a
+     * component runs on a new major says nothing about one usage; what it lost is listed member by member.
+     */
+    public function usageRating(array $item, \CodeSurface\Check\Usage $usage, NewVersion $new): ?array
+    {
+        if ($item['kind'] !== 'magewire') {
+            return null;
+        }
+        if ($item['rules'] === ['magewire.component.major-changed']) {
+            return ['additive', 'the component runs on another major version of Magewire; its changed members are listed by themselves'];
+        }
+        if ($item['change'] !== 'removed' || preg_match('~^out:(.+)@\w+:(.+)$~', (string) $item['key'], $m) !== 1) {
+            return null;
+        }
+        $senders = $new->packKeys('magewire', '~^out:.+@(emit|emitUp|emitSelf|emitTo|dispatch):' . preg_quote($m[2], '~') . '$~');
+        foreach ($senders as $key) {
+            if (str_starts_with($key, "out:{$m[1]}@")) {
+                return ['additive', 'the event is still sent, now with ' . substr($key, strlen("out:{$m[1]}@"), -strlen($m[2]) - 1) . '()'];
+            }
+        }
+        return $senders === [] ? null : ['possibly-breaking', "{$m[1]} no longer sends the event; still sent by " . explode('@', substr($senders[0], 4))[0]];
     }
 
     public function extractors(): array

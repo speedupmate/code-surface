@@ -8,12 +8,31 @@ use CodeSurface\Diff\Usage as U;
 use CodeSurface\Extractor\ExtractionContext;
 use CodeSurface\Parse\Php\ClassIndex;
 use CodeSurface\Parse\Xml\XmlService;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\NodeFinder;
 
 /**
  * Raw XML usages of an extension: di.xml, events.xml, layout, system.xml, and the files of the rule packs.
  */
 final class XmlUsages
 {
+    /** Whether an after plugin returns what it was given, unchanged. */
+    private static function returnsResult(ClassMethod $m): bool
+    {
+        $result = $m->params[1]->var ?? null;
+        if (!str_starts_with($m->name->toLowerString(), 'after') || !$result instanceof Expr\Variable || !is_string($result->name)) {
+            return false;
+        }
+        $is = static fn (?Node $n): bool => $n instanceof Expr\Variable && $n->name === $result->name;
+        $finder = new NodeFinder();
+        $returns = $finder->findInstanceOf($m->stmts ?? [], Return_::class);
+        return $returns !== [] && array_filter($returns, static fn (Return_ $r): bool => !$is($r->expr)) === []
+            && $finder->findFirst($m->stmts ?? [], static fn (Node $n): bool => $n instanceof Expr\Assign && $is($n->var)) === null;
+    }
+
     private const XSI = 'http://www.w3.org/2001/XMLSchema-instance';
 
     /** @return list<RawUsage> */
@@ -47,13 +66,15 @@ final class XmlUsages
                     self::objects($el, static fn (string $t, \DOMElement $n) => $u('di-object', $t, U::Reference, $file, $n, ['area' => $area]));
                     foreach (XmlService::children($el, 'plugin') as $pl) {
                         $methods = [];
+                        $listeners = [];
                         $info = $index->get(ltrim($pl->getAttribute('type'), '\\'));
                         foreach ($info?->node->getMethods() ?? [] as $m) {
                             if (preg_match('~^(before|after|around)([A-Z]\w*)$~', $m->name->toString(), $mm) === 1) {
                                 $methods[] = lcfirst($mm[2]);
+                                $listeners[lcfirst($mm[2])][$m->name->toString()] = \CodeSurface\Extractor\PhpApi\Signature::of($m) + ['returns_result' => self::returnsResult($m)];
                             }
                         }
-                        $u('plugin', $type, U::Override, $file, $pl, ['methods' => array_values(array_unique($methods)), 'plugin' => ltrim(trim($pl->getAttribute('type')), '\\')]);
+                        $u('plugin', $type, U::Override, $file, $pl, ['methods' => array_values(array_unique($methods)), 'listeners' => $listeners, 'plugin' => ltrim(trim($pl->getAttribute('type')), '\\')]);
                     }
                     foreach (XmlService::children($el, 'arguments') as $args) {
                         foreach (XmlService::children($args, 'argument') as $arg) {
@@ -76,14 +97,18 @@ final class XmlUsages
                 continue;
             }
             $u('layout-handle', $area . '/' . basename($file, '.xml'), U::Reference, $file, $doc->dom->documentElement);
+            $handles = [basename($file, '.xml')];
+            foreach ($doc->dom->getElementsByTagName('update') as $update) {
+                $handles[] = $update->getAttribute('handle');
+            }
             foreach ($doc->dom->getElementsByTagName('*') as $el) {
                 /** @var \DOMElement $el */
                 $name = $el->localName;
                 if (in_array($name, ['referenceBlock', 'referenceContainer', 'remove'], true) && $el->hasAttribute('name')) {
-                    $u('layout-reference', $el->getAttribute('name'), U::Reference, $file, $el, ['area' => $area]);
+                    $u('layout-reference', $el->getAttribute('name'), U::Reference, $file, $el, ['area' => $area, 'handles' => $handles]);
                 } elseif ($name === 'move') {
-                    $u('layout-reference', $el->getAttribute('element'), U::Reference, $file, $el, ['area' => $area]);
-                    $u('layout-reference', $el->getAttribute('destination'), U::Reference, $file, $el, ['area' => $area]);
+                    $u('layout-reference', $el->getAttribute('element'), U::Reference, $file, $el, ['area' => $area, 'handles' => $handles]);
+                    $u('layout-reference', $el->getAttribute('destination'), U::Reference, $file, $el, ['area' => $area, 'handles' => $handles]);
                 } elseif ($name === 'update' && $el->hasAttribute('handle')) {
                     $u('layout-update', $area . '/' . $el->getAttribute('handle'), U::Reference, $file, $el);
                 } elseif ($name === 'block') {
@@ -91,10 +116,10 @@ final class XmlUsages
                         $u('layout-class', $el->getAttribute('class'), U::Reference, $file, $el);
                     }
                     if ($el->hasAttribute('before') && $el->getAttribute('before') !== '-') {
-                        $u('layout-reference', $el->getAttribute('before'), U::Reference, $file, $el, ['area' => $area]);
+                        $u('layout-reference', $el->getAttribute('before'), U::Reference, $file, $el, ['area' => $area, 'handles' => $handles]);
                     }
                     if ($el->hasAttribute('after') && $el->getAttribute('after') !== '-') {
-                        $u('layout-reference', $el->getAttribute('after'), U::Reference, $file, $el, ['area' => $area]);
+                        $u('layout-reference', $el->getAttribute('after'), U::Reference, $file, $el, ['area' => $area, 'handles' => $handles]);
                     }
                 }
                 if ($el->hasAttribute('template') && str_contains($el->getAttribute('template'), '::')) {

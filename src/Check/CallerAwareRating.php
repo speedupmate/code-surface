@@ -94,7 +94,7 @@ final class CallerAwareRating
     }
 
     /** Impact of one change rule for the usage: the item's impact when it has a single rule, else looked up. */
-    private function ruleImpact(string $rule, array $item, U $usage): string
+    public function ruleImpact(string $rule, array $item, U $usage): string
     {
         $letter = $this->letters()[$rule][$usage->value] ?? null;
         return match ($letter) {

@@ -107,7 +107,8 @@ final class ExtensionFindings
         foreach ($php === null ? $ranges : [] as $range) {
             $php ??= self::requires($run, $range->package, $release)['php'] ?? null;
         }
-        $out[$first] = [...$out[$first] ?? [], ...$constraints->php($php === null ? null : (string) $php, $label)];
+        $out[$first] = [...$out[$first] ?? [], ...$constraints->php($php === null ? null : (string) $php, $label),
+            ...($run->ctx === null ? [] : NullableParameters::find($run->ctx, $php === null ? null : (string) $php, $label))];
         return $out;
     }
 

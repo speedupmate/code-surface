@@ -265,7 +265,7 @@ final class CheckService
         $diff = (string) file_get_contents($diffFile);
         $fromJson = (string) file_get_contents($catalog->snapshotPath($range->package, $range->from));
         $toJson = (string) file_get_contents($catalog->snapshotPath($range->package, $range->to));
-        return [$diff, (new Checker())->check($range->package, $run->rawsFor($range->package), $fromJson, $toJson, $diff), [$fromJson, $toJson]];
+        return [$diff, (new Checker())->check($range->package, $run->rawsFor($range->package), $fromJson, $toJson, $diff, null, self::newVersion($run, [$toJson])), [$fromJson, $toJson]];
     }
 
     /**
@@ -511,6 +511,17 @@ final class CheckService
         return $coreRange;
     }
 
+    /** The to-versions of the run's packages, or the given snapshots, with the extension's own classes. @param list<string>|null $snapshots */
+    private static function newVersion(CheckRun $run, ?array $snapshots = null): NewVersion
+    {
+        $new = new NewVersion();
+        foreach ($snapshots ?? array_map(static fn (array $r): string => (string) file_get_contents($run->catalog->snapshotPath($r[0]->package, $r[0]->to)), $run->runs) as $json) {
+            $new->add($json);
+        }
+        $new->addOwn(($run->ctx ?? throw new \LogicException('usages not extracted'))->service(\CodeSurface\Parse\Php\ClassIndex::class));
+        return $new;
+    }
+
     /** One chain index over every snapshot of the run. */
     private function mergedIndex(CheckRun $run): ChainIndex
     {
@@ -544,7 +555,7 @@ final class CheckService
         $unresolved = [];
         while (true) {
             $wanted = [];
-            foreach (self::chainNeeds($run->raws, $chain) as $class => $count) {
+            foreach (self::chainNeeds($run->raws, $chain, self::newVersion($run)) as $class => $count) {
                 $p = \CodeSurface\Core\CorePackages::forClass($class);
                 if ($p === null) {
                     continue;
@@ -606,9 +617,10 @@ final class CheckService
     {
         if (count($run->runs) > 1) {
             $run->matched = [];
+            $new = self::newVersion($run);
             foreach ($run->runs as $n => [$range, $diff]) {
                 $result = (new Checker())->check($range->package, $run->rawsFor($range->package), (string) file_get_contents($run->catalog->snapshotPath($range->package, $range->from)),
-                    (string) file_get_contents($run->catalog->snapshotPath($range->package, $range->to)), $diff, $chain);
+                    (string) file_get_contents($run->catalog->snapshotPath($range->package, $range->to)), $diff, $chain, $new);
                 $run->runs[$n][2] = $result;
                 $run->matched += $result['matched'];
             }
@@ -723,7 +735,7 @@ final class CheckService
      * @param array<int, RawUsage> $raws
      * @return array<string, int> class => usages
      */
-    public static function chainNeeds(array $raws, ChainIndex $chain): array
+    public static function chainNeeds(array $raws, ChainIndex $chain, ?NewVersion $new = null): array
     {
         $out = [];
         foreach ($raws as $r) {
@@ -742,6 +754,15 @@ final class CheckService
                 foreach ($r->extra['methods'] ?? [] as $m) {
                     if ($chain->member($r->target, $m, 'method') === []) {
                         $needs = $chain->missing($r->target);
+                        break;
+                    }
+                }
+            }
+            // a member that only the from-version has: the new version may inherit it from a package outside the run
+            if ($new !== null && $needs === [] && in_array($r->how, ['inherited-call', 'instance-call', 'static-call', 'extends', 'plugin'], true)) {
+                [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
+                foreach ($m === '' ? $r->extra['methods'] ?? [] : [$m] as $m) {
+                    if ($chain->member($c, $m, 'method') !== [] && ($needs = $new->needsFor($c, $m)) !== []) {
                         break;
                     }
                 }

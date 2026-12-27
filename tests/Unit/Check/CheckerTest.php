@@ -88,7 +88,7 @@ final class CheckerTest extends TestCase
             'inherited-call method:Acme\\Pkg\\Model\\Base::validate breaking key src/Model/Service.php:20',
             'instance-call method:Acme\\Pkg\\Model\\Helper::format breaking key src/Model/Service.php:18',
             'new class:Acme\\Pkg\\Model\\Helper breaking key src/Model/Service.php:17',
-            'overrides-method method:Acme\\Pkg\\Model\\Form::submit breaking key src/etc/frontend/di.xml:5',
+            'overrides-method method:Acme\\Pkg\\Model\\Form::submit additive key src/etc/frontend/di.xml:5', // an after plugin that returns what it is given
             'layout-reference element:frontend/acme_pkg_index/block:acme.pkg.methods breaking key src/view/frontend/layout/acme_pkg_index.xml:5',
             'observer dispatch:acme_pkg_saved breaking key src/etc/frontend/events.xml:3',
             'layout-template template:frontend/Acme_Pkg::method/default.phtml possibly-breaking key src/view/frontend/layout/acme_pkg_index.xml:6',
