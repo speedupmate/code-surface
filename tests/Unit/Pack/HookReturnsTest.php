@@ -37,7 +37,7 @@ final class HookReturnsTest extends TestCase
             [['target' => 'Acme\Base\Address', 'plugin' => 'Acme\Ext\Magewire\Demo'], ['target' => 'Acme\Base\NotAComponent', 'plugin' => 'Acme\Ext\Magewire\Demo']],
             static fn (string $kind, string $key): bool => $kind === 'magewire' && $key === 'component:Acme\Base\Address',
         ));
-        return array_map(static fn (ExtensionFinding $f): string => $f->rule . ' ' . $f->details['method'], $findings);
+        return array_map(static fn (ExtensionFinding $f): string => $f->rule . ' ' . $f->details['method'], array_values(array_filter($findings, static fn (ExtensionFinding $f): bool => $f->rule === 'magewire.hook.return-ignored')));
     }
 
     private function write(string $body, string $extends = '\Magewirephp\Magewire\Component'): void

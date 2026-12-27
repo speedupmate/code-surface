@@ -116,6 +116,7 @@ Each is in one report of the check run only. The rules:
 | `extension.require.unreadable` | possibly-breaking | The constraint is not a valid Composer constraint, so it was not compared. |
 | `extension.php.implicitly-nullable` | breaking or possibly-breaking | A parameter has `= null` and a type without null. PHP 8.4 reports that as deprecated and Magento turns the report into an exception. Breaking when the to-version runs on PHP 8.4 and later only. |
 | `magewire.hook.return-ignored` | possibly-breaking | From Magewire 1 to 3: an `updating` or `updated` hook, or an around or after plugin on one, can return another value than it was given and does not assign it to the property. Magewire 1 assigns the returned value, Magewire 3 ignores it. |
+| `magewire.hook.arguments-changed` | possibly-breaking | From Magewire 1 to 3: an update hook, or a plugin on one, uses an argument that is another one now. Magewire 1 calls `updating` and `updated` with the value and the property, Magewire 3 with the property and the value. For hooks of one property, such as `updatedCity`, the second argument is no longer the name of the property but null, or the rest of the path of a nested property. `details.argument` is `order` or `name`. Not reported: hooks that only return the value or hand their arguments on, and the order in components with `#[HandleBackwardsCompatibility]`. |
 
 Constraints in `require-dev`, constraints on a branch (`dev-main`) and packages the release does not contain are not compared.
 

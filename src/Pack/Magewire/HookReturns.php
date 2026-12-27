@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace CodeSurface\Pack\Magewire;
 
 use CodeSurface\Check\ExtensionFinding;
-use CodeSurface\Pack\CheckedExtension;
-use CodeSurface\Parse\Php\ClassIndex;
-use CodeSurface\Parse\Php\ClassInfo;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -22,12 +19,10 @@ use PhpParser\PrettyPrinter\Standard;
 final class HookReturns
 {
     public const RULE = 'magewire.hook.return-ignored';
-    private const COMPONENT = 'magewirephp\magewire\component';
-    private const HOOK = '~^(updating|updated)([A-Z0-9_]\w*)?$~';
 
     private readonly Standard $printer;
 
-    public function __construct(private readonly CheckedExtension $extension, private readonly ClassIndex $index)
+    public function __construct(private readonly Hooks $hooks)
     {
         $this->printer = new Standard();
     }
@@ -36,36 +31,12 @@ final class HookReturns
     public function find(): array
     {
         $out = [];
-        foreach ($this->index->all() as $class) {
-            if ($class->type !== 'class' || !$this->isComponent($class->fqcn)) {
-                continue;
+        foreach ($this->hooks->all() as $h) {
+            if ($h->plugin === 'before' || ($h->plugin === null && $h->argument(0) === null && !$this->hooks->declares($h))) {
+                continue; // not a hook without a value and a property of that name: a getter such as updatedLabel()
             }
-            foreach ($this->methods($class, false) as [$method, $file]) {
-                if (preg_match(self::HOOK, $method->name->toString(), $m) !== 1 || !$method->isPublic() || $method->isStatic()) {
-                    continue;
-                }
-                $value = $this->variable($method, 0);
-                if ($value === null && !$this->declares($class, $m[2] ?? '')) {
-                    continue; // not a hook: a getter such as updatedLabel()
-                }
-                $this->add($out, $class->fqcn, $method, $file, $m[1], $m[2] ?? '', 'this', [$value], null);
-            }
-        }
-        foreach ($this->extension->plugins as $plugin) {
-            $class = $this->index->get($plugin['plugin']);
-            if ($class === null || !$this->isComponent($plugin['target'])) {
-                continue;
-            }
-            foreach ($this->methods($class, true) as [$method, $file]) {
-                if (preg_match('~^(around|after)(Updating|Updated)([A-Z0-9_]\w*)?$~', $method->name->toString(), $m) !== 1 || !$method->isPublic()) {
-                    continue;
-                }
-                $subject = $this->variable($method, 0) ?? 'subject';
-                // around: ($subject, $proceed, $value, …); after: ($subject, $result, …)
-                $m[1] === 'around'
-                    ? $this->add($out, $plugin['target'], $method, $file, lcfirst($m[2]), $m[3] ?? '', $subject, [$this->variable($method, 2)], $this->variable($method, 1))
-                    : $this->add($out, $plugin['target'], $method, $file, lcfirst($m[2]), $m[3] ?? '', $subject, [$this->variable($method, 1)], null);
-            }
+            // around: ($subject, $proceed, $value, …); after: ($subject, $result, …)
+            $this->add($out, $h->component, $h->method, $h->file, $h->hook, $h->property, $h->subject(), [$h->plugin === 'after' ? $h->variable(1) : $h->argument(0)], $h->plugin === 'around' ? $h->variable(1) : null);
         }
         return array_values($out);
     }
@@ -85,7 +56,7 @@ final class HookReturns
         $assigned = [];
         /** @var array<string, true> $stored what the property is assigned, as code */
         $stored = [];
-        $this->walk($method->stmts ?? [], function (Node $n) use (&$returns, &$assigned, &$stored, $component, $property): void {
+        Hooks::walk($method->stmts ?? [], function (Node $n) use (&$returns, &$assigned, &$stored, $component, $property): void {
             if ($n instanceof Stmt\Return_ && $n->expr !== null) {
                 $returns[] = $n->expr;
             } elseif ($n instanceof Expr\Assign || $n instanceof Expr\AssignRef || $n instanceof Expr\AssignOp) {
@@ -161,78 +132,13 @@ final class HookReturns
         }
     }
 
-    /** Own class with a component among its ancestors, or a component of a checked package. */
-    private function isComponent(string $fqcn): bool
-    {
-        $fqcn = ltrim($fqcn, '\\');
-        $class = $this->index->get($fqcn) === null ? $fqcn : $this->index->ancestors($fqcn)['external'];
-        return $class !== null && (strtolower($class) === self::COMPONENT || $this->extension->has('magewire', "component:$class"));
-    }
-
-    /** @return list<array{0: Stmt\ClassMethod, 1: string}> own methods and those of its own traits, with their file; $inherited: and of its own parents */
-    private function methods(ClassInfo $class, bool $inherited): array
-    {
-        $out = [];
-        $seen = [];
-        $queue = [$class, ...($inherited ? $this->index->ancestors($class->fqcn)['chain'] : [])];
-        while (($c = array_shift($queue)) !== null) {
-            if (isset($seen[$c->fqcn])) {
-                continue;
-            }
-            $seen[$c->fqcn] = true;
-            foreach ($c->node->getMethods() as $m) {
-                $out[$m->name->toLowerString()] ??= [$m, $c->file];
-            }
-            foreach ($c->traits as $t) {
-                $trait = $this->index->get($t);
-                if ($trait !== null) {
-                    array_unshift($queue, $trait);
-                }
-            }
-        }
-        return array_values($out);
-    }
-
-    /** Whether the class, its own parents or its own traits declare the property a hook is named after. */
-    private function declares(ClassInfo $class, string $studly): bool
-    {
-        $queue = [$class, ...$this->index->ancestors($class->fqcn)['chain']];
-        $seen = [];
-        while (($c = array_shift($queue)) !== null) {
-            if (isset($seen[$c->fqcn])) {
-                continue;
-            }
-            $seen[$c->fqcn] = true;
-            foreach ($c->node->getProperties() as $p) {
-                foreach ($p->props as $prop) {
-                    if ($studly !== '' && self::plain($prop->name->toString()) === self::plain($studly)) {
-                        return true;
-                    }
-                }
-            }
-            array_push($queue, ...array_filter(array_map($this->index->get(...), $c->traits)));
-        }
-        return false;
-    }
-
     /** `$this->shipping_method` for updatedShippingMethod(); any property for updated(), and the first part for nested ones (`address.city`). */
     private function isProperty(Expr\PropertyFetch $e, string $component, string $property): bool
     {
         if (!$e->var instanceof Expr\Variable || $e->var->name !== $component) {
             return false;
         }
-        return $property === '' || ($e->name instanceof Node\Identifier && self::plain($e->name->toString()) === self::plain($property));
-    }
-
-    private static function plain(string $name): string
-    {
-        return strtolower(str_replace('_', '', $name));
-    }
-
-    private function variable(Stmt\ClassMethod $method, int $n): ?string
-    {
-        $v = $method->params[$n]->var ?? null;
-        return $v instanceof Expr\Variable && is_string($v->name) ? $v->name : null;
+        return $property === '' || ($e->name instanceof Node\Identifier && Hooks::plain($e->name->toString()) === Hooks::plain($property));
     }
 
     /** A cast to the type the parameter already has changes nothing. */
@@ -252,25 +158,5 @@ final class HookReturns
             }
         }
         return false;
-    }
-
-    /**
-     * Every node of a method body, without the functions and classes inside it: their returns are not the method's.
-     *
-     * @param array<Node> $nodes
-     * @param \Closure(Node): void $visit
-     */
-    private function walk(array $nodes, \Closure $visit): void
-    {
-        foreach ($nodes as $n) {
-            if ($n instanceof Node\FunctionLike || $n instanceof Stmt\ClassLike) {
-                continue;
-            }
-            $visit($n);
-            foreach ($n->getSubNodeNames() as $name) {
-                $sub = $n->$name;
-                $this->walk(array_filter(is_array($sub) ? $sub : [$sub], static fn ($x): bool => $x instanceof Node), $visit);
-            }
-        }
     }
 }

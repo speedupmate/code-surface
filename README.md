@@ -106,7 +106,7 @@ php {code-surface-path}/bin/code-surface check {theme-path}
 
 Extensions are identified by `composer.json`, themes by `registration.php` and `theme.xml`. Each checked package gets a readable `check.md` and a machine-readable `check.json`; the command prints a summary and their paths.
 
-A check also reports problems in the extension itself: a version constraint in `composer.json` that does not allow the new version or its PHP versions, and Magewire hooks whose return value Magewire 3 ignores.
+A check also reports problems in the extension itself: a version constraint in `composer.json` that does not allow the new version or its PHP versions, and Magewire update hooks that rely on the arguments or the return value of Magewire 1.
 
 When the sources are available, the report shows the code change behind each finding. A separate list, *Changed code to read*, names the functions that the extension overrides, intercepts or calls on its parent class and whose code changed while the signature did not. These are not counted as findings.
 

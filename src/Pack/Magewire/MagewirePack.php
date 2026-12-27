@@ -241,14 +241,15 @@ final class MagewirePack extends Pack
         return self::from1To3($doc->package, $doc->from['version'], $doc->to['version'], $doc->requiresContext['from'], $doc->requiresContext['to']);
     }
 
-    /** Return values of hooks: in the report of Magewire itself, or of the package that brings it when only that one is checked. */
+    /** Arguments and return values of hooks: in the report of Magewire itself, or of the package that brings it when only that one is checked. */
     public function extensionFindings(CheckedExtension $extension): array
     {
         if (($extension->package !== self::MAGEWIRE && in_array(self::MAGEWIRE, $extension->packages, true))
             || !self::from1To3($extension->package, $extension->from, $extension->to, $extension->requiresFrom, $extension->requiresTo)) {
             return [];
         }
-        return (new HookReturns($extension, $extension->code->service(ClassIndex::class)))->find();
+        $hooks = new Hooks($extension, $extension->code->service(ClassIndex::class));
+        return [...(new HookReturns($hooks))->find(), ...(new HookArguments($hooks))->find()];
     }
 
     /**
