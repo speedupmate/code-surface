@@ -57,7 +57,7 @@ final class Tools
         return [
             ['name' => 'list_versions', 'description' => 'Packages, snapshot versions and diffs in the store (current generation); with_tags adds the versions the source has. Without a package, Magento core is summed up: its releases and the number of packages.',
                 'inputSchema' => ['type' => 'object', 'properties' => ['package' => $pkg, 'with_tags' => ['type' => 'boolean']]]],
-            ['name' => 'get_surface', 'description' => 'What a version of a package contains: classes, signatures, events, plugins, layout, templates, database tables and columns, settings, routes, with file and line; filtered by kind and words, paged. Without package: all packages of a Magento or Mage-OS release, to find which module has something (needs query). Works without the code of that version. Attributes that are null, empty or off are left out.',
+            ['name' => 'get_surface', 'description' => 'What a version of a package contains: classes, signatures, events, plugins, layout, templates, database tables and columns, settings, routes, REST endpoints, GraphQL, cron jobs, permissions, message queues, with file and line; filtered by kind and words, paged. Without package: all packages of a Magento or Mage-OS release, to find which module has something (needs query). Works without the code of that version. Attributes that are null, empty or off are left out.',
                 'inputSchema' => ['type' => 'object', 'required' => ['version'], 'properties' => ['package' => ['description' => $pkg['description'] . '; leave out to search all packages of a release'] + $pkg, 'version' => ['description' => $ver['description'] . '; without package a release: 2.4.9, 2.4.8-p5, mageos-4.2.0'] + $ver, 'kind' => $kind, 'query' => $query] + $page]],
             ['name' => 'diff', 'description' => 'What changed between two versions of a package: items with change, severity, rules, coverage verdict (compat layer for Magewire 1 to 3) and upgrade-note anchors. Built if missing. Filtered and paged.',
                 'inputSchema' => ['type' => 'object', 'required' => ['package', 'from', 'to'], 'properties' => ['package' => $pkg, 'from' => $ver, 'to' => $ver, 'kind' => $kind, 'severity' => $sev, 'change' => ['type' => 'string', 'enum' => ['added', 'removed', 'changed']], 'query' => $query,
@@ -86,7 +86,7 @@ final class Tools
                     'severity' => $sev, 'kind' => $kind, 'query' => $query] + $page]],
             ['name' => 'search_changes', 'description' => 'Search diff items of all diffs in the store (current generation). The query is split into words; an item matches when its key contains every word (case-insensitive), so "place order" finds placeOrder.',
                 'inputSchema' => ['type' => 'object', 'required' => ['query'], 'properties' => ['query' => $query, 'package' => $pkg, 'kind' => $kind, 'severity' => $sev, 'limit' => $page['limit']]]],
-            ['name' => 'search_codebases', 'description' => 'Which of the indexed codebases use or declare something, without having their code: a class, method, event, plugin, template, layout block, database table or column, setting, route, browser event, Composer package. Names every codebase with a match, with places. Without a query: the codebases with commit and packages.',
+            ['name' => 'search_codebases', 'description' => 'Which of the indexed codebases use or declare something, without having their code: a class, method, event, plugin, template, layout block, database table or column, setting, route, REST endpoint, GraphQL type or field, cron job, permission, queue topic, browser event, Composer package. Names every codebase with a match, with places. Without a query: the codebases with commit and packages.',
                 'inputSchema' => ['type' => 'object', 'properties' => [
                     'query' => ['type' => 'string', 'description' => 'Words a line must all contain, in any case: "plugin CartManagementInterface", "extends AbstractMethod", "column: quote", "sales_order_place_after"'],
                     'in' => ['type' => 'string', 'description' => 'uses (what a codebase uses), offers (what it declares), check (what breaks for it in the version ranges it was checked with), or several with commas; default uses,offers'],
@@ -116,7 +116,7 @@ final class Tools
     }
 
     /** Said with every surface: what an empty answer does not mean, and what has to be read in the code */
-    private const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in that version. Not in it: cron jobs, REST and GraphQL definitions, permissions (ACL), CSS, tests.';
+    private const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in that version. Not in it: CSS, tests.';
 
     /** The indexes of codebases in the private surfaces repo. */
     private function codebases(array $a): array

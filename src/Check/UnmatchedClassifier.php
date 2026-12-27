@@ -20,7 +20,7 @@ use CodeSurface\Pack\Packs;
  */
 final class UnmatchedClassifier
 {
-    public const CLASS_HOWS = ['extends', 'implements', 'plugin', 'inherited-call', 'inherited-property', 'static-call', 'instance-call', 'const', 'new', 'type-hint', 'class-ref', 'preference', 'di-type', 'di-object', 'virtual-type', 'layout-class', 'layout-argument', 'di-argument', 'chained-call'];
+    public const CLASS_HOWS = ['extends', 'implements', 'plugin', 'inherited-call', 'inherited-property', 'static-call', 'instance-call', 'const', 'new', 'type-hint', 'class-ref', 'preference', 'di-type', 'di-object', 'virtual-type', 'layout-class', 'layout-argument', 'di-argument', 'chained-call', 'config-method'];
     private const SPECIAL = ['self', 'static', 'parent', 'array', 'string', 'int', 'bool', 'float', 'mixed', 'void', 'null', 'callable', 'iterable', 'object', 'never', 'false', 'true'];
 
     /** @var array<string, true> */
@@ -79,6 +79,9 @@ final class UnmatchedClassifier
                 : (isset($this->ownEvents['browser:' . $t]) ? 'own' : 'name:browser-event'),
             'config-path' => !empty($r->extra['url']) ? 'route' : 'name:config-path',
             'observer' => 'name:event',
+            'acl-resource' => $this->moduleGroup(explode('::', $t)[0]),
+            // an entry served by a class of the extension is its own
+            'cron-job', 'webapi-route', 'graphql-field' => ($c = (string) ($r->extra['class'] ?? '')) !== '' && $this->classGroup($c) === 'own' ? 'own' : 'name:' . $r->how,
             'routes-xml' => array_diff((array) ($r->extra['modules'] ?? []), $this->ownModules) === [] ? 'own' : 'name:route',
             'layout-handle', 'layout-update', 'layout-reference' => 'name:layout',
             default => ($ev = $this->packEvent($r)) === null ? 'name:' . $r->how

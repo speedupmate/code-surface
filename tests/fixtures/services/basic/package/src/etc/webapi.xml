@@ -1,0 +1,11 @@
+<routes>
+    <route url="/V1/acme/:id" method="GET">
+        <service class="Acme\Demo\Api\NotesInterface" method="get"/>
+        <resources><resource ref="Acme_Demo::notes"/><resource ref="Core_Sales::sales"/></resources>
+    </route>
+    <route url="/V1/acme/mine" method="put" secure="true" soapOperation="saveMine">
+        <service class="Core\Sales\Api\OrderInterface" method="save"/>
+        <resources><resource ref="self"/></resources>
+        <data><parameter name="customerId" force="true">%customer_id%</parameter></data>
+    </route>
+</routes>

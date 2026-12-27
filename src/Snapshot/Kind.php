@@ -13,7 +13,7 @@ use CodeSurface\Pack\Packs;
  */
 final class Kind
 {
-    private const OWN = ['db-schema', 'php-api', 'layout', 'templates', 'js-events', 'magento-events', 'config', 'di', 'routes'];
+    private const OWN = ['acl', 'cron', 'db-schema', 'graphql', 'queue', 'webapi', 'php-api', 'layout', 'templates', 'js-events', 'magento-events', 'config', 'di', 'routes'];
 
     /** @var array<string, self> */
     private static array $kinds = [];

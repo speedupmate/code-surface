@@ -17,7 +17,7 @@ final class CodebaseRepo
     public const PREFIX = SurfacesBranch::PREFIX;
     public const FILES = ['uses', 'offers', 'check'];
     /** What a reader has to know before "nobody" or "only these" is an answer. */
-    public const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in the codebase. Not in it: cron jobs, REST and GraphQL definitions, permissions (ACL), CSS, tests, third-party code in vendor/, names built at run time. Calls on an object of unknown class are listed as untyped-call ?::method, so search for the method name alone, too, before you say that nobody calls it.';
+    public const LIMITS = 'The index has names, signatures and places, not what a method does inside: for that, read the file in the codebase. Not in it: CSS, tests, third-party code in vendor/, names built at run time. Calls on an object of unknown class are listed as untyped-call ?::method, so search for the method name alone, too, before you say that nobody calls it.';
 
     private readonly GitReader $git;
 

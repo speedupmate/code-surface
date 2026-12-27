@@ -1,0 +1,1 @@
+<config><topic name="acme.note" request="Acme\Demo\Api\Data\NoteInterface" is_synchronous="false"><handler name="h" type="Acme\Demo\Model\Consumer" method="process"/></topic></config>

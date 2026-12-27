@@ -211,6 +211,63 @@ Added in generation b13. A `reference` is a table a class names (`getTable('quot
 | `db-schema.index.changed` | as named | additive | additive |
 | `db-schema.comment-changed` | the comment of any of them | additive | additive |
 
+### `cron`
+
+Added in generation b14, like the four kinds below. An `override` is an extension that declares a job or group of the package again in its own `crontab.xml` or `cron_groups.xml`.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `cron.job.added` / `group.added` | as named | additive | additive |
+| `cron.job.removed` / `group.removed` | as named | possibly-breaking | possibly-breaking |
+| `cron.job.changed` | another class or method runs | possibly-breaking | possibly-breaking |
+| `cron.job.schedule-changed` | the schedule or the setting it is read from | additive | additive |
+| `cron.group.changed` | a setting of the group | additive | additive |
+
+### `webapi`
+
+REST endpoints of `webapi.xml`. An `override` is an extension that declares the same method and URL. Requests in templates and JavaScript are not found, so read removed endpoints in the comparison itself.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `webapi.rest.added` | as named | additive | additive |
+| `webapi.rest.removed` | as named | breaking | breaking |
+| `webapi.rest.service-changed` | another class or method serves it | possibly-breaking | possibly-breaking |
+| `webapi.rest.resources-changed` | another permission is needed | possibly-breaking | possibly-breaking |
+| `webapi.rest.changed` | forced parameters, `secure`, SOAP operation | possibly-breaking | possibly-breaking |
+
+### `graphql`
+
+`schema.graphqls`. A `reference` is a type an extension's schema uses; an `override` is an extension that adds to a type or declares a field again.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `graphql.type.added` / `field.added` / `value.added` | as named | additive | additive |
+| `graphql.type.removed` / `field.removed` / `value.removed` | as named | breaking | breaking |
+| `graphql.type.changed` / `field.changed` | type, arguments, default, interfaces, members | possibly-breaking | possibly-breaking |
+| `graphql.type.resolver-changed` / `field.resolver-changed` | another class resolves it | possibly-breaking | additive |
+| `graphql.type.deprecated-changed` / `field.deprecated-changed` / `value.deprecated-changed` | as named | additive | additive |
+
+### `acl`
+
+Permissions of `acl.xml`. A `reference` is a permission an extension asks for (`ADMIN_RESOURCE`, `isAllowed()`, `webapi.xml`, menu, settings, layout, UI components) or puts its own under.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `acl.resource.added` | as named | additive | additive |
+| `acl.resource.removed` | as named | breaking | breaking |
+| `acl.resource.changed` | another parent, or disabled | possibly-breaking | possibly-breaking |
+| `acl.resource.title-changed` | as named | additive | additive |
+
+### `queue`
+
+Message queues. A `reference` is a topic an extension publishes to or binds; an `override` is an entry of the package it declares again.
+
+| Rule id | When | override | reference |
+|---|---|---|---|
+| `queue.topic.added` / `consumer.added` / `publisher.added` / `binding.added` / `broker.added` | as named | additive | additive |
+| `queue.topic.removed` / `consumer.removed` / `publisher.removed` / `binding.removed` / `broker.removed` | as named | breaking | breaking |
+| `queue.topic.changed` / `consumer.changed` / `publisher.changed` / `binding.changed` / `broker.changed` | any attribute | possibly-breaking | possibly-breaking |
+
 ### Package block
 
 | Rule id | When | Severity |

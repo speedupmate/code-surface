@@ -183,4 +183,23 @@ return [
         'routes' => 1,
         'templates' => 2,
     ],
+    // 2026-12-27: new kinds `acl`, `cron`, `graphql`, `queue` and `webapi`. b13 stays untouched.
+    14 => [
+        'acl' => 1,
+        'config' => 1,
+        'cron' => 1,
+        'db-schema' => 1,
+        'di' => 1,
+        'graphql' => 1,
+        'hyva-checkout' => 1,
+        'js-events' => 4,
+        'layout' => 1,
+        'magento-events' => 3,
+        'magewire' => 1,
+        'php-api' => 6,
+        'queue' => 1,
+        'routes' => 1,
+        'templates' => 2,
+        'webapi' => 1,
+    ],
 ];

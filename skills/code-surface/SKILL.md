@@ -34,7 +34,7 @@ If neither is available, say so and point to the README. If a call fails or data
 | What changed in one core module? | `compare_releases` with `package` | `compare <from> <to> --package=<name>` |
 | What changed in a Hyvä or Magewire package? | `diff` | `diff <package> <from> <to> --shared-notes` |
 | Does this class, event, block or template exist in version X, and with which signature? | `get_surface` | none, use MCP |
-| Which module of a release has this class, event, block, table or column? | `get_surface` without `package` | none, use MCP |
+| Which module of a release has this class, event, block, table, column, endpoint or cron job? | `get_surface` without `package` | none, use MCP |
 | Which of our codebases use or declare this? | `search_codebases` | `codebase find <words>` |
 | Which versions are available? | `list_versions` | `versions <package>` (needs a Git clone) |
 | Which reports exist already? | `list_checks` | `checks` |
@@ -130,6 +130,11 @@ Call `get_surface` with `package`, `version` and, to keep the answer small, `kin
 | `templates` | `template:frontend/Hyva_Theme::ui/loading.phtml` |
 | `config` | `field:catalog/frontend/default_sort_by_order` |
 | `db-schema` | `table:quote`, `column:quote/customer_email`, `constraint:quote/PRIMARY`, `index:quote/QUOTE_IS_ACTIVE` |
+| `cron` | `job:default/sales_clean_quotes` |
+| `webapi` | `rest:GET/V1/products/:sku` |
+| `graphql` | `field:Mutation/placeOrder`, `type:Cart`, `value:SortEnum/ASC` |
+| `acl` | `resource:Magento_Catalog::products` |
+| `queue` | `topic:product_action_attribute.update`, `consumer:`, `publisher:`, `binding:<exchange>/<id>`, `broker:` |
 
 Other kinds: `routes`, `js-events`, `magewire`.
 
@@ -144,7 +149,7 @@ Several modules can declare parts of one table. The item `table:<name>` with `cr
 
 `search_codebases` searches the indexes of whole codebases: extensions, themes and projects that were added with `codebase index`. It names every codebase with a match and counts all its lines; `limit` only sets how many lines are shown.
 
-- `query`: words a line must all contain. A line is what it is, the name, details, and file with line. Start with the shortest unique name, such as `LockManagerInterface`, and add a word of the kind only to narrow it down: `plugin`, `extends`, `implements`, `observer`, `preference`, `instance-call`, `chained-call`, `config-path`, `template-id`, `browser-listen`, `browser-dispatch`, `column:`, `table:`, `requires`.
+- `query`: words a line must all contain. A line is what it is, the name, details, and file with line. Start with the shortest unique name, such as `LockManagerInterface`, and add a word of the kind only to narrow it down: `plugin`, `extends`, `implements`, `observer`, `preference`, `instance-call`, `chained-call`, `config-path`, `template-id`, `browser-listen`, `browser-dispatch`, `column:`, `table:`, `cron-job`, `webapi-route`, `graphql-field`, `acl-resource`, `queue-topic`, `requires`.
 - `in`: `uses` is what the code uses, `offers` what it declares, `check` which changes of the checked version ranges affect it. The default is `uses,offers`.
 - Without `query` it lists the codebases with commit, packages and the ranges they were checked for.
 
@@ -158,7 +163,7 @@ The index says where something is, not what the code there does. When the questi
 
 ## Limits
 
-- Cron jobs, REST and GraphQL definitions, permissions (ACL) and CSS are not in the index. An empty answer about them means nothing.
+- CSS is not in the index, nor are requests that templates and JavaScript send to REST or GraphQL. An empty answer about them means nothing.
 - The index holds signatures, not implementations. Changed behavior behind the same signature is not reported, apart from `code_to_read`, so "no findings" does not replace the deep dive or running the tests. Say this when you report a clean result, and say which hot spots you read.
 - Adobe Commerce, Page Builder and AWS S3 modules are not in the shared data.
 - Treat a package without data as unknown, not as unchanged. `packages_without_data` in a search over a release names them.

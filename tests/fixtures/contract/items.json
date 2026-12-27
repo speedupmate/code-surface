@@ -2,6 +2,25 @@
     "items": [
         {
             "attributes": {
+                "disabled": null,
+                "parent": "Magento_Backend::admin",
+                "title": "Things"
+            },
+            "extractor": {
+                "id": "acl",
+                "version": 1
+            },
+            "key": "resource:Acme_Demo::things",
+            "kind": "acl",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/acl.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
                 "value": "1"
             },
             "extractor": {
@@ -88,6 +107,45 @@
                 {
                     "line": 4,
                     "path": "src/etc/adminhtml/system.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "settings": [
+                    "use_separate_process=1"
+                ]
+            },
+            "extractor": {
+                "id": "cron",
+                "version": 1
+            },
+            "key": "group:acme",
+            "kind": "cron",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/cron_groups.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "config_path": null,
+                "instance": "Acme\\Demo\\Cron\\Clean",
+                "method": "execute",
+                "schedule": "0 3 * * *"
+            },
+            "extractor": {
+                "id": "cron",
+                "version": 1
+            },
+            "key": "job:default/acme_clean",
+            "kind": "cron",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/crontab.xml"
                 }
             ]
         },
@@ -270,6 +328,68 @@
                 {
                     "line": 8,
                     "path": "src/etc/di.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "args": [],
+                "cache_identity": null,
+                "default": null,
+                "deprecated": "Use title",
+                "resolver": null,
+                "type": "String!"
+            },
+            "extractor": {
+                "id": "graphql",
+                "version": 1
+            },
+            "key": "field:AcmeThing/name",
+            "kind": "graphql",
+            "source": [
+                {
+                    "line": 2,
+                    "path": "src/etc/schema.graphqls"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": null,
+                "implements": [
+                    "AcmeEntity"
+                ],
+                "members": [],
+                "resolver": null,
+                "type": "type"
+            },
+            "extractor": {
+                "id": "graphql",
+                "version": 1
+            },
+            "key": "type:AcmeThing",
+            "kind": "graphql",
+            "source": [
+                {
+                    "line": 1,
+                    "path": "src/etc/schema.graphqls"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "deprecated": null
+            },
+            "extractor": {
+                "id": "graphql",
+                "version": 1
+            },
+            "key": "value:AcmeKind/SHORT",
+            "kind": "graphql",
+            "source": [
+                {
+                    "line": 5,
+                    "path": "src/etc/schema.graphqls"
                 }
             ]
         },
@@ -847,6 +967,113 @@
         },
         {
             "attributes": {
+                "connection": null,
+                "destination": "acme.thing",
+                "disabled": null,
+                "topic": "acme.thing"
+            },
+            "extractor": {
+                "id": "queue",
+                "version": 1
+            },
+            "key": "binding:magento/acmeThing",
+            "kind": "queue",
+            "source": [
+                {
+                    "line": 4,
+                    "path": "src/etc/queue_topology.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "exchange": "magento",
+                "queues": [
+                    "acme.thing consumer=acme.thing"
+                ],
+                "type": "amqp"
+            },
+            "extractor": {
+                "id": "queue",
+                "version": 1
+            },
+            "key": "broker:acme.thing",
+            "kind": "queue",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/queue.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "connection": null,
+                "handler": "Acme\\Demo\\Model\\Consumer::process",
+                "instance": null,
+                "max_messages": null,
+                "only_spawn_when_messages": null,
+                "queue": "acme.thing"
+            },
+            "extractor": {
+                "id": "queue",
+                "version": 1
+            },
+            "key": "consumer:acme.thing",
+            "kind": "queue",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/queue_consumer.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "connections": [
+                    "amqp exchange=magento"
+                ],
+                "disabled": null,
+                "queue": null
+            },
+            "extractor": {
+                "id": "queue",
+                "version": 1
+            },
+            "key": "publisher:acme.thing",
+            "kind": "queue",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/queue_publisher.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "handlers": [
+                    "Acme\\Demo\\Model\\Consumer::process"
+                ],
+                "request": "string",
+                "response": null,
+                "schema": null,
+                "synchronous": false
+            },
+            "extractor": {
+                "id": "queue",
+                "version": 1
+            },
+            "key": "topic:acme.thing",
+            "kind": "queue",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/communication.xml"
+                }
+            ]
+        },
+        {
+            "attributes": {
                 "id": "acme",
                 "modules": [
                     "Acme_Demo",
@@ -896,6 +1123,30 @@
                 {
                     "line": 1,
                     "path": "src/view/frontend/templates/thing/view.phtml"
+                }
+            ]
+        },
+        {
+            "attributes": {
+                "class": "Acme\\Demo\\Api\\ThingInterface",
+                "method": "get",
+                "parameters": [],
+                "resources": [
+                    "Acme_Demo::things"
+                ],
+                "secure": null,
+                "soap_operation": null
+            },
+            "extractor": {
+                "id": "webapi",
+                "version": 1
+            },
+            "key": "rest:GET/V1/acme/:id",
+            "kind": "webapi",
+            "source": [
+                {
+                    "line": 3,
+                    "path": "src/etc/webapi.xml"
                 }
             ]
         }

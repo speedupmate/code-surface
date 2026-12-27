@@ -95,6 +95,28 @@ final class KeyGrammar
                 'constraint' => ["constraint:$S/$S", ['columns', 'disabled', 'on_delete', 'references', 'type']],
                 'index' => ["index:$S/$S", ['columns', 'disabled', 'type']],
             ],
+            'cron' => [
+                'job' => ["job:$S/$S", ['config_path', 'instance', 'method', 'schedule']],
+                'group' => ["group:$S", ['settings']],
+            ],
+            'webapi' => [
+                'rest' => ["rest:[A-Z]+/$T", ['class', 'method', 'parameters', 'resources', 'secure', 'soap_operation']],
+            ],
+            'graphql' => [
+                'type' => ["type:$I", ['deprecated', 'implements', 'members', 'resolver', 'type']],
+                'field' => ["field:$I/$I", ['args', 'cache_identity', 'default', 'deprecated', 'resolver', 'type']],
+                'value' => ["value:$I/$I", ['deprecated']],
+            ],
+            'acl' => [
+                'resource' => ["resource:$S", ['disabled', 'parent', 'title']],
+            ],
+            'queue' => [
+                'topic' => ["topic:$T", ['handlers', 'request', 'response', 'schema', 'synchronous']],
+                'consumer' => ["consumer:$T", ['connection', 'handler', 'instance', 'max_messages', 'only_spawn_when_messages', 'queue']],
+                'publisher' => ["publisher:$T", ['connections', 'disabled', 'queue']],
+                'binding' => ["binding:$S/$S", ['connection', 'destination', 'disabled', 'topic']],
+                'broker' => ["broker:$T", ['exchange', 'queues', 'type']],
+            ],
             'routes' => [
                 'route' => ["route:$A/$S", ['router', 'id', 'modules']],
             ],

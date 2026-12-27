@@ -99,6 +99,8 @@ final class PhpUsages
                     }
                 } elseif ($n instanceof Expr\MethodCall && $n->name instanceof Node\Identifier && ($table = self::table($n)) !== null) {
                     $out[] = new RawUsage('db-table', $table, U::Reference, $file, $n->getStartLine());
+                } elseif (($named = self::named($n)) !== null) {
+                    $out[] = new RawUsage($named[0], $named[1], U::Reference, $file, $n->getStartLine());
                 } elseif ($n instanceof Node\Scalar\String_ && !$template) {
                     if (preg_match('~^[a-z0-9_]+/[a-z0-9_]+/[a-z0-9_]+$~', $n->value) === 1) {
                         $out[] = new RawUsage('config-path', $n->value, U::Call, $file, $n->getStartLine(), isset($urlStrings[spl_object_id($n)]) ? ['url' => true] : []);
@@ -109,6 +111,33 @@ final class PhpUsages
             }
         }
         return $out;
+    }
+
+    /**
+     * A permission (`const ADMIN_RESOURCE = 'Vendor_Module::name'`, `isAllowed('Vendor_Module::name')`) or a queue topic (`publish('topic', …)`).
+     *
+     * @return array{0: string, 1: string}|null how and name
+     */
+    private static function named(Node $n): ?array
+    {
+        $permission = static fn (?Node $v): ?array => $v instanceof Node\Scalar\String_ && preg_match('~^\w+_\w+::\S+$~', $v->value) === 1 ? ['acl-resource', $v->value] : null;
+        if ($n instanceof Stmt\ClassConst) {
+            foreach ($n->consts as $c) {
+                if ($c->name->toString() === 'ADMIN_RESOURCE') {
+                    return $permission($c->value);
+                }
+            }
+        } elseif ($n instanceof Expr\MethodCall && $n->name instanceof Node\Identifier) {
+            $args = CallArgs::of($n);
+            $first = ($args[0] ?? null)?->value;
+            if (in_array($n->name->toLowerString(), ['isallowed', '_isallowed'], true)) {
+                return $permission($first);
+            }
+            if ($n->name->toLowerString() === 'publish' && count($args) > 1 && $first instanceof Node\Scalar\String_ && preg_match('~^[\w.-]+$~', $first->value) === 1) {
+                return ['queue-topic', $first->value];
+            }
+        }
+        return null;
     }
 
     /** The table a call names: `getTable('quote')`, `getTableName('quote')`, `setMainTable('quote')` and a resource model's `_init('quote', 'entity_id')`. */

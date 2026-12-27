@@ -220,6 +220,7 @@ final class Checker
             case 'static-call':
             case 'instance-call':
             case 'const':
+            case 'config-method':
                 [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
                 if (($base = $generated($c)) !== null && $r->how !== 'const') {
                     // $xFactory->create() builds an X: its constructor is what the call depends on
@@ -364,6 +365,26 @@ final class Checker
                 break;
             case 'routes-xml':
                 $emit('routes', 'route:' . $r->target);
+                break;
+            case 'acl-resource':
+                $emit('acl', 'resource:' . \CodeSurface\Snapshot\Key::segment($r->target));
+                break;
+            case 'cron-job':
+                $emit('cron', 'job:' . $r->target);
+                break;
+            case 'webapi-route':
+                $emit('webapi', 'rest:' . $r->target);
+                break;
+            case 'graphql-type':
+                $emit('graphql', 'type:' . $r->target);
+                break;
+            case 'graphql-field':
+                $emit('graphql', 'field:' . $r->target);
+                break;
+            case 'queue-topic':
+                foreach (['topic', 'publisher', 'broker'] as $type) {
+                    $emit('queue', "$type:" . \CodeSurface\Snapshot\Key::name($r->target));
+                }
                 break;
             case 'db-table':
                 $emit('db-schema', 'table:' . $r->target);

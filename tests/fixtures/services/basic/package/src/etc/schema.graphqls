@@ -1,0 +1,21 @@
+# a comment { with signs
+"""
+A description with "quotes" and type Fake { x: Int }
+"""
+type Query {
+    acmeNotes(ids: [ID!]! @doc(description: "The IDs, (all)"), limit: Int = 20): [AcmeNote!]! @resolver(class: "\\Acme\\Demo\\Model\\Resolver\\Notes") @cache(cacheIdentity: "Acme\\Demo\\Model\\Identity")
+    oldNotes: AcmeNote @deprecated(reason: "Use `acmeNotes`") @resolver(class: "Core\\Sales\\Model\\Resolver\\Orders")
+}
+type AcmeNote implements CoreEntity, Printable @doc(description: "One note") {
+    type: AcmeKind!
+    "short description"
+    text: String
+}
+interface Printable @typeResolver(class: "Acme\\Demo\\Model\\TypeResolver") { text: String }
+extend type Cart { acme_notes: [AcmeNote] @resolver(class: "Acme\\Demo\\Model\\Resolver\\CartNotes") }
+input AcmeInput { text: String = "none", sort: CoreSort }
+enum AcmeKind { SHORT LONG @deprecated }
+union AcmeAny = AcmeNote | CoreEntity
+scalar AcmeDate
+directive @acme(name: String = "x") on FIELD_DEFINITION | OBJECT
+schema { query: Query }

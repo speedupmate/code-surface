@@ -16,7 +16,8 @@ final class Usage
     public const HOWS = ['extends', 'implements', 'overrides-method', 'plugin', 'preference', 'di-type', 'di-argument', 'di-object', 'virtual-type',
         'new', 'static-call', 'const', 'class-ref', 'type-hint', 'instance-call', 'inherited-call', 'inherited-property', 'observer', 'layout-handle',
         'layout-reference', 'layout-template', 'template-override', 'layout-class', 'layout-argument', 'layout-update', 'template-id', 'browser-listen',
-        'browser-dispatch', 'js-api', 'config-path', 'system-xml', 'chained-call', 'url-route', 'routes-xml', 'db-table', 'db-column'];
+        'browser-dispatch', 'js-api', 'config-path', 'system-xml', 'chained-call', 'url-route', 'routes-xml', 'db-table', 'db-column',
+        'config-method', 'acl-resource', 'cron-job', 'webapi-route', 'graphql-type', 'graphql-field', 'queue-topic'];
 
     public function __construct(
         public readonly string $package,

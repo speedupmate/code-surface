@@ -35,9 +35,9 @@ Findings link the affected line to the upstream change:
 - Gives AI agents exact knowledge of release changes through an MCP server.
 - Checks extensions and themes against the changes across releases and reports affected usages.
 - Rates each change as breaking, possibly breaking or additive, based on how your code uses it: call, override or reference.
-- Answers what a version contains without downloading it: class, signature, event, layout block, template, database table or column, with file and line.
+- Answers what a version contains without downloading it: class, signature, event, layout block, template, database table or column, REST endpoint, cron job, with file and line.
 - Finds which of your own codebases use something, from one index with a branch per codebase.
-- Covers PHP APIs, `di.xml`, events, layout XML, templates, database schema, system configuration, routes, JavaScript events and Magewire components.
+- Covers PHP APIs, `di.xml`, events, layout XML, templates, database schema, system configuration, routes, REST and GraphQL, cron jobs, permissions, message queues, JavaScript events and Magewire components.
 - Detects template overrides and changes.
 - Shows what your extensions need to update to be compatible.
 

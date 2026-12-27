@@ -1,0 +1,1 @@
+<config><consumer name="acme.consumer" queue="acme.queue" handler="Acme\Demo\Model\Consumer::process" maxMessages="100"/></config>

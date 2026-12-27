@@ -19,7 +19,7 @@ bin/code-surface diff-chain hyva-themes/magento2-default-theme pairs  # Hyvä Th
 bin/code-surface diff hyva-themes/magento2-theme-module 1.5.5 1.5.7 --shared-notes   # Markdown incl. notes shared with the other Theme package
 bin/code-surface check {extension-path}                     # extension check report
 bin/code-surface check {theme-path}            # the same for a theme, with the templates it overrides
-bin/code-surface audit var/store/b13/*/*/*/surface.json                 # licence boundary check
+bin/code-surface audit var/store/b14/*/*/*/surface.json                 # licence boundary check
 bin/code-surface codebase index {codebase-repository}                  # index of a whole codebase, on the branch surface/<codebase>
 bin/code-surface codebase find <words>                                 # codebases that use or declare something
 bin/code-surface codebase list                                         # indexed codebases with commit and packages
@@ -67,7 +67,7 @@ Each branch has four files. The `.tsv` files have one fact per line with four co
 | File | Contents |
 | --- | --- |
 | `uses.tsv` | What the code uses, with classes resolved: calls (also later calls of a chain), extended and implemented classes, plugins, preferences, observers, layout, templates, settings, tables, browser events, required packages |
-| `offers.tsv` | What it declares: packages, modules, classes with their parents, method signatures, events, `di.xml`, layout, templates, database schema, settings, routes |
+| `offers.tsv` | What it declares: packages, modules, classes with their parents, method signatures, events, `di.xml`, layout, templates, database schema, settings, routes, REST endpoints, GraphQL, cron jobs, permissions, message queues |
 | `check.tsv` | Breaking and possibly breaking findings of `check`, with the version range |
 | `manifest.json` | Commit, date, packages, checked ranges, files that could not be parsed |
 
@@ -75,7 +75,7 @@ Each branch has four files. The `.tsv` files have one fact per line with four co
 
 `codebase find <words>` prints every codebase with a line that contains all words, in any case. `--in=uses,offers,check` chooses the files, `--codebase` limits the codebases by name, `--limit` the lines shown per codebase. The MCP tool `search_codebases` gives the same answer.
 
-Not in an index: what a method does inside, cron jobs, REST and GraphQL definitions, permissions (ACL), CSS, tests, committed `vendor/` and `generated/` folders, and names that are built at run time. A call on an object whose class is unknown is listed as `untyped-call` with the method name.
+Not in an index: what a method does inside, CSS, tests, committed `vendor/` and `generated/` folders, and names that are built at run time. A call on an object whose class is unknown is listed as `untyped-call` with the method name.
 
 To share the indexes, push the branches to a private repository and fetch them as described in the README under *Install a pack created by others*, step 2.
 

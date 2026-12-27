@@ -1,0 +1,1 @@
+<config><menu><add id="Acme_Demo::menu" title="Notes" module="Acme_Demo" resource="Core_Sales::menu"/></menu></config>

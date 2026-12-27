@@ -58,6 +58,18 @@ final class ContractItems
             ['db-schema', 'column:acme_thing/thing_id', ['comment' => null, 'default' => null, 'disabled' => null, 'identity' => true, 'nullable' => false, 'on_create' => null, 'on_update' => null, 'size' => null, 'type' => 'int', 'unsigned' => true], $l('src/etc/db_schema.xml', 5)],
             ['db-schema', 'constraint:acme_thing/PRIMARY', ['columns' => ['thing_id'], 'disabled' => null, 'on_delete' => null, 'references' => null, 'type' => 'primary'], $l('src/etc/db_schema.xml', 6)],
             ['db-schema', 'index:acme_thing/ACME_THING_NAME', ['columns' => ['name'], 'disabled' => null, 'type' => 'btree'], $l('src/etc/db_schema.xml', 9)],
+            ['cron', 'job:default/acme_clean', ['config_path' => null, 'instance' => 'Acme\\Demo\\Cron\\Clean', 'method' => 'execute', 'schedule' => '0 3 * * *'], $l('src/etc/crontab.xml', 3)],
+            ['cron', 'group:acme', ['settings' => ['use_separate_process=1']], $l('src/etc/cron_groups.xml', 3)],
+            ['webapi', 'rest:GET/V1/acme/:id', ['class' => 'Acme\\Demo\\Api\\ThingInterface', 'method' => 'get', 'parameters' => [], 'resources' => ['Acme_Demo::things'], 'secure' => null, 'soap_operation' => null], $l('src/etc/webapi.xml', 3)],
+            ['graphql', 'type:AcmeThing', ['deprecated' => null, 'implements' => ['AcmeEntity'], 'members' => [], 'resolver' => null, 'type' => 'type'], $l('src/etc/schema.graphqls', 1)],
+            ['graphql', 'field:AcmeThing/name', ['args' => [], 'cache_identity' => null, 'default' => null, 'deprecated' => 'Use title', 'resolver' => null, 'type' => 'String!'], $l('src/etc/schema.graphqls', 2)],
+            ['graphql', 'value:AcmeKind/SHORT', ['deprecated' => null], $l('src/etc/schema.graphqls', 5)],
+            ['acl', 'resource:Acme_Demo::things', ['disabled' => null, 'parent' => 'Magento_Backend::admin', 'title' => 'Things'], $l('src/etc/acl.xml', 5)],
+            ['queue', 'topic:acme.thing', ['handlers' => ['Acme\\Demo\\Model\\Consumer::process'], 'request' => 'string', 'response' => null, 'schema' => null, 'synchronous' => false], $l('src/etc/communication.xml', 3)],
+            ['queue', 'consumer:acme.thing', ['connection' => null, 'handler' => 'Acme\\Demo\\Model\\Consumer::process', 'instance' => null, 'max_messages' => null, 'only_spawn_when_messages' => null, 'queue' => 'acme.thing'], $l('src/etc/queue_consumer.xml', 3)],
+            ['queue', 'publisher:acme.thing', ['connections' => ['amqp exchange=magento'], 'disabled' => null, 'queue' => null], $l('src/etc/queue_publisher.xml', 3)],
+            ['queue', 'binding:magento/acmeThing', ['connection' => null, 'destination' => 'acme.thing', 'disabled' => null, 'topic' => 'acme.thing'], $l('src/etc/queue_topology.xml', 4)],
+            ['queue', 'broker:acme.thing', ['exchange' => 'magento', 'queues' => ['acme.thing consumer=acme.thing'], 'type' => 'amqp'], $l('src/etc/queue.xml', 3)],
             ['routes', 'route:frontend/acme', ['router' => 'standard', 'id' => 'acme', 'modules' => ['Acme_Demo', 'Acme_Extra before Acme_Demo']], $l('src/etc/frontend/routes.xml', 4)],
         ];
         foreach (KeyGrammar::LAYOUT_OPS as $op => $attrs) {

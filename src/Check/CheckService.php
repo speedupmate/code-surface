@@ -493,7 +493,7 @@ final class CheckService
 
     /** Usages that name a package's code; a layout handle or an event name can belong to any package. */
     private const NAMES_CODE = ['extends', 'implements', 'plugin', 'preference', 'di-type', 'di-argument', 'di-object', 'new', 'static-call', 'const', 'class-ref', 'type-hint', 'instance-call',
-        'inherited-call', 'inherited-property', 'chained-call', 'layout-class', 'layout-argument', 'layout-template', 'template-id', 'template-override'];
+        'inherited-call', 'inherited-property', 'chained-call', 'layout-class', 'layout-argument', 'layout-template', 'template-id', 'template-override', 'config-method', 'acl-resource'];
 
     /** Packages the extension uses without requiring them: checked when their versions are known, else named in the answer. */
     private function addUsed(CheckRun $run): void
@@ -868,7 +868,7 @@ final class CheckService
                 }
             }
             // a member that only the from-version has: the new version may inherit it from a package outside the run
-            if ($new !== null && $needs === [] && in_array($r->how, ['inherited-call', 'instance-call', 'static-call', 'extends', 'plugin'], true)) {
+            if ($new !== null && $needs === [] && in_array($r->how, ['inherited-call', 'instance-call', 'static-call', 'config-method', 'extends', 'plugin'], true)) {
                 [$c, $m] = explode('::', $r->target, 2) + [1 => ''];
                 foreach ($m === '' ? $r->extra['methods'] ?? [] : [$m] as $m) {
                     if ($chain->member($c, $m, 'method') !== [] && ($needs = $new->needsFor($c, $m)) !== []) {
@@ -899,7 +899,7 @@ final class CheckService
             $p = null;
             if (in_array($r->how, UnmatchedClassifier::CLASS_HOWS, true)) {
                 $p = \CodeSurface\Core\CorePackages::forClass(UnmatchedClassifier::targetClass($r));
-            } elseif (in_array($r->how, ['template-id', 'layout-template', 'template-override'], true) && str_contains($r->target, '::')) {
+            } elseif (in_array($r->how, ['template-id', 'layout-template', 'template-override', 'acl-resource'], true) && str_contains($r->target, '::')) {
                 $p = \CodeSurface\Core\CorePackages::moduleToPackage(explode('::', $r->target)[0]);
             }
             if ($p !== null) {
