@@ -81,6 +81,17 @@ final class ChangedCodeTest extends TestCase
         self::assertSame([], $without);
     }
 
+    /** PHP 8.4 wants the null in the type; the function does the same. */
+    public function testATypeThatNamesItsNullDefaultIsNoChange(): void
+    {
+        $code = static fn (string $parameter, string $body = 'return $x;'): array => ['Item.php' => "<?php\nnamespace Acme\\Pkg;\nclass Item\n{\n    protected function name($parameter)\n    {\n        $body\n    }\n}\n"] + self::OLD;
+        $usage = [new Usage('acme/pkg', 'php-api', 'method:Acme\Pkg\Item::name', UsageType::Call, 'a.php', 5, 'inherited-call', receiver: 'Acme\Pkg\Item')];
+        self::assertSame([], $this->read([$code('Walks $x = null'), $code('?Walks $x = null')], $usage));
+        self::assertSame([], $this->read([$code('\Acme\Walks $x = null'), $code('\Acme\Walks|null $x = null')], $usage));
+        self::assertCount(1, $this->read([$code('Walks $x'), $code('?Walks $x')], $usage), 'without the default, null is new');
+        self::assertCount(1, $this->read([$code('Walks $x = null'), $code('?Walks $x = null', 'return [$x];')], $usage), 'the code changed too');
+    }
+
     /** A call of a public function is not listed: only what the extension takes the place of or is built on. */
     public function testPlainCallsAreNotListed(): void
     {

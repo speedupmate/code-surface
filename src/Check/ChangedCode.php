@@ -182,14 +182,14 @@ final class ChangedCode
         return ['cut' => count($diff) > self::MAX_LINES, 'diff' => implode("\n", array_slice($diff, 0, self::MAX_LINES)), 'from' => $show($before), 'key' => $key, 'to' => $show($after)];
     }
 
-    /** The same apart from comments and white space. */
+    /** The same apart from comments, white space, and a type that names the null its default already allowed. */
     private function sameCode(?array $x, ?array $y): bool
     {
         if ($x === null || $y === null) {
             return true; // nothing to compare
         }
-        $code = static fn (array $lines): string => implode(' ', array_map(static fn (\PhpToken $t): string => $t->text,
-            array_filter(\PhpToken::tokenize("<?php\n" . implode("\n", $lines)), static fn (\PhpToken $t): bool => !$t->isIgnorable())));
+        $code = static fn (array $lines): string => (string) preg_replace(['~\? (?=[\w\\\\]+ (?:& )?\$\w+ = null\b)~i', '~(?<=[\w\\\\]) \| null(?= (?:& )?\$\w+ = null\b)~i'], '', implode(' ', array_map(static fn (\PhpToken $t): string => $t->text,
+            array_filter(\PhpToken::tokenize("<?php\n" . implode("\n", $lines)), static fn (\PhpToken $t): bool => !$t->isIgnorable()))));
         return $code($x) === $code($y);
     }
 
